@@ -32,12 +32,10 @@
 
   <!-- Tests of what is not on .NET 10 yet. A file leaves this list together with the code it tests. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="AppConfigTests.cs" />
     <Compile Remove="LogTests.cs" />
     <Compile Remove="PathUtilTests.cs" />
     <Compile Remove="MailerTests.cs" />
     <Compile Remove="ObjectCopierTests.cs" />
-    <Compile Remove="..\Shared\AppSettingScope.cs" />
   </ItemGroup>
 
 </Project>

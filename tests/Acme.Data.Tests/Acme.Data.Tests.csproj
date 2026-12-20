@@ -34,10 +34,7 @@
 
   <!-- Tests of what is not on .NET 10 yet. A file leaves this list together with the code it tests. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="DatabaseTestBase.cs" />
-    <Compile Remove="DatabaseTests.cs" />
     <Compile Remove="DbInstallerTests.cs" />
-    <Compile Remove="..\Shared\AppSettingScope.cs" />
   </ItemGroup>
 
 </Project>

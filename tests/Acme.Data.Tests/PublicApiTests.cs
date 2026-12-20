@@ -24,7 +24,7 @@ namespace Acme.Data.Tests
         {
             string recorded = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "PublicApi." + Target + ".txt")).Replace("\r\n", "\n");
 
-            Recorded.Equal(recorded, ApiListing.Describe(typeof(CsvExport).Assembly), "PublicApi.Acme.Data." + Target + ".txt");
+            Recorded.Equal(recorded, ApiListing.Describe(typeof(Database).Assembly), "PublicApi.Acme.Data." + Target + ".txt");
         }
     }
 }

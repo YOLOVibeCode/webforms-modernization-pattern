@@ -25,3 +25,10 @@ public static class Acme.Data.DataRowExtensions
     public static System.Double Dbl(this System.Data.DataRow row, System.String column)
     public static System.Int32 Int(this System.Data.DataRow row, System.String column)
     public static System.String Str(this System.Data.DataRow row, System.String column)
+
+public static class Acme.Data.Database
+    public static System.Data.Common.DbConnection Open()
+    public static System.Data.DataTable Query(System.String sql, params System.Object[] args)
+    public static System.Int32 Execute(System.String sql, params System.Object[] args)
+    public static System.Int64 Insert(System.String sql, params System.Object[] args)
+    public static System.Object Scalar(System.String sql, params System.Object[] args)

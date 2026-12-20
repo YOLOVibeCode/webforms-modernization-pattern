@@ -29,12 +29,16 @@
     <Reference Include="System.Web" />
   </ItemGroup>
 
+  <!-- .NET 10: ConfigurationManager and the .config file format come from a package. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
   <!-- Not on .NET 10 yet. A file leaves this list in the commit that makes it compile there. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="AppConfig.cs" />     <!-- ConfigurationManager -->
     <Compile Remove="Log.cs" />           <!-- System.Web -->
     <Compile Remove="PathUtil.cs" />      <!-- System.Web -->
-    <Compile Remove="Mailer.cs" />        <!-- uses AppConfig, Log and PathUtil -->
+    <Compile Remove="Mailer.cs" />        <!-- uses Log and PathUtil -->
     <Compile Remove="ObjectCopier.cs" />  <!-- BinaryFormatter -->
   </ItemGroup>
 
