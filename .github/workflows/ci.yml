@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  legacy:
+    name: Legacy app on .NET Framework 4.8
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Build the solution
+        run: msbuild Acme.OrderDesk.sln -restore -m -nologo -v:m -p:Configuration=Release
+
+      - name: Compile every page
+        shell: pwsh
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -nologo -v / -p "$PWD\src\Acme.OrderDesk.Web" -errorstack
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Pack the shared libraries
+        shell: pwsh
+        run: |
+          nuget pack src\Acme.Common\Acme.Common.nuspec -OutputDirectory artifacts -NonInteractive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nuget pack src\Acme.Data\Acme.Data.nuspec -OutputDirectory artifacts -NonInteractive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke test under IIS Express
+        shell: pwsh
+        run: ./scripts/smoke.ps1
+
+      - name: Keep the logs when something fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: legacy-logs
+          path: |
+            artifacts/*.log
+            src/Acme.OrderDesk.Web/App_Data/logs/
+          if-no-files-found: ignore
