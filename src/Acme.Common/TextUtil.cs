@@ -9,7 +9,13 @@ namespace Acme.Common
         public static string FirstLine(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
+#if NETFRAMEWORK
             int end = text.IndexOf("\n");
+#else
+            // The search follows the culture's rules for comparing text, and .NET 10 has other rules
+            // than .NET Framework. LegacyComparison answers as .NET Framework does.
+            int end = LegacyComparison.IndexOfLineFeed(text);
+#endif
             if (end < 0) return text.Trim();
             return text.Substring(0, end).Trim();
         }
