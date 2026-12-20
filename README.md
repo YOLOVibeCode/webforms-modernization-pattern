@@ -11,6 +11,24 @@ button click handlers, next to the SQL and the HTML.
 > This code is bad on purpose. It concatenates SQL, keeps a `DataTable` in session, and has no tests.
 > Do not deploy it and do not copy from it.
 
+## The pattern
+
+The application is modernized in small phases. Each phase changes one thing, ends with the legacy
+application still working, and leaves tests behind that prove it.
+
+| Phase | What changes | What proves it |
+| --- | --- | --- |
+| 0 | Nothing. The legacy application gets a build and a smoke test. | CI on Windows |
+| 1 | The shared libraries build for .NET Framework 4.8 and .NET 10. | One test suite, passing on both |
+| 2 | Business rules move out of the pages into a library, behind small interfaces. | Tests against the running pages, written before each move |
+| 3 | The business library builds for .NET Framework 4.8 and .NET 10. | The same unit tests, passing on both |
+| 4 | A new front end on .NET 10 with MVVM replaces the pages. | View model tests, and the same journeys compared with the old pages |
+
+Two disciplines run through every phase: tests are written first, and interfaces stay small.
+The prompt for each phase is in [`prompts/`](prompts/README.md).
+
+This branch holds the starting point only. Nothing has been migrated here.
+
 ## What is in the repository
 
 | Path | What it is |
@@ -18,6 +36,7 @@ button click handlers, next to the SQL and the HTML.
 | `src/Acme.OrderDesk.Web` | The Web Forms application: four pages and a master page. Classic project format, .NET Framework 4.8. |
 | `src/Acme.Common` | Shared company library, shipped as the NuGet package `Acme.Common`: configuration, logging, mail, money and text helpers. |
 | `src/Acme.Data` | Shared company library, shipped as the NuGet package `Acme.Data`: one-line ADO.NET access, CSV export, first-run database setup. |
+| `prompts/` | The rules and the prompt for each phase of the pattern. |
 | `scripts/smoke.ps1` | Starts the site under IIS Express and walks the main flows. |
 | `.github/workflows/ci.yml` | Builds, compiles every page, packs the two libraries and runs the smoke test on Windows. |
 
@@ -71,3 +90,7 @@ dotnet msbuild Acme.OrderDesk.sln -restore
 `Directory.Build.targets` supplies the .NET Framework 4.8 reference assemblies for that case. This
 is a compile check only. Running the site, and therefore every real test of it, needs Windows, which
 is what the CI workflow is for.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
