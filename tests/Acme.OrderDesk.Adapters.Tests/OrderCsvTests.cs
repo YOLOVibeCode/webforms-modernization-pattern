@@ -53,6 +53,7 @@ namespace Acme.OrderDesk.Adapters.Tests
             Assert.Equal(new[] { "7", "6", "5", "4", "3", "2", "1" }, Ids("", ""));
             Assert.Equal(new[] { "5" }, Ids("", " Oak "));
             Assert.Equal(new[] { "6", "4" }, Ids("APPROVED", ""));
+            Assert.Equal(new[] { "7", "4" }, Ids("", "O'Brien"));
         }
     }
 }

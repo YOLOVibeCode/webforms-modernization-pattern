@@ -1,5 +1,4 @@
 using System;
-using System.Data.SQLite;
 using System.Linq;
 using Acme.OrderDesk.Business;
 using Xunit;
@@ -45,11 +44,24 @@ namespace Acme.OrderDesk.Adapters.Tests
         }
 
         [Fact]
-        public void A_name_with_an_apostrophe_breaks_the_statement()
+        public void A_name_with_an_apostrophe_finds_its_orders()
         {
-            // Today's behavior, pinned until the search takes parameters.
-            var ex = Assert.Throws<SQLiteException>(() => _search.Find("", "O'Brien"));
-            Assert.Contains("near \"Brien\": syntax error", ex.Message);
+            Assert.Equal(new[] { 7, 4 }, _search.Find("", "O'Brien").Select(o => o.Id).ToArray());
+        }
+
+        [Fact]
+        public void Search_text_cannot_change_the_statement()
+        {
+            Assert.Empty(_search.Find("", "zz' OR 'a' LIKE 'a"));
+            Assert.Empty(_search.Find("SHIPPED' OR '1' = '1", ""));
+        }
+
+        [Fact]
+        public void Percent_and_underscore_still_match_any_characters()
+        {
+            Assert.Equal(7, _search.Find("", "%").Count);
+            Assert.Equal(7, _search.Find("", "_").Count);
+            Assert.Equal(new[] { 5 }, _search.Find("", "Oak_Ridge").Select(o => o.Id).ToArray());
         }
     }
 }

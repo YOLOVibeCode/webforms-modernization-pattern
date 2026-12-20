@@ -878,29 +878,29 @@
             }
           },
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
             "grids.gvOrders.rows[1][0]": "SO-202612-0007",
-            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
             "grids.gvOrders.rows[2][0]": "SO-202612-0006",
-            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
             "grids.gvOrders.rows[3][0]": "SO-202612-0005",
-            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
             "grids.gvOrders.rows[4][0]": "SO-202612-0004",
-            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
             "grids.gvOrders.rows[5][0]": "SO-202611-0003",
-            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
             "grids.gvOrders.rows[6][0]": "SO-202611-0002",
-            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
             "grids.gvOrders.rows[7][0]": "SO-202611-0001",
-            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
           }
         },
         {
           "status": 200,
           "path": "/Orders.aspx",
           "labels": {
-            "lblCount": "",
-            "lblError": "Search failed: SQL logic error\r\nnear \"Brien\": syntax error",
+            "lblCount": "2 order(s), $1,610.10 not yet shipped",
+            "lblError": "",
             "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
           },
           "fields": {
@@ -913,14 +913,19 @@
           "grids": {
             "gvOrders": {
               "rows": [
-                ["No orders match."]
-              ]
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""]
+              ],
+              "rowClasses": ["", "row-hold", "row-stale"]
             }
           },
-          "log": ["{stamp} [ERROR] Clerk: Order search failed :: code = Error (1), message = System.Data.SQLite.SQLiteException (0x87AF001F): SQL logic error", "near \"Brien\": syntax error"],
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
-            "log[0]": "12/20/2026 11:02 PM [ERROR] Clerk: Order search failed :: code = Error (1), message = System.Data.SQLite.SQLiteException (0x87AF001F): SQL logic error"
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[2][1]": "12/11/2026 11:42 PM"
           }
         }
       ]
@@ -985,28 +990,28 @@
             }
           },
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
             "grids.gvOrders.rows[1][0]": "SO-202612-0007",
-            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
             "grids.gvOrders.rows[2][0]": "SO-202612-0006",
-            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
             "grids.gvOrders.rows[3][0]": "SO-202612-0005",
-            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
             "grids.gvOrders.rows[4][0]": "SO-202612-0004",
-            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
             "grids.gvOrders.rows[5][0]": "SO-202611-0003",
-            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
             "grids.gvOrders.rows[6][0]": "SO-202611-0002",
-            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
             "grids.gvOrders.rows[7][0]": "SO-202611-0001",
-            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
           }
         },
         {
           "status": 200,
           "path": "/Orders.aspx",
           "labels": {
-            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblCount": "0 order(s), $0.00 not yet shipped",
             "lblError": "",
             "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
           },
@@ -1020,34 +1025,12 @@
           "grids": {
             "gvOrders": {
               "rows": [
-                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
-                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
-                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
-                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
-                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
-                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
-                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
-                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
-              ],
-              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+                ["No orders match."]
+              ]
             }
           },
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
-            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
-            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
-            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
-            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
-            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
-            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
-            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
-            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
-            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
-            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
-            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
-            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
-            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
-            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM"
           }
         }
       ]
@@ -1320,71 +1303,35 @@
             }
           },
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
             "grids.gvOrders.rows[1][0]": "SO-202612-0007",
-            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
             "grids.gvOrders.rows[2][0]": "SO-202612-0006",
-            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
             "grids.gvOrders.rows[3][0]": "SO-202612-0005",
-            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
             "grids.gvOrders.rows[4][0]": "SO-202612-0004",
-            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
             "grids.gvOrders.rows[5][0]": "SO-202611-0003",
-            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
             "grids.gvOrders.rows[6][0]": "SO-202611-0002",
-            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
             "grids.gvOrders.rows[7][0]": "SO-202611-0001",
-            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
           }
         },
         {
           "status": 200,
           "path": "/Orders.aspx",
-          "labels": {
-            "lblCount": "7 order(s), $2,402.75 not yet shipped",
-            "lblError": "Search failed: SQL logic error\r\nnear \"Brien\": syntax error",
-            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          "file": {
+            "contentType": "text/csv",
+            "disposition": "attachment; filename=orders.csv",
+            "bytes": 238,
+            "lines": ["Id,OrderNumber,OrderDate,Customer,Status,Total,Notes", "7,SO-{yyyyMM}-0007,{datetime},O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.", "4,SO-{yyyyMM}-0004,{datetime},O'Brien Builders,APPROVED,328.45,", ""]
           },
-          "fields": {
-            "txtSearch": "O'Brien"
-          },
-          "selects": {
-            "ddlRole": "Clerk",
-            "ddlStatus": ""
-          },
-          "grids": {
-            "gvOrders": {
-              "rows": [
-                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
-                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
-                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
-                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
-                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
-                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
-                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
-                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
-              ],
-              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
-            }
-          },
-          "log": ["{stamp} [ERROR] Clerk: Order search failed :: code = Error (1), message = System.Data.SQLite.SQLiteException (0x87AF001F): SQL logic error", "near \"Brien\": syntax error"],
           "clock": {
-            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
-            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
-            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
-            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
-            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
-            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
-            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
-            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
-            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
-            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
-            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
-            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
-            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
-            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
-            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM",
-            "log[0]": "12/20/2026 11:02 PM [ERROR] Clerk: Order search failed :: code = Error (1), message = System.Data.SQLite.SQLiteException (0x87AF001F): SQL logic error"
+            "file.lines[1]": "7,SO-202612-0007,2026-12-19 23:42:48,O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.",
+            "file.lines[2]": "4,SO-202612-0004,2026-12-11 23:42:48,O'Brien Builders,APPROVED,328.45,"
           }
         }
       ]

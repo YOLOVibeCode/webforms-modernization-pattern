@@ -4,7 +4,8 @@ Places where the modernized code answers differently from the legacy code on pur
 kinds of change may do that: closing a security hole, and a change a person approved in writing.
 Each one has its own commit and names the tests that state the new answer.
 
-Nothing listed here changes what the code does on .NET Framework 4.8.
+The Phase 1 entries change nothing on .NET Framework 4.8. The Phase 2 entry changes what the site
+itself does.
 
 ## Phase 1
 
@@ -54,3 +55,36 @@ Nothing listed here changes what the code does on .NET Framework 4.8.
   `The_check_looks_at_the_declared_type_not_at_the_object` and
   `A_DataTable_is_copied_with_its_columns_rows_and_row_states` (both targets). The five tests of
   what a `BinaryFormatter` copy is like run on .NET Framework only and are unchanged.
+
+## Phase 2
+
+### 3. The order search no longer lets its text change the statement
+
+The order list pasted the search text into its SQL statement. A customer's name with an
+apostrophe broke the statement, and text written for the purpose changed what it selected. The
+search now hands the text, and the status, to the database as parameters.
+
+| Search | Before | After |
+| --- | --- | --- |
+| `O'Brien` | "Search failed: SQL logic error" with the database's message, a line in the log, no list | the two orders of O'Brien Builders, $1,610.10 not yet shipped |
+| `zz' OR 'a' LIKE 'a` | all seven orders: the text had turned the condition into one every order meets | no orders: no customer's name holds that text |
+| export of `O'Brien` | the same failure as the search, and no file | a file with the two orders |
+
+- Why: a security hole. Anyone who can reach the order list could change the statement it runs
+  (SQL injection). The ground rules allow closing one without asking first; this is the change
+  the approved inventory planned ("When LIST-1 moves, its statement takes the search text and the
+  status as parameters, in a commit of its own").
+- What is kept: everything else about the search. Letters compare without case for A to Z only
+  (`caf&eacute;` finds Caf&eacute; Royale Supply, `CAF&Eacute;` finds nothing); `%` and `_` still
+  match any characters; the list is newest first; the export has the same columns, in the same
+  code page. What a failed search does is kept too, the message and the log line, though no text
+  makes the search fail any more.
+- The status was glued in the same way. Only the drop-down's own values can reach it, so
+  nothing changes there.
+- Tests: the golden cases "A name with an apostrophe", "Search text that changes the query" and
+  "Exporting a search that fails" in `tests/golden/order-list.json`, whose expected values were
+  recorded again by CI run 50696003606 and nowhere else changed;
+  `OrderSearchTests.A_name_with_an_apostrophe_finds_its_orders`,
+  `OrderSearchTests.Search_text_cannot_change_the_statement`,
+  `OrderSearchTests.Percent_and_underscore_still_match_any_characters` and
+  `OrderCsvTests.The_same_search_as_the_list`.

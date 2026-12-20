@@ -10,7 +10,8 @@ namespace Acme.OrderDesk.Adapters
     {
         public IList<OrderRow> Find(string status, string nameContains)
         {
-            DataTable orders = Database.Query(OrderSearchStatement.For(status, nameContains));
+            OrderSearchStatement statement = OrderSearchStatement.For(status, nameContains);
+            DataTable orders = Database.Query(statement.Sql, statement.Args);
             var rows = new List<OrderRow>();
             foreach (DataRow order in orders.Rows)
             {

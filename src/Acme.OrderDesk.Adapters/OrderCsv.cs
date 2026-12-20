@@ -8,7 +8,8 @@ namespace Acme.OrderDesk.Adapters
     {
         public byte[] Export(string status, string nameContains)
         {
-            return CsvExport.ToBytes(Database.Query(OrderSearchStatement.For(status, nameContains)));
+            OrderSearchStatement statement = OrderSearchStatement.For(status, nameContains);
+            return CsvExport.ToBytes(Database.Query(statement.Sql, statement.Args));
         }
     }
 }
