@@ -16,5 +16,7 @@ namespace Acme.OrderDesk.Web
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 
         public static readonly IShippingRates ShippingRates = new ShippingRates();
+
+        public static readonly ITaxRates TaxRates = new TaxRates();
     }
 }
