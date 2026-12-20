@@ -42,7 +42,12 @@ namespace Acme.Common
                 string directory = Directory;
                 System.IO.Directory.CreateDirectory(directory);
                 string file = Path.Combine(directory, DateTime.Now.ToString("yyyyMMdd") + ".log");
-                string line = TextUtil.Stamp(DateTime.Now) + " [" + level + "] " + CurrentUser() + ": " + message + Environment.NewLine;
+                string line = TextUtil.Stamp(DateTime.Now) + " [" + level + "] " + CurrentUser() + ": " + message
+#if NETFRAMEWORK
+                    + Environment.NewLine;
+#else
+                    + "\r\n";     // a log line has always ended in CR LF; on Linux Environment.NewLine is LF alone
+#endif
                 lock (Gate)
                 {
                     File.AppendAllText(file, line);
