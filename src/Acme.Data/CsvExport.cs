@@ -40,8 +40,19 @@ namespace Acme.Data
         /// <summary>The CSV as bytes in the encoding Excel expects on our desktops.</summary>
         public static byte[] ToBytes(DataTable table)
         {
+#if NETFRAMEWORK
             return Encoding.Default.GetBytes(ToCsv(table));
+#else
+            return Ansi.GetBytes(ToCsv(table));
+#endif
         }
+
+#if !NETFRAMEWORK
+        // On .NET Framework Encoding.Default is the ANSI code page of the Windows it runs on, and on
+        // Acme's servers and desktops that is 1252. On .NET 10 Encoding.Default is UTF-8 on every
+        // operating system, so the code page is named here.
+        private static readonly Encoding Ansi = CodePagesEncodingProvider.Instance.GetEncoding(1252);
+#endif
 
         private static string Escape(string value)
         {
