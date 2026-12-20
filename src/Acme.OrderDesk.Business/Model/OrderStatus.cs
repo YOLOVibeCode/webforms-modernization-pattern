@@ -18,5 +18,11 @@ namespace Acme.OrderDesk.Business
         /// not this set (DASH-1).
         /// </summary>
         public static readonly ReadOnlyCollection<string> Open = new ReadOnlyCollection<string>(new[] { New, Hold, Approved });
+
+        /// <summary>
+        /// DASH-1: what the dashboard's "Open orders" figure counts. Held orders are left out and
+        /// counted on their own, unlike everywhere else (see findings.md).
+        /// </summary>
+        public static readonly ReadOnlyCollection<string> OpenOnTheDashboard = new ReadOnlyCollection<string>(new[] { New, Approved });
     }
 }

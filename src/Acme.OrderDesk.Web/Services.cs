@@ -45,5 +45,11 @@ namespace Acme.OrderDesk.Web
 
         public static readonly IOrderList OrderList =
             new OrderList(new OrderSearch(), new OrderCsv(), new ListSettings(), Clock, Culture, SiteLog);
+
+        public static readonly IDeskFigures DeskFigures = new DeskFiguresReader(new OrderFigures(), Clock);
+
+        public static readonly ICreditWatch CreditWatch = new CreditWatch(new CreditExposure());
+
+        public static readonly IReorderList ReorderList = new ReorderList(new StockLevels(), new StockSettings());
     }
 }
