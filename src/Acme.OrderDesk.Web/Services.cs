@@ -18,5 +18,7 @@ namespace Acme.OrderDesk.Web
         public static readonly IShippingRates ShippingRates = new ShippingRates();
 
         public static readonly ITaxRates TaxRates = new TaxRates();
+
+        public static readonly IShipDates ShipDates = new ShipDates();
     }
 }

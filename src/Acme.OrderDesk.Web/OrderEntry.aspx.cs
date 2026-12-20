@@ -274,12 +274,8 @@ namespace Acme.OrderDesk.Web
             lblTax.Text = exempt ? "exempt" : Money.Format(tax) + " (" + rate + "%)";
             lblTotal.Text = Money.Format(total);
 
-            // when it will ship: same day before the 2 PM cutoff (4 PM for rush), never on a weekend
-            DateTime now = DateTime.Now;
-            int cutoff = chkRush.Checked ? 16 : 14;
-            DateTime shipDate = now.Hour < cutoff ? now.Date : now.Date.AddDays(1);
-            while (shipDate.DayOfWeek == DayOfWeek.Saturday || shipDate.DayOfWeek == DayOfWeek.Sunday)
-                shipDate = shipDate.AddDays(1);
+            // when it will ship
+            DateTime shipDate = Services.ShipDates.Promised(DateTime.Now, chkRush.Checked);
             lblShipDate.Text = "Ships " + shipDate.ToString("dddd, MMMM d");
 
             // credit check preview
@@ -406,10 +402,7 @@ namespace Acme.OrderDesk.Web
             // confirmation e-mail
             try
             {
-                int cutoff = chkRush.Checked ? 16 : 14;
-                DateTime shipDate = now.Hour < cutoff ? now.Date : now.Date.AddDays(1);
-                while (shipDate.DayOfWeek == DayOfWeek.Saturday || shipDate.DayOfWeek == DayOfWeek.Sunday)
-                    shipDate = shipDate.AddDays(1);
+                DateTime shipDate = Services.ShipDates.Promised(now, chkRush.Checked);
 
                 StringBuilder body = new StringBuilder();
                 body.Append("<p>Hello " + customer["Name"] + ",</p>");

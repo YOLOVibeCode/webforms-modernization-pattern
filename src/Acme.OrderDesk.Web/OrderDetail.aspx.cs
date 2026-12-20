@@ -72,11 +72,8 @@ namespace Acme.OrderDesk.Web
             }
             else
             {
-                // the date the customer was promised: same day before the cutoff, never on a weekend
-                int cutoff = order.Flag("Rush") ? 16 : 14;
-                DateTime promised = placed.Hour < cutoff ? placed.Date : placed.Date.AddDays(1);
-                while (promised.DayOfWeek == DayOfWeek.Saturday || promised.DayOfWeek == DayOfWeek.Sunday)
-                    promised = promised.AddDays(1);
+                // the date the customer was promised
+                DateTime promised = Services.ShipDates.Promised(placed, order.Flag("Rush"));
                 lblShipDate.Text = "Promised " + promised.ToString("dddd, MMMM d") + (DateTime.Now.Date > promised ? " - LATE" : "");
             }
 
