@@ -122,7 +122,10 @@ foreach ($package in $expected) {
         Assert-Same $package.ReleaseNotes (Get-Text $metadata "releaseNotes") "release notes"
         Assert-Same "Copyright (c) Acme Supply Co. 2012" (Get-Text $metadata "copyright") "copyright"
         Assert-Same "acme internal" (Get-Text $metadata "tags") "tags"
-        Assert-Same "false" (Get-Text $metadata "requireLicenseAcceptance") "no license prompt"
+        # A package that leaves requireLicenseAcceptance out does not ask either.
+        $asks = Get-Text $metadata "requireLicenseAcceptance"
+        if ($asks -eq "(none)") { $asks = "false" }
+        Assert-Same "false" $asks "no license prompt"
 
         # 3. What it brings along, per target framework
         foreach ($framework in ($package.Needs.Keys | Sort-Object)) {
