@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Acme.Testing;
 using Xunit;
 
 namespace Acme.Common.Tests
@@ -45,6 +46,18 @@ namespace Acme.Common.Tests
         {
             Assert.Equal(Base, PathUtil.Resolve("~"));
             Assert.Equal(Base, PathUtil.Resolve("~/"));
+        }
+
+        // "Starts with" follows the culture's rules for comparing text, and to those rules some
+        // characters are not there at all: a soft hyphen is one, a zero-width space is not.
+        [Fact]
+        public void Resolve_looks_past_a_soft_hyphen_before_the_tilde_but_not_past_a_zero_width_space()
+        {
+            using (new CultureScope("en-US"))
+            {
+                Assert.Equal(Path.Combine(Base, "\u00AD~", "logs"), PathUtil.Resolve("\u00AD~/logs"));
+                Assert.Equal("\u200B~/logs", PathUtil.Resolve("\u200B~/logs"));
+            }
         }
 
         [Fact]

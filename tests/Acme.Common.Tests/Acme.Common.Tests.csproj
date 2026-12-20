@@ -25,6 +25,7 @@
   <ItemGroup>
     <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
     <None Update="PublicApi.*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Recorded\*" LinkBase="Recorded" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

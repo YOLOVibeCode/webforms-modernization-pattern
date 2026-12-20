@@ -80,6 +80,21 @@ namespace Acme.Common.Tests
         }
 
         [Fact]
+        public void Error_writes_an_inner_exception_on_the_same_line_as_the_outer_one()
+        {
+            Exception inner = new ArgumentException("The address is empty.");
+
+            DateTime before = DateTime.Now;
+            Log.Error("Shipping e-mail failed", new InvalidOperationException("The mail could not be sent.", inner));
+            DateTime after = DateTime.Now;
+
+            Assert.Contains(ReadTheOnlyFile(before, after), Lines(before, after,
+                " [ERROR] " + Environment.UserName + ": Shipping e-mail failed :: "
+                + "System.InvalidOperationException: The mail could not be sent. ---> System.ArgumentException: The address is empty.\r\n"
+                + "   --- End of inner exception stack trace ---\r\n"));
+        }
+
+        [Fact]
         public void A_missing_message_or_exception_leaves_its_place_empty()
         {
             DateTime before = DateTime.Now;

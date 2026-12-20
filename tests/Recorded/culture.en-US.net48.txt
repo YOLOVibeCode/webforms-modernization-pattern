@@ -1,0 +1,141 @@
+CULTURE en-US
+  Name=en-US LCID=1033 EnglishName=English (United States) Calendar=GregorianCalendar UseUserOverride=False
+  NumberFormat
+    CurrencyDecimalDigits = 2
+    CurrencyDecimalSeparator = "."
+    CurrencyGroupSeparator = ","
+    CurrencyGroupSizes = [3]
+    CurrencyNegativePattern = 0
+    CurrencyPositivePattern = 0
+    CurrencySymbol = "$"
+    DigitSubstitution = None
+    NaNSymbol = "NaN"
+    NativeDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    NegativeInfinitySymbol = "-\u221E"
+    NegativeSign = "-"
+    NumberDecimalDigits = 2
+    NumberDecimalSeparator = "."
+    NumberGroupSeparator = ","
+    NumberGroupSizes = [3]
+    NumberNegativePattern = 1
+    PerMilleSymbol = "\u2030"
+    PercentDecimalDigits = 2
+    PercentDecimalSeparator = "."
+    PercentGroupSeparator = ","
+    PercentGroupSizes = [3]
+    PercentNegativePattern = 1
+    PercentPositivePattern = 1
+    PercentSymbol = "%"
+    PositiveInfinitySymbol = "\u221E"
+    PositiveSign = "+"
+  DateTimeFormat
+    AMDesignator = "AM"
+    AbbreviatedDayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    AbbreviatedMonthGenitiveNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", ""]
+    AbbreviatedMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", ""]
+    Calendar = GregorianCalendar
+    CalendarWeekRule = FirstDay
+    DateSeparator = "/"
+    DayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    FirstDayOfWeek = Sunday
+    FullDateTimePattern = "dddd, MMMM d, yyyy h:mm:ss tt"
+    LongDatePattern = "dddd, MMMM d, yyyy"
+    LongTimePattern = "h:mm:ss tt"
+    MonthDayPattern = "MMMM d"
+    MonthGenitiveNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", ""]
+    MonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", ""]
+    NativeCalendarName = "Gregorian Calendar"
+    PMDesignator = "PM"
+    RFC1123Pattern = "ddd, dd MMM yyyy HH':'mm':'ss 'GMT'"
+    ShortDatePattern = "M/d/yyyy"
+    ShortTimePattern = "h:mm tt"
+    ShortestDayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+    SortableDateTimePattern = "yyyy'-'MM'-'dd'T'HH':'mm':'ss"
+    TimeSeparator = ":"
+    UniversalSortableDateTimePattern = "yyyy'-'MM'-'dd HH':'mm':'ss'Z'"
+    YearMonthPattern = "MMMM yyyy"
+  TextInfo
+    ANSICodePage = 1252
+    CultureName = "en-US"
+    EBCDICCodePage = 37
+    IsRightToLeft = False
+    LCID = 1033
+    ListSeparator = ","
+    MacCodePage = 10000
+    OEMCodePage = 437
+  all patterns
+    d = ["M/d/yyyy", "M/d/yy", "MM/dd/yy", "MM/dd/yyyy", "yy/MM/dd", "yyyy-MM-dd", "dd-MMM-yy"]
+    D = ["dddd, MMMM d, yyyy", "MMMM d, yyyy", "dddd, d MMMM, yyyy", "d MMMM, yyyy"]
+    f = ["dddd, MMMM d, yyyy h:mm tt", "dddd, MMMM d, yyyy hh:mm tt", "dddd, MMMM d, yyyy H:mm", "dddd, MMMM d, yyyy HH:mm", "MMMM d, yyyy h:mm tt", "MMMM d, yyyy hh:mm tt", "MMMM d, yyyy H:mm", "MMMM d, yyyy HH:mm", "dddd, d MMMM, yyyy h:mm tt", "dddd, d MMMM, yyyy hh:mm tt", "dddd, d MMMM, yyyy H:mm", "dddd, d MMMM, yyyy HH:mm", "d MMMM, yyyy h:mm tt", "d MMMM, yyyy hh:mm tt", "d MMMM, yyyy H:mm", "d MMMM, yyyy HH:mm"]
+    F = ["dddd, MMMM d, yyyy h:mm:ss tt", "dddd, MMMM d, yyyy hh:mm:ss tt", "dddd, MMMM d, yyyy H:mm:ss", "dddd, MMMM d, yyyy HH:mm:ss", "MMMM d, yyyy h:mm:ss tt", "MMMM d, yyyy hh:mm:ss tt", "MMMM d, yyyy H:mm:ss", "MMMM d, yyyy HH:mm:ss", "dddd, d MMMM, yyyy h:mm:ss tt", "dddd, d MMMM, yyyy hh:mm:ss tt", "dddd, d MMMM, yyyy H:mm:ss", "dddd, d MMMM, yyyy HH:mm:ss", "d MMMM, yyyy h:mm:ss tt", "d MMMM, yyyy hh:mm:ss tt", "d MMMM, yyyy H:mm:ss", "d MMMM, yyyy HH:mm:ss"]
+    g = ["M/d/yyyy h:mm tt", "M/d/yyyy hh:mm tt", "M/d/yyyy H:mm", "M/d/yyyy HH:mm", "M/d/yy h:mm tt", "M/d/yy hh:mm tt", "M/d/yy H:mm", "M/d/yy HH:mm", "MM/dd/yy h:mm tt", "MM/dd/yy hh:mm tt", "MM/dd/yy H:mm", "MM/dd/yy HH:mm", "MM/dd/yyyy h:mm tt", "MM/dd/yyyy hh:mm tt", "MM/dd/yyyy H:mm", "MM/dd/yyyy HH:mm", "yy/MM/dd h:mm tt", "yy/MM/dd hh:mm tt", "yy/MM/dd H:mm", "yy/MM/dd HH:mm", "yyyy-MM-dd h:mm tt", "yyyy-MM-dd hh:mm tt", "yyyy-MM-dd H:mm", "yyyy-MM-dd HH:mm", "dd-MMM-yy h:mm tt", "dd-MMM-yy hh:mm tt", "dd-MMM-yy H:mm", "dd-MMM-yy HH:mm"]
+    G = ["M/d/yyyy h:mm:ss tt", "M/d/yyyy hh:mm:ss tt", "M/d/yyyy H:mm:ss", "M/d/yyyy HH:mm:ss", "M/d/yy h:mm:ss tt", "M/d/yy hh:mm:ss tt", "M/d/yy H:mm:ss", "M/d/yy HH:mm:ss", "MM/dd/yy h:mm:ss tt", "MM/dd/yy hh:mm:ss tt", "MM/dd/yy H:mm:ss", "MM/dd/yy HH:mm:ss", "MM/dd/yyyy h:mm:ss tt", "MM/dd/yyyy hh:mm:ss tt", "MM/dd/yyyy H:mm:ss", "MM/dd/yyyy HH:mm:ss", "yy/MM/dd h:mm:ss tt", "yy/MM/dd hh:mm:ss tt", "yy/MM/dd H:mm:ss", "yy/MM/dd HH:mm:ss", "yyyy-MM-dd h:mm:ss tt", "yyyy-MM-dd hh:mm:ss tt", "yyyy-MM-dd H:mm:ss", "yyyy-MM-dd HH:mm:ss", "dd-MMM-yy h:mm:ss tt", "dd-MMM-yy hh:mm:ss tt", "dd-MMM-yy H:mm:ss", "dd-MMM-yy HH:mm:ss"]
+    m = ["MMMM d"]
+    M = ["MMMM d"]
+    r = ["ddd, dd MMM yyyy HH':'mm':'ss 'GMT'"]
+    R = ["ddd, dd MMM yyyy HH':'mm':'ss 'GMT'"]
+    s = ["yyyy'-'MM'-'dd'T'HH':'mm':'ss"]
+    t = ["h:mm tt", "hh:mm tt", "H:mm", "HH:mm"]
+    T = ["h:mm:ss tt", "hh:mm:ss tt", "H:mm:ss", "HH:mm:ss"]
+    u = ["yyyy'-'MM'-'dd HH':'mm':'ss'Z'"]
+    U = ["dddd, MMMM d, yyyy h:mm:ss tt", "dddd, MMMM d, yyyy hh:mm:ss tt", "dddd, MMMM d, yyyy H:mm:ss", "dddd, MMMM d, yyyy HH:mm:ss", "MMMM d, yyyy h:mm:ss tt", "MMMM d, yyyy hh:mm:ss tt", "MMMM d, yyyy H:mm:ss", "MMMM d, yyyy HH:mm:ss", "dddd, d MMMM, yyyy h:mm:ss tt", "dddd, d MMMM, yyyy hh:mm:ss tt", "dddd, d MMMM, yyyy H:mm:ss", "dddd, d MMMM, yyyy HH:mm:ss", "d MMMM, yyyy h:mm:ss tt", "d MMMM, yyyy hh:mm:ss tt", "d MMMM, yyyy H:mm:ss", "d MMMM, yyyy HH:mm:ss"]
+    y = ["MMMM yyyy"]
+    Y = ["MMMM yyyy"]
+  formatting
+    decimal C: $0.00 | $1.00 | ($1.00) | $12.50 | ($12.50) | $1,234.50 | ($1,234.57) | $0.01 | $1,234,567.89 | $0.50 | ($0.50)
+    decimal C0: $0 | $1 | ($1) | $13 | ($13) | $1,235 | ($1,235) | $0 | $1,234,568 | $1 | ($1)
+    decimal C3: $0.000 | $1.000 | ($1.000) | $12.500 | ($12.500) | $1,234.500 | ($1,234.567) | $0.005 | $1,234,567.891 | $0.500 | ($0.500)
+    decimal N: 0.00 | 1.00 | -1.00 | 12.50 | -12.50 | 1,234.50 | -1,234.57 | 0.01 | 1,234,567.89 | 0.50 | -0.50
+    decimal N0: 0 | 1 | -1 | 13 | -13 | 1,235 | -1,235 | 0 | 1,234,568 | 1 | -1
+    decimal P: 0.00% | 100.00% | -100.00% | 1,250.00% | -1,250.00% | 123,450.00% | -123,456.70% | 0.50% | 123,456,789.10% | 50.00% | -50.00%
+    decimal P0: 0% | 100% | -100% | 1,250% | -1,250% | 123,450% | -123,457% | 1% | 123,456,789% | 50% | -50%
+    decimal P1: 0.0% | 100.0% | -100.0% | 1,250.0% | -1,250.0% | 123,450.0% | -123,456.7% | 0.5% | 123,456,789.1% | 50.0% | -50.0%
+    decimal F2: 0.00 | 1.00 | -1.00 | 12.50 | -12.50 | 1234.50 | -1234.57 | 0.01 | 1234567.89 | 0.50 | -0.50
+    decimal G: 0 | 1 | -1 | 12.5 | -12.5 | 1234.5 | -1234.567 | 0.005 | 1234567.891 | 0.5 | -0.5
+    decimal E: 0.000000E+000 | 1.000000E+000 | -1.000000E+000 | 1.250000E+001 | -1.250000E+001 | 1.234500E+003 | -1.234567E+003 | 5.000000E-003 | 1.234568E+006 | 5.000000E-001 | -5.000000E-001
+    decimal E2: 0.00E+000 | 1.00E+000 | -1.00E+000 | 1.25E+001 | -1.25E+001 | 1.23E+003 | -1.23E+003 | 5.00E-003 | 1.23E+006 | 5.00E-001 | -5.00E-001
+    int D/N0/C: 0 0 $0.00 | 5 5 $5.00 | -5 -5 ($5.00) | 1234567 1,234,567 $1,234,567.00
+    double G15: 0 | 0.5 | -0.5 | 1234.5678 | -1234.5678 | 1E+20 | 1E-07 | NaN | \u221E | -\u221E
+    double N: 0.00 | 0.50 | -0.50 | 1,234.57 | -1,234.57 | 100,000,000,000,000,000,000.00 | 0.00 | NaN | \u221E | -\u221E
+    double C: $0.00 | $0.50 | ($0.50) | $1,234.57 | ($1,234.57) | $100,000,000,000,000,000,000.00 | $0.00 | NaN | \u221E | -\u221E
+    double P: 0.00% | 50.00% | -50.00% | 123,456.78% | -123,456.78% | 10,000,000,000,000,000,000,000.00% | 0.00% | NaN | \u221E | -\u221E
+    double F2: 0.00 | 0.50 | -0.50 | 1234.57 | -1234.57 | 100000000000000000000.00 | 0.00 | NaN | \u221E | -\u221E
+    double E: 0.000000E+000 | 5.000000E-001 | -5.000000E-001 | 1.234568E+003 | -1.234568E+003 | 1.000000E+020 | 1.000000E-007 | NaN | \u221E | -\u221E
+    date d: 12/21/2026 | 1/2/2026 | 7/4/2026 | 2/28/2026
+    date D: Monday, December 21, 2026 | Friday, January 2, 2026 | Saturday, July 4, 2026 | Saturday, February 28, 2026
+    date f: Monday, December 21, 2026 1:05 PM | Friday, January 2, 2026 3:04 AM | Saturday, July 4, 2026 12:00 AM | Saturday, February 28, 2026 12:00 PM
+    date F: Monday, December 21, 2026 1:05:00 PM | Friday, January 2, 2026 3:04:05 AM | Saturday, July 4, 2026 12:00:00 AM | Saturday, February 28, 2026 12:00:00 PM
+    date g: 12/21/2026 1:05 PM | 1/2/2026 3:04 AM | 7/4/2026 12:00 AM | 2/28/2026 12:00 PM
+    date G: 12/21/2026 1:05:00 PM | 1/2/2026 3:04:05 AM | 7/4/2026 12:00:00 AM | 2/28/2026 12:00:00 PM
+    date M: December 21 | January 2 | July 4 | February 28
+    date t: 1:05 PM | 3:04 AM | 12:00 AM | 12:00 PM
+    date T: 1:05:00 PM | 3:04:05 AM | 12:00:00 AM | 12:00:00 PM
+    date Y: December 2026 | January 2026 | July 2026 | February 2026
+    date dddd, MMMM d: Monday, December 21 | Friday, January 2 | Saturday, July 4 | Saturday, February 28
+    date MMM d, yyyy h:mm tt: Dec 21, 2026 1:05 PM | Jan 2, 2026 3:04 AM | Jul 4, 2026 12:00 AM | Feb 28, 2026 12:00 PM
+    date ddd: Mon | Fri | Sat | Sat
+    date tt: PM | AM | AM | PM
+    date (default): 12/21/2026 1:05:00 PM | 1/2/2026 3:04:05 AM | 7/4/2026 12:00:00 AM | 2/28/2026 12:00:00 PM
+    Convert.ToString: 1234.5 | 12.50 | 0.3 | True | 12/21/2026 1:05:00 PM | x | -3 | 5 | 01:02:03 | 6b0f1c5e-2a41-4e0b-9c3d-1f4e7a8b9c01
+  parsing
+    DateTime 12/21/2026 1:05 PM -> 2026-12-21T13:05:00
+    DateTime 12/21/2026 1:05\u202FPM -> 2026-12-21T13:05:00
+    DateTime 12/21/2026 1:05:00 PM -> 2026-12-21T13:05:00
+    DateTime 2026-12-21 13:05:00 -> 2026-12-21T13:05:00
+    DateTime 21.12.2026 13:05:00 -> (fails)
+    DateTime Dec 21, 2026 -> 2026-12-21T00:00:00
+    DateTime 12-21-26 -> 2026-12-21T00:00:00
+    DateTime 1:05 PM -> time 13:05:00
+    DateTime Monday, December 21, 2026 -> 2026-12-21T00:00:00
+    number 1,234.5 -> decimal(Number) 1234.5, decimal(Currency) 1234.5, double 1234.5, int (fails)
+    number (12.50) -> decimal(Number) (fails), decimal(Currency) -12.50, double (fails), int (fails)
+    number $12.50 -> decimal(Number) (fails), decimal(Currency) 12.50, double (fails), int (fails)
+    number -$12.50 -> decimal(Number) (fails), decimal(Currency) -12.50, double (fails), int (fails)
+    number ($12.50) -> decimal(Number) (fails), decimal(Currency) -12.50, double (fails), int (fails)
+    number 12.5- -> decimal(Number) -12.5, decimal(Currency) -12.5, double (fails), int (fails)
+    number  12  -> decimal(Number) 12, decimal(Currency) 12, double 12, int 12
+    number 1e3 -> decimal(Number) (fails), decimal(Currency) (fails), double 1000, int (fails)
+    number \u221212 -> decimal(Number) (fails), decimal(Currency) (fails), double (fails), int (fails)
+    number 12% -> decimal(Number) (fails), decimal(Currency) (fails), double (fails), int (fails)
+    number 1 234,5 -> decimal(Number) (fails), decimal(Currency) (fails), double (fails), int (fails)
+    number 1.234,5 -> decimal(Number) (fails), decimal(Currency) (fails), double (fails), int (fails)

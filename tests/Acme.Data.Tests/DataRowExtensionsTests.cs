@@ -1,5 +1,7 @@
 using System;
 using System.Data;
+using System.Globalization;
+using System.Text;
 using Acme.Testing;
 using Xunit;
 
@@ -69,6 +71,54 @@ namespace Acme.Data.Tests
         }
 
         [Fact]
+        public void Str_rounds_a_halfway_value_away_from_zero_and_writes_negative_zero_without_a_sign()
+        {
+            Assert.Equal("113736059810811", Row(113736059810810.5).Str("Value"));
+            Assert.Equal("-56211748698314.3", Row(-56211748698314.25).Str("Value"));
+            Assert.Equal("1129971", Row(1129970.5f).Str("Value"));
+            Assert.Equal("-738412.3", Row(-738412.25f).Str("Value"));
+            Assert.Equal("0", Row(-0.0).Str("Value"));
+            Assert.Equal("0", Row(-0.0f).Str("Value"));
+        }
+
+        // The values, and the text .NET Framework 4.8 wrote for each of them with the invariant culture.
+        [Fact]
+        public void Str_writes_every_double_in_the_recording_the_way_it_was_recorded()
+        {
+            StringBuilder recorded = new StringBuilder(), actual = new StringBuilder();
+            using (new CultureScope(""))
+            {
+                foreach (string line in Recorded.Lines("doubles.net48.tsv"))
+                {
+                    string bits = line.Split('\t')[0];
+                    double value = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                    recorded.Append(line).Append('\n');
+                    actual.Append(bits).Append('\t').Append(Row(value).Str("Value")).Append('\n');
+                }
+            }
+
+            Recorded.Equal(recorded.ToString(), actual.ToString(), "doubles.Str.txt");
+        }
+
+        [Fact]
+        public void Str_writes_every_float_in_the_recording_the_way_it_was_recorded()
+        {
+            StringBuilder recorded = new StringBuilder(), actual = new StringBuilder();
+            using (new CultureScope(""))
+            {
+                foreach (string line in Recorded.Lines("floats.net48.tsv"))
+                {
+                    string bits = line.Split('\t')[0];
+                    float value = BitConverter.ToSingle(BitConverter.GetBytes(int.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture)), 0);
+                    recorded.Append(line).Append('\n');
+                    actual.Append(bits).Append('\t').Append(Row(value).Str("Value")).Append('\n');
+                }
+            }
+
+            Recorded.Equal(recorded.ToString(), actual.ToString(), "floats.Str.txt");
+        }
+
+        [Fact]
         public void Int_converts_and_rounds_halves_to_the_even_number()
         {
             Assert.Equal(5, Row(5).Int("Value"));
@@ -124,6 +174,48 @@ namespace Acme.Data.Tests
             Assert.Equal(0.1, Row(0.1m).Dbl("Value"));
             Assert.Equal(0.1, Row("0.1").Dbl("Value"));
             Assert.Throws<InvalidCastException>(() => Row(DBNull.Value).Dbl("Value"));
+        }
+
+        [Fact]
+        public void Dbl_fails_on_text_that_names_a_number_too_large_for_a_double()
+        {
+            Assert.Throws<OverflowException>(() => Row("1e400").Dbl("Value"));
+            Assert.Throws<OverflowException>(() => Row("-1e400").Dbl("Value"));
+            Assert.Throws<OverflowException>(() => Row("1.7976931348623159e308").Dbl("Value"));
+            Assert.Equal(double.MaxValue, Row("1.7976931348623157e308").Dbl("Value"));
+            Assert.Equal(0.0, Row("1e-400").Dbl("Value"));                 // too small is zero, not an error
+        }
+
+        [Fact]
+        public void Dbl_reads_the_words_the_culture_has_for_infinity_and_not_a_number()
+        {
+            Assert.Equal(double.PositiveInfinity, Row("\u221E").Dbl("Value"));
+            Assert.Equal(double.NegativeInfinity, Row("-\u221E").Dbl("Value"));
+            Assert.True(double.IsNaN(Row("NaN").Dbl("Value")));
+            Assert.Equal(double.PositiveInfinity, Row(" \u221E ").Dbl("Value"));
+        }
+
+        [Fact]
+        public void Dbl_reads_those_words_only_when_they_are_spelled_exactly()
+        {
+            Assert.Throws<FormatException>(() => Row("Infinity").Dbl("Value"));     // the invariant culture's word, not en-US's
+            Assert.Throws<FormatException>(() => Row("nan").Dbl("Value"));
+            Assert.Throws<FormatException>(() => Row("+\u221E").Dbl("Value"));
+            Assert.Throws<FormatException>(() => Row("-NaN").Dbl("Value"));
+        }
+
+        [Fact]
+        public void Dbl_reads_text_that_names_negative_zero_as_plain_zero()
+        {
+            Assert.Equal("0000000000000000", Bits(Row("-0").Dbl("Value")));
+            Assert.Equal("0000000000000000", Bits(Row("-0.0").Dbl("Value")));
+            Assert.Equal("0000000000000000", Bits(Row("-1e-400").Dbl("Value")));
+            Assert.Equal("8000000000000000", Bits(Row(-0.0).Dbl("Value")));           // a number that is negative zero stays one
+        }
+
+        private static string Bits(double value)
+        {
+            return BitConverter.DoubleToInt64Bits(value).ToString("X16", CultureInfo.InvariantCulture);
         }
 
         [Fact]

@@ -28,6 +28,27 @@ namespace Acme.Testing
             Assert.Equal(expectedHex, actualHex);
         }
 
+        /// <summary>A file from tests/Recorded: values written down from a run on .NET Framework 4.8.</summary>
+        public static string Text(string name)
+        {
+            return File.ReadAllText(PathOf(name)).Replace("\r\n", "\n");
+        }
+
+        public static string[] Lines(string name)
+        {
+            return File.ReadAllLines(PathOf(name));
+        }
+
+        public static byte[] Bytes(string name)
+        {
+            return File.ReadAllBytes(PathOf(name));
+        }
+
+        private static string PathOf(string name)
+        {
+            return Path.Combine(AppContext.BaseDirectory, "Recorded", name);
+        }
+
         public static void Save(string name, string actual)
         {
             string folder = Path.Combine(AppContext.BaseDirectory, "actual");

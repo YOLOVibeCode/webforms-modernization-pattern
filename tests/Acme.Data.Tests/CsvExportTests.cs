@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using Acme.Testing;
 using Xunit;
@@ -107,6 +108,46 @@ namespace Acme.Data.Tests
 
             // skip the header "N" CR LF and drop the trailing CR LF
             Assert.Equal(expectedHex, BitConverter.ToString(bytes, 3, bytes.Length - 5));
+        }
+
+        // The byte .NET Framework 4.8 wrote for each of the 65,536 UTF-16 code units, on a server whose
+        // ANSI code page is 1252 (Western European), which is where the legacy site runs.
+        [Fact]
+        public void ToBytes_writes_every_UTF16_code_unit_the_way_it_was_recorded()
+        {
+            byte[] recorded = Recorded.Bytes("windows-1252.net48.bin");
+            DataTable table = new DataTable();
+            table.Columns.Add("N");
+            table.Rows.Add("");
+            List<string> different = new List<string>();
+
+            for (int unit = 0; unit < 65536; unit++)
+            {
+                table.Rows[0][0] = new string((char)unit, 1);
+                byte[] bytes = CsvExport.ToBytes(table);
+
+                // between the header "N" CR LF and the closing CR LF
+                string field = BitConverter.ToString(bytes, 3, bytes.Length - 5);
+                string expected = recorded[unit].ToString("X2");
+                if (unit == ',' || unit == '\r' || unit == '\n') expected = "22-" + expected + "-22";      // quoted
+                if (unit == '"') expected = "22-22-22-22";                                                 // quoted and doubled
+                if (field != expected) different.Add("U+" + unit.ToString("X4") + ": " + field + " instead of " + expected);
+            }
+
+            if (different.Count > 0) Recorded.Save("windows-1252.differences.txt", string.Join("\n", different));
+            Assert.Empty(different);
+        }
+
+        [Fact]
+        public void ToCsv_writes_numbers_the_way_Str_does()
+        {
+            DataTable table = new DataTable();
+            table.Columns.Add("Double", typeof(double));
+            table.Columns.Add("Float", typeof(float));
+            table.Columns.Add("Zero", typeof(double));
+            table.Rows.Add(113736059810810.5, 1129970.5f, -0.0);
+
+            Assert.Equal("Double,Float,Zero\r\n113736059810811,1129971,0\r\n", CsvExport.ToCsv(table));
         }
 
         [Fact]

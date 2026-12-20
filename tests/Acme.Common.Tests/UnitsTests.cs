@@ -1,3 +1,6 @@
+using System;
+using System.Globalization;
+using System.Text;
 using Acme.Testing;
 using Xunit;
 
@@ -29,6 +32,39 @@ namespace Acme.Common.Tests
         {
             using (new CultureScope("en-US"))
                 Assert.Equal(expected, Units.FormatWeight(pounds));
+        }
+
+        // A value that lies exactly halfway between two fifteen-digit numbers goes to the one further from zero.
+        [Theory]
+        [InlineData(113736059810810.5, "113736059810811 lb")]
+        [InlineData(-319028433694548.5, "-319028433694549 lb")]
+        [InlineData(-56211748698314.25, "-56211748698314.3 lb")]
+        [InlineData(2716844074020785.0, "2.71684407402079E+15 lb")]
+        [InlineData(14668855869600850.0, "1.46688558696009E+16 lb")]
+        [InlineData(1.0 / 4194304.0, "2.38418579101563E-07 lb")]       // 2.384185791015625E-07, exactly
+        public void FormatWeight_rounds_a_halfway_value_away_from_zero(double pounds, string expected)
+        {
+            using (new CultureScope("en-US"))
+                Assert.Equal(expected, Units.FormatWeight(pounds));
+        }
+
+        // 854 values, and the text .NET Framework 4.8 wrote for each of them with the invariant culture.
+        [Fact]
+        public void FormatWeight_writes_every_value_in_the_recording_the_way_it_was_recorded()
+        {
+            StringBuilder recorded = new StringBuilder(), actual = new StringBuilder();
+            using (new CultureScope(""))
+            {
+                foreach (string line in Recorded.Lines("doubles.net48.tsv"))
+                {
+                    string bits = line.Split('\t')[0];
+                    double pounds = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                    recorded.Append(line).Append(" lb\n");
+                    actual.Append(bits).Append('\t').Append(Units.FormatWeight(pounds)).Append('\n');
+                }
+            }
+
+            Recorded.Equal(recorded.ToString(), actual.ToString(), "doubles.txt");
         }
 
         [Fact]
