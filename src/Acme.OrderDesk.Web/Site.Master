@@ -1,0 +1,32 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="Acme.OrderDesk.Web.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <title>Acme OrderDesk</title>
+    <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="header">
+            <span class="brand">Acme OrderDesk</span>
+            <a href="Default.aspx">Dashboard</a>
+            <a href="Orders.aspx">Orders</a>
+            <a href="OrderEntry.aspx">New order</a>
+            <span class="role">Acting as
+                <asp:DropDownList ID="ddlRole" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlRole_SelectedIndexChanged">
+                    <asp:ListItem Value="Clerk">Clerk</asp:ListItem>
+                    <asp:ListItem Value="Manager">Manager</asp:ListItem>
+                </asp:DropDownList>
+            </span>
+        </div>
+        <div class="content">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+        <div class="footer">
+            <asp:Label ID="lblFooter" runat="server" />
+        </div>
+    </form>
+</body>
+</html>

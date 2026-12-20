@@ -1,0 +1,19 @@
+# build output
+bin/
+obj/
+artifacts/
+*.nupkg
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# runtime files the site creates
+src/Acme.OrderDesk.Web/App_Data/*.db
+src/Acme.OrderDesk.Web/App_Data/*.db-journal
+src/Acme.OrderDesk.Web/App_Data/logs/
+src/Acme.OrderDesk.Web/App_Data/mail/
+
+# macOS
+.DS_Store
