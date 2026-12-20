@@ -24,8 +24,9 @@ passes on both. The legacy application keeps using the `{{OLD_TFM}}` build and m
    - The API has a replacement that behaves the same: use it on both targets.
    - The API has no equivalent (`System.Web`, `BinaryFormatter`, and so on): put that one need
      behind a small interface the host supplies. Keep the existing public member, and keep its
-     `{{OLD_TFM}}` behavior identical. Never leave a member that throws on one target without a
-     test that says so.
+     `{{OLD_TFM}}` behavior identical. If a member cannot give the same result on `{{NEW_TFM}}`,
+     stop and ask before you leave it out, make it throw or change what it does. Whatever is
+     decided gets a test on each target.
 5. **Compare the runtimes.** Run the suite on both targets. A test that passes on `{{OLD_TFM}}` and
    fails on `{{NEW_TFM}}` is a difference between the runtimes, not a bug in the test. For each one,
    make the code explicit (name the culture, the encoding, the format, the rounding mode) so that
