@@ -40,43 +40,30 @@ namespace Acme.OrderDesk.Web
             BindCart();
         }
 
-        private static DataTable NewCart()
+        private static Cart NewCart()
         {
-            DataTable cart = new DataTable("Cart");
-            cart.Columns.Add("ProductId", typeof(int));
-            cart.Columns.Add("Sku", typeof(string));
-            cart.Columns.Add("Name", typeof(string));
-            cart.Columns.Add("Category", typeof(string));
-            cart.Columns.Add("Quantity", typeof(int));
-            cart.Columns.Add("UnitPrice", typeof(decimal));
-            cart.Columns.Add("WeightLbs", typeof(double));
-            cart.Columns.Add("DiscountPct", typeof(decimal));
-            cart.Columns.Add("LineTotal", typeof(decimal));
-            return cart;
+            return new Cart();
         }
 
-        private DataTable Cart
+        private Cart Cart
         {
             get
             {
                 if (Session["Cart"] == null)
                     Session["Cart"] = NewCart();
-                return (DataTable)Session["Cart"];
+                return (Cart)Session["Cart"];
             }
         }
 
         private void BindCart()
         {
-            DataTable cart = Cart;
-            gvCart.DataSource = cart;
+            Cart cart = Cart;
+            gvCart.DataSource = cart.Lines;
             gvCart.DataBind();
 
-            double weight = 0;
-            foreach (DataRow line in cart.Rows)
-                weight += (int)line["Quantity"] * (double)line["WeightLbs"];
-            lblWeight.Text = cart.Rows.Count == 0
+            lblWeight.Text = cart.Count == 0
                 ? ""
-                : cart.Rows.Count + " line(s), shipping weight " + Units.FormatWeight(weight);
+                : cart.Count + " line(s), shipping weight " + Units.FormatWeight(cart.Weight);
         }
 
         protected void ddlCustomer_SelectedIndexChanged(object sender, EventArgs e)
@@ -121,16 +108,16 @@ namespace Acme.OrderDesk.Web
             DataRow product = Database.Query("SELECT * FROM Products WHERE Id = " + ddlProduct.SelectedValue).Rows[0];
 
             // work on a copy so a rejected line never leaves a half-edited cart in the session
-            DataTable cart = ObjectCopier.DeepClone(Cart);
+            Cart cart = ObjectCopier.DeepClone(Cart);
 
-            DataRow line = null;
-            foreach (DataRow existing in cart.Rows)
+            CartLine line = null;
+            foreach (CartLine existing in cart.Lines)
             {
-                if ((int)existing["ProductId"] == Convert.ToInt32(product["Id"]))
+                if (existing.ProductId == Convert.ToInt32(product["Id"]))
                     line = existing;
             }
 
-            int newQuantity = quantity + (line == null ? 0 : (int)line["Quantity"]);
+            int newQuantity = quantity + (line == null ? 0 : line.Quantity);
             if (newQuantity > 999)
             {
                 lblError.Text = "No more than 999 of one item per order. Call the warehouse for pallet quantities.";
@@ -144,25 +131,25 @@ namespace Acme.OrderDesk.Web
 
             if (line == null)
             {
-                if (cart.Rows.Count >= 8)
+                if (cart.Count >= 8)
                 {
                     lblError.Text = "An order can have at most 8 lines.";
                     return;
                 }
-                line = cart.NewRow();
-                line["ProductId"] = Convert.ToInt32(product["Id"]);
-                line["Sku"] = Convert.ToString(product["Sku"]);
-                line["Name"] = Convert.ToString(product["Name"]);
-                line["Category"] = Convert.ToString(product["Category"]);
-                line["UnitPrice"] = Convert.ToDecimal(product["UnitPrice"]);
-                line["WeightLbs"] = Convert.ToDouble(product["WeightLbs"]);
-                cart.Rows.Add(line);
+                line = new CartLine();
+                line.ProductId = Convert.ToInt32(product["Id"]);
+                line.Sku = Convert.ToString(product["Sku"]);
+                line.Name = Convert.ToString(product["Name"]);
+                line.Category = Convert.ToString(product["Category"]);
+                line.UnitPrice = Convert.ToDecimal(product["UnitPrice"]);
+                line.WeightLbs = Convert.ToDouble(product["WeightLbs"]);
+                cart.Lines.Add(line);
             }
-            line["Quantity"] = newQuantity;
+            line.Quantity = newQuantity;
 
-            PricedLine priced = Services.QuantityBreaks.Price((string)line["Category"], newQuantity, (decimal)line["UnitPrice"]);
-            line["DiscountPct"] = priced.DiscountPct;
-            line["LineTotal"] = priced.LineTotal;
+            PricedLine priced = Services.QuantityBreaks.Price(line.Category, newQuantity, line.UnitPrice);
+            line.DiscountPct = priced.DiscountPct;
+            line.LineTotal = priced.LineTotal;
 
             Session["Cart"] = cart;
             txtQuantity.Text = "1";
@@ -173,10 +160,10 @@ namespace Acme.OrderDesk.Web
         {
             if (e.CommandName != "RemoveLine") return;
 
-            DataTable cart = Cart;
+            Cart cart = Cart;
             int index = Convert.ToInt32(e.CommandArgument);
-            if (index >= 0 && index < cart.Rows.Count)
-                cart.Rows.RemoveAt(index);
+            if (index >= 0 && index < cart.Count)
+                cart.Lines.RemoveAt(index);
             Session["Cart"] = cart;
             pnlTotals.Visible = false;
             BindCart();
@@ -192,8 +179,8 @@ namespace Acme.OrderDesk.Web
                 lblError.Text = "Select a customer first.";
                 return;
             }
-            DataTable cart = Cart;
-            if (cart.Rows.Count == 0)
+            Cart cart = Cart;
+            if (cart.Count == 0)
             {
                 lblError.Text = "Add at least one line.";
                 return;
@@ -205,18 +192,10 @@ namespace Acme.OrderDesk.Web
             bool exempt = Convert.ToInt32(customer["TaxExempt"]) == 1;
 
             // merchandise
-            decimal merchandise = 0;
-            decimal clearance = 0;
-            decimal safety = 0;
-            double weight = 0;
-            foreach (DataRow line in cart.Rows)
-            {
-                decimal lineTotal = (decimal)line["LineTotal"];
-                merchandise += lineTotal;
-                if ((string)line["Category"] == "CLEARANCE") clearance += lineTotal;
-                if ((string)line["Category"] == "SAFETY") safety += lineTotal;
-                weight += (int)line["Quantity"] * (double)line["WeightLbs"];
-            }
+            decimal merchandise = cart.Merchandise;
+            decimal clearance = cart.Clearance;
+            decimal safety = cart.Safety;
+            double weight = cart.Weight;
 
             // discount: the customer's tier or a promo code, whichever is better. Clearance never discounts.
             decimal discountable = merchandise - clearance;
@@ -350,8 +329,8 @@ namespace Acme.OrderDesk.Web
                 lblError.Text = "Select a customer first.";
                 return;
             }
-            DataTable cart = Cart;
-            if (cart.Rows.Count == 0)
+            Cart cart = Cart;
+            if (cart.Count == 0)
             {
                 lblError.Text = "Add at least one line.";
                 return;
@@ -363,12 +342,12 @@ namespace Acme.OrderDesk.Web
             }
 
             // stock may have moved since the lines were added
-            foreach (DataRow line in cart.Rows)
+            foreach (CartLine line in cart.Lines)
             {
-                int inStock = Convert.ToInt32(Database.Scalar("SELECT UnitsInStock FROM Products WHERE Id = " + line["ProductId"]));
-                if ((int)line["Quantity"] > inStock)
+                int inStock = Convert.ToInt32(Database.Scalar("SELECT UnitsInStock FROM Products WHERE Id = " + line.ProductId));
+                if (line.Quantity > inStock)
                 {
-                    lblError.Text = line["Sku"] + " is short: only " + inStock + " left. Remove the line and add it again.";
+                    lblError.Text = line.Sku + " is short: only " + inStock + " left. Remove the line and add it again.";
                     return;
                 }
             }
@@ -379,18 +358,10 @@ namespace Acme.OrderDesk.Web
             bool exempt = Convert.ToInt32(customer["TaxExempt"]) == 1;
 
             // merchandise
-            decimal merchandise = 0;
-            decimal clearance = 0;
-            decimal safety = 0;
-            double weight = 0;
-            foreach (DataRow line in cart.Rows)
-            {
-                decimal lineTotal = (decimal)line["LineTotal"];
-                merchandise += lineTotal;
-                if ((string)line["Category"] == "CLEARANCE") clearance += lineTotal;
-                if ((string)line["Category"] == "SAFETY") safety += lineTotal;
-                weight += (int)line["Quantity"] * (double)line["WeightLbs"];
-            }
+            decimal merchandise = cart.Merchandise;
+            decimal clearance = cart.Clearance;
+            decimal safety = cart.Safety;
+            double weight = cart.Weight;
 
             // discount
             decimal discountable = merchandise - clearance;
@@ -470,12 +441,12 @@ namespace Acme.OrderDesk.Web
                 promo == "" ? null : promo, chkRush.Checked ? 1 : 0,
                 merchandise, discount, shipping, tax, total, txtNotes.Text.Trim());
 
-            foreach (DataRow line in cart.Rows)
+            foreach (CartLine line in cart.Lines)
             {
                 Database.Execute(string.Format(
                     "INSERT INTO OrderLines (OrderId, ProductId, Quantity, UnitPrice, DiscountPct, LineTotal) VALUES ({0}, {1}, {2}, {3}, {4}, {5})",
-                    orderId, line["ProductId"], line["Quantity"], line["UnitPrice"], line["DiscountPct"], line["LineTotal"]));
-                Database.Execute("UPDATE Products SET UnitsInStock = UnitsInStock - " + line["Quantity"] + " WHERE Id = " + line["ProductId"]);
+                    orderId, line.ProductId, line.Quantity, line.UnitPrice, line.DiscountPct, line.LineTotal));
+                Database.Execute("UPDATE Products SET UnitsInStock = UnitsInStock - " + line.Quantity + " WHERE Id = " + line.ProductId);
             }
 
             Log.Info("Order " + orderNumber + " saved for customer " + ddlCustomer.SelectedValue + ": " + Money.Format(total) + ", " + status);
@@ -492,10 +463,10 @@ namespace Acme.OrderDesk.Web
                 body.Append("<p>Hello " + customer["Name"] + ",</p>");
                 body.Append("<p>Thank you for order <b>" + orderNumber + "</b>, placed " + TextUtil.Stamp(now) + ".</p>");
                 body.Append("<table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr>");
-                foreach (DataRow line in cart.Rows)
+                foreach (CartLine line in cart.Lines)
                 {
-                    body.Append("<tr><td>" + line["Sku"] + " " + line["Name"] + "</td><td>" + line["Quantity"] + "</td><td>"
-                        + Money.Format((decimal)line["LineTotal"]) + "</td></tr>");
+                    body.Append("<tr><td>" + line.Sku + " " + line.Name + "</td><td>" + line.Quantity + "</td><td>"
+                        + Money.Format(line.LineTotal) + "</td></tr>");
                 }
                 body.Append("</table>");
                 body.Append("<p>Merchandise " + Money.Format(merchandise) + "<br />Discount " + Money.Format(discount)
