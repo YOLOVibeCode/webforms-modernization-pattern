@@ -26,8 +26,24 @@ namespace Acme.Common
             IApplicationRoot application = HostServices.ApplicationRoot;
             string root = application == null ? AppDomain.CurrentDomain.BaseDirectory : application.Path;
             string relative = path.TrimStart('~', '/').Replace('/', Path.DirectorySeparatorChar);
+            RefuseIllegalCharacters(root);
+            RefuseIllegalCharacters(relative);
             return Path.Combine(root, relative);
 #endif
         }
+
+#if !NETFRAMEWORK
+        // Path.Combine on .NET Framework refuses the characters Windows does not allow in a path.
+        // On .NET 10 it combines whatever it is given, on every operating system.
+        private static void RefuseIllegalCharacters(string path)
+        {
+            if (path == null) return;
+            foreach (char c in path)
+            {
+                if (c == '"' || c == '<' || c == '>' || c == '|' || c < ' ')
+                    throw new ArgumentException("Illegal characters in path.");
+            }
+        }
+#endif
     }
 }
