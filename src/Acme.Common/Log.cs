@@ -26,8 +26,22 @@ namespace Acme.Common
 
         public static void Error(string message, Exception ex)
         {
+#if NETFRAMEWORK
             Write("ERROR", message + " :: " + ex);
+#else
+            Write("ERROR", message + " :: " + WithCrLf(ex == null ? null : ex.ToString()));
+#endif
         }
+
+#if !NETFRAMEWORK
+        // The runtime ends the lines of an exception's text with Environment.NewLine, which is LF
+        // alone on Linux. In this file a line has always ended in CR LF.
+        private static string WithCrLf(string text)
+        {
+            if (text == null || Environment.NewLine == "\r\n") return text;
+            return text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+        }
+#endif
 
         /// <summary>Folder the log is written to.</summary>
         public static string Directory
