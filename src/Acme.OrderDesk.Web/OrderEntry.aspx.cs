@@ -220,13 +220,11 @@ namespace Acme.OrderDesk.Web
             lblShipDate.Text = "Ships " + shipDate.ToString("dddd, MMMM d");
 
             // credit check preview
-            decimal openBalance = Convert.ToDecimal(Database.Scalar(
-                "SELECT IFNULL(SUM(Total), 0) FROM Orders WHERE CustomerId = " + ddlCustomer.SelectedValue +
-                " AND Status IN ('NEW','HOLD','APPROVED')"));
-            decimal limit = Convert.ToDecimal(customer["CreditLimit"]);
-            if (openBalance + total > limit)
-                lblCredit.Text = "This order will go on CREDIT HOLD: open balance " + Money.Format(openBalance)
-                    + " plus this order is over the " + Money.Format(limit) + " limit.";
+            CreditDecision credit = Services.CreditCheck.Check(
+                Convert.ToInt32(ddlCustomer.SelectedValue), Convert.ToDecimal(customer["CreditLimit"]), total);
+            if (credit.OverLimit)
+                lblCredit.Text = "This order will go on CREDIT HOLD: open balance " + Money.Format(credit.OpenBalance)
+                    + " plus this order is over the " + Money.Format(credit.CreditLimit) + " limit.";
             else
                 lblCredit.Text = "";
 
@@ -311,10 +309,9 @@ namespace Acme.OrderDesk.Web
             decimal total = net + shipping + tax;
 
             // credit check: over the limit goes on hold for the credit desk
-            decimal openBalance = Convert.ToDecimal(Database.Scalar(
-                "SELECT IFNULL(SUM(Total), 0) FROM Orders WHERE CustomerId = " + ddlCustomer.SelectedValue +
-                " AND Status IN ('NEW','HOLD','APPROVED')"));
-            string status = openBalance + total > Convert.ToDecimal(customer["CreditLimit"]) ? "HOLD" : "NEW";
+            CreditDecision credit = Services.CreditCheck.Check(
+                Convert.ToInt32(ddlCustomer.SelectedValue), Convert.ToDecimal(customer["CreditLimit"]), total);
+            string status = credit.OverLimit ? OrderStatus.Hold : OrderStatus.New;
 
             // next order number for the month: SO-yyyyMM-nnnn
             DateTime now = DateTime.Now;

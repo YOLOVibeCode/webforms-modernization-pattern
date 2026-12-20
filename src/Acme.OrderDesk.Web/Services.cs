@@ -11,12 +11,15 @@ namespace Acme.OrderDesk.Web
     {
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
         private static readonly SiteCulture Culture = new SiteCulture();
+        private static readonly OpenBalances Balances = new OpenBalances();
 
         public static readonly IQuantityBreaks QuantityBreaks = new QuantityBreaks(Money);
 
         public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
 
-        public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(new CustomerLookup(), new OpenBalances());
+        public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(new CustomerLookup(), Balances);
+
+        public static readonly ICreditCheck CreditCheck = new CreditCheck(Balances);
 
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 
