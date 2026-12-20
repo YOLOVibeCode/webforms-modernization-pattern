@@ -11,6 +11,7 @@ namespace Acme.Common.Tests
     /// later phase. These are the answers each runtime gives, side by side, written down while
     /// .NET Framework is still here to ask. Nothing in this phase depends on them, and recording
     /// what .NET 10 answers is not the same as accepting it: the phase that moves the pages decides.
+    /// The last fact is of the same kind: text the runtime writes, which the libraries pass on.
     /// </summary>
     public class RuntimeTests
     {
@@ -51,6 +52,20 @@ namespace Acme.Common.Tests
                 Assert.Equal("2.68", (2.675).ToString("0.00"));
                 Assert.Equal("1.01", (1.005).ToString("#,##0.00"));
             }
+        }
+
+        // An exception that names a parameter adds the name to its message, each runtime in its own
+        // words. ObjectCopier throws one, and its test compares the start of the message for that reason.
+        [Fact]
+        public void How_an_ArgumentException_names_its_parameter()
+        {
+            ArgumentException error = new ArgumentException("The type must be serializable.", "source");
+
+#if NETFRAMEWORK
+            Assert.Equal("The type must be serializable.\r\nParameter name: source", error.Message);
+#else
+            Assert.Equal("The type must be serializable. (Parameter 'source')", error.Message);
+#endif
         }
 
         [Fact]
