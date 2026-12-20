@@ -22,6 +22,7 @@ namespace Acme.Common.Tests
         [InlineData(@"C:\Logs\Acme")]
         [InlineData(@"\\server\share\logs")]
         [InlineData("a~b")]
+        [InlineData("logs|archive")]                           // not looked at, so not refused either
         public void Resolve_leaves_a_path_that_does_not_start_with_a_tilde_alone(string path)
         {
             Assert.Equal(path, PathUtil.Resolve(path));
@@ -58,6 +59,38 @@ namespace Acme.Common.Tests
                 Assert.Equal(Path.Combine(Base, "\u00AD~", "logs"), PathUtil.Resolve("\u00AD~/logs"));
                 Assert.Equal("\u200B~/logs", PathUtil.Resolve("\u200B~/logs"));
             }
+        }
+
+        // Combining the path with the program folder refuses the characters Windows does not allow in
+        // a path: the double quote, the angle brackets, the bar and the control characters.
+        [Theory]
+        [InlineData("~/a|b")]
+        [InlineData("~/a<b")]
+        [InlineData("~/a>b")]
+        [InlineData("~/a\"b")]
+        [InlineData("~/a\tb")]
+        [InlineData("~/a\u0001b")]
+        [InlineData("~/a\u001Fb")]
+        [InlineData("~/a\0b")]
+        public void Resolve_refuses_a_tilde_path_that_holds_a_character_a_path_may_not_hold(string path)
+        {
+            ArgumentException refused = Assert.Throws<ArgumentException>(() => PathUtil.Resolve(path));
+
+            Assert.Equal("Illegal characters in path.", refused.Message);
+            Assert.Null(refused.ParamName);
+        }
+
+        // The wildcards and a colon are not among them. (A colon as the second character would make
+        // the rest a path of its own on Windows, "a:b" being drive A.)
+        [Theory]
+        [InlineData("~/ab*c", "ab*c")]
+        [InlineData("~/ab?c", "ab?c")]
+        [InlineData("~/ab:c", "ab:c")]
+        [InlineData("~/ab c.", "ab c.")]
+        [InlineData("~/ab\u007Fc", "ab\u007Fc")]
+        public void Resolve_lets_every_other_character_through(string path, string name)
+        {
+            Assert.Equal(Base + name, PathUtil.Resolve(path));
         }
 
         [Fact]

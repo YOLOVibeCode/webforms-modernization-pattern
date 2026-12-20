@@ -159,6 +159,50 @@ namespace Acme.Data.Tests
             }
         }
 
+        // Money is REAL in this database, so this is the road every amount takes into a decimal.
+        // The decimal .NET Framework 4.8 made of each recorded double, with the zeros it kept.
+        [Fact]
+        public void Dec_converts_every_double_in_the_recording_the_way_it_was_recorded()
+        {
+            StringBuilder actual = new StringBuilder();
+            foreach (string line in Recorded.Lines("doubles.net48.tsv"))
+            {
+                string bits = line.Split('\t')[0];
+                double value = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                actual.Append(bits).Append('\t').Append(DecOrWhyNot(Row(value))).Append('\n');
+            }
+
+            Recorded.Equal(Recorded.Text("decimals-of-doubles.net48.tsv"), actual.ToString(), "decimals-of-doubles.tsv");
+        }
+
+        [Fact]
+        public void Dec_converts_every_float_in_the_recording_the_way_it_was_recorded()
+        {
+            StringBuilder actual = new StringBuilder();
+            foreach (string line in Recorded.Lines("floats.net48.tsv"))
+            {
+                string bits = line.Split('\t')[0];
+                float value = BitConverter.ToSingle(BitConverter.GetBytes(int.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture)), 0);
+                actual.Append(bits).Append('\t').Append(DecOrWhyNot(Row(value))).Append('\n');
+            }
+
+            Recorded.Equal(Recorded.Text("decimals-of-floats.net48.tsv"), actual.ToString(), "decimals-of-floats.tsv");
+        }
+
+        private static string DecOrWhyNot(DataRow row)
+        {
+            try
+            {
+                decimal value = row.Dec("Value");
+                bool negativeZero = value == 0 && decimal.GetBits(value)[3] < 0;
+                return value.ToString(CultureInfo.InvariantCulture) + (negativeZero ? "\t(negative zero)" : "");
+            }
+            catch (OverflowException)
+            {
+                return "OverflowException";
+            }
+        }
+
         [Fact]
         public void Dec_fails_on_what_is_not_a_number()
         {

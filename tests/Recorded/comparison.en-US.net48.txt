@@ -1,0 +1,547 @@
+Each UTF-16 code unit c, put next to the character a member looks for. Culture: en-US.
+Listed are the code units for which the answer is not the one that comparing character
+by character gives. In an answer, <c> stands for the code unit.
+
+PathUtil.Resolve(c + "~/x") takes the path for an application path, though "~" is not its first character
+  00AD
+  034F
+  0378-0379
+  037F-0383
+  038B
+  038D
+  03A2
+  0524-0525
+  0528-0530
+  0557-0558
+  0560
+  0588
+  058B-0590
+  05C8-05CF
+  05EB-05EF
+  05F5-05FF
+  0604-0605
+  061C-061D
+  0640
+  070E
+  074B-074C
+  07B2-07BF
+  07FB-07FF
+  082E-082F
+  083F
+  085C-085D
+  085F-0900
+  0978
+  0980
+  0984
+  098D-098E
+  0991-0992
+  09A9
+  09B1
+  09B3-09B5
+  09BA-09BB
+  09C5-09C6
+  09C9-09CA
+  09CF-09D6
+  09D8-09DB
+  09DE
+  09E4-09E5
+  09FB-0A00
+  0A04
+  0A0B-0A0E
+  0A11-0A12
+  0A29
+  0A31
+  0A34
+  0A37
+  0A3A-0A3B
+  0A3D
+  0A43-0A46
+  0A49-0A4A
+  0A4E-0A50
+  0A52-0A58
+  0A5D
+  0A5F-0A65
+  0A76-0A80
+  0A84
+  0A8E
+  0A92
+  0AA9
+  0AB1
+  0AB4
+  0ABA-0ABB
+  0AC6
+  0ACA
+  0ACE-0ACF
+  0AD1-0ADF
+  0AE4-0AE5
+  0AF0
+  0AF2-0B00
+  0B04
+  0B0D-0B0E
+  0B11-0B12
+  0B29
+  0B31
+  0B34
+  0B3A-0B3B
+  0B45-0B46
+  0B49-0B4A
+  0B4E-0B55
+  0B58-0B5B
+  0B5E
+  0B64-0B65
+  0B78-0B81
+  0B84
+  0B8B-0B8D
+  0B91
+  0B96-0B98
+  0B9B
+  0B9D
+  0BA0-0BA2
+  0BA5-0BA7
+  0BAB-0BAD
+  0BBA-0BBD
+  0BC3-0BC5
+  0BC9
+  0BCE-0BCF
+  0BD1-0BD6
+  0BD8-0BE5
+  0BFB-0C00
+  0C04
+  0C0D
+  0C11
+  0C29
+  0C34
+  0C3A-0C3C
+  0C45
+  0C49
+  0C4E-0C54
+  0C57
+  0C5A-0C5F
+  0C64-0C65
+  0C70-0C77
+  0C80-0C81
+  0C84
+  0C8D
+  0C91
+  0CA9
+  0CB4
+  0CBA-0CBB
+  0CC5
+  0CC9
+  0CCE-0CD4
+  0CD7-0CDD
+  0CDF
+  0CE4-0CE5
+  0CF0
+  0CF3-0D01
+  0D04
+  0D0D
+  0D11
+  0D3B-0D3C
+  0D45
+  0D49
+  0D4F-0D56
+  0D58-0D5F
+  0D64-0D65
+  0D76-0D78
+  0D80-0D81
+  0D84
+  0D97-0D99
+  0DB2
+  0DBC
+  0DBE-0DBF
+  0DC7-0DC9
+  0DCB-0DCE
+  0DD5
+  0DD7
+  0DE0-0DF1
+  0DF5-0E00
+  0E3B-0E3E
+  0E5C-0E80
+  0E83
+  0E85-0E86
+  0E89
+  0E8B-0E8C
+  0E8E-0E93
+  0E98
+  0EA0
+  0EA4
+  0EA6
+  0EA8-0EA9
+  0EAC
+  0EBA
+  0EBE-0EBF
+  0EC5
+  0EC7
+  0ECC
+  0ECE-0ECF
+  0EDA-0EDB
+  0EDE-0EFF
+  0F48
+  0F6D-0F70
+  0F98
+  0FBD
+  0FCD
+  0FDB-0FFF
+  10C6-10CF
+  10FD-10FF
+  1249
+  124E-124F
+  1257
+  1259
+  125E-125F
+  1289
+  128E-128F
+  12B1
+  12B6-12B7
+  12BF
+  12C1
+  12C6-12C7
+  12D7
+  1311
+  1316-1317
+  135B-135C
+  137D-137F
+  139A-139F
+  13F5-13FF
+  169D-169F
+  16F1-16FF
+  170D
+  1715-171F
+  1737-173F
+  1754-175F
+  176D
+  1771
+  1774-177F
+  17DE-17DF
+  17EA-17EF
+  17FA-17FF
+  1806
+  180B-180D
+  180F
+  181A-181F
+  1878-187F
+  18AB-18AF
+  18F6-18FF
+  191D-191F
+  192C-192F
+  193C-193F
+  1941-1943
+  196E-196F
+  1975-197F
+  19AC-19AF
+  19CA-19CF
+  19DB-19DD
+  1A1C-1A1D
+  1A5F
+  1A7D-1A7E
+  1A8A-1A8F
+  1A9A-1A9F
+  1AAE-1AFF
+  1B4C-1B4F
+  1B7D-1B7F
+  1BAB-1BAD
+  1BBA-1BBF
+  1BF4-1BFB
+  1C38-1C3A
+  1C4A-1C4C
+  1C80-1CCF
+  1CF3-1CFF
+  1DE7-1DFB
+  1F16-1F17
+  1F1E-1F1F
+  1F46-1F47
+  1F4E-1F4F
+  1F58
+  1F5A
+  1F5C
+  1F5E
+  1F7E-1F7F
+  1FB5
+  1FC5
+  1FD4-1FD5
+  1FDC
+  1FF0-1FF1
+  1FF5
+  1FFF
+  200C-200F
+  202A-202E
+  2060-206F
+  2072-2073
+  208F
+  209D-209F
+  20B6-20B8
+  20BB-20CF
+  20F1-20FF
+  218A-218F
+  23F4-23FF
+  2427-243F
+  244B-245F
+  26BD-26BF
+  2700
+  2795-2797
+  27B0
+  27BF
+  27CB
+  27CD
+  2B4D-2B4F
+  2B5A-2BFF
+  2C2F
+  2C5F
+  2CF2-2CF8
+  2D26-2D2F
+  2D66-2D6E
+  2D71-2D7E
+  2D97-2D9F
+  2DA7
+  2DAF
+  2DB7
+  2DBF
+  2DC7
+  2DCF
+  2DD7
+  2DDF
+  2E32-2E7F
+  2E9A
+  2EF4-2EFF
+  2FD6-2FEF
+  3040
+  3097-3098
+  3100-3104
+  312E-3130
+  318F-3191
+  31BB-31BF
+  31E4-31EE
+  321F
+  32FF
+  A48D-A48F
+  A4C7-A4CF
+  A62C-A63F
+  A660-A661
+  A674-A67B
+  A698-A69F
+  A6F8-A6FF
+  A78F
+  A792-A79F
+  A7AA-A7F9
+  A82C-A82F
+  A836-A83F
+  A878-A87F
+  A8C5-A8CD
+  A8DA-A8F1
+  A8F8-A8FA
+  A8FC-A8FF
+  A954-A95E
+  A97D-A97F
+  A9CE
+  A9DA-A9DD
+  A9E0-A9FF
+  AA37-AA3F
+  AA4E-AA4F
+  AA5A-AA5B
+  AA7C-AA7F
+  AAC3-AADA
+  AAE0-AB00
+  AB07-AB08
+  AB0F-AB10
+  AB17-AB1F
+  AB27
+  AB2F-ABBF
+  ABEE-ABEF
+  ABFA-ABFF
+  D7A4-D7AF
+  D7C7-D7CA
+  D7FC-D7FF
+  D8C0-DB7F
+  FA6E-FA6F
+  FADA-FAFF
+  FB07-FB12
+  FB18-FB1C
+  FB37
+  FB3D
+  FB3F
+  FB42
+  FB45
+  FBB2-FBD2
+  FD40-FD4F
+  FD90-FD91
+  FDC8-FDEF
+  FDFE-FE0F
+  FE1A-FE1F
+  FE27-FE2F
+  FE53
+  FE67
+  FE6C-FE6F
+  FE75
+  FEFD-FF00
+  FFBF-FFC1
+  FFC8-FFC9
+  FFD0-FFD1
+  FFD8-FFD9
+  FFDD-FFDF
+  FFE7
+  FFEF-FFFF
+  (3237 code units)
+
+PathUtil.Resolve("~" + c + "/x") leaves the path alone, though "~" is its first character
+  02B9-02C5
+  02C8
+  02CC-02CF
+  02D1-02D7
+  02DE-02DF
+  02E4-034E
+  0350-0362
+  0374
+  0483-0487
+  0559-055A
+  0591-05BD
+  05BF-05C2
+  05C4-05C5
+  05C7
+  0602
+  0610-061A
+  064B-065F
+  0670
+  06D8-06DC
+  06E1-06E8
+  06EA-06ED
+  0711
+  0730-074A
+  07A6-07B0
+  07EB-07F3
+  0818-0819
+  081C-082D
+  0859-085B
+  093C
+  0951-0954
+  0971
+  09BC
+  0A01-0A02
+  0A3C
+  0A70-0A71
+  0ABC
+  0B3C
+  0B70
+  0C55-0C56
+  0CBC
+  0CD5-0CD6
+  0E47-0E4D
+  0F39
+  0F71
+  0F7F
+  0F84-0F85
+  0F88-0F8F
+  10FC
+  135D-135F
+  1361-1368
+  16EB-16ED
+  1A74-1A7C
+  1A7F
+  1B6B-1B73
+  1C37
+  1DC0-1DD1
+  1DFC-1DFF
+  20D0-20F0
+  2CEF-2CF1
+  2D7F
+  302A-302F
+  303C-303E
+  3099-309C
+  A66F
+  A67C-A67D
+  A6F0-A6F1
+  A92B-A92D
+  FB1E
+  FE20-FE26
+  FF9E-FF9F
+  (500 code units)
+
+TextUtil.FirstLine(c + "a" + c) is not <c>a<c>: c is white space to it, or ends the line
+  0009  is a
+  000B-000D  is a
+  0020  is a
+  0085  is a
+  00A0  is a
+  1680  is a
+  2000-200A  is a
+  2028-2029  is a
+  202F  is a
+  205F  is a
+  3000  is a
+  (24 code units)
+
+TextUtil.FirstLine("a" + c + "\nb") is not a<c> (a, when c is white space)
+  (none)
+
+TextUtil.FirstLine("a\n" + c + "b") is not a
+  02B9-02C5  is a\n<c>b
+  02C8  is a\n<c>b
+  02CC-02CF  is a\n<c>b
+  02D1-02D7  is a\n<c>b
+  02DE-02DF  is a\n<c>b
+  02E4-034E  is a\n<c>b
+  0350-0362  is a\n<c>b
+  0374  is a\n<c>b
+  0483-0487  is a\n<c>b
+  0559-055A  is a\n<c>b
+  0591-05BD  is a\n<c>b
+  05BF-05C2  is a\n<c>b
+  05C4-05C5  is a\n<c>b
+  05C7  is a\n<c>b
+  0602  is a\n<c>b
+  0610-061A  is a\n<c>b
+  064B-065F  is a\n<c>b
+  0670  is a\n<c>b
+  06D8-06DC  is a\n<c>b
+  06E1-06E8  is a\n<c>b
+  06EA-06ED  is a\n<c>b
+  0711  is a\n<c>b
+  0730-074A  is a\n<c>b
+  07A6-07B0  is a\n<c>b
+  07EB-07F3  is a\n<c>b
+  0818-0819  is a\n<c>b
+  081C-082D  is a\n<c>b
+  0859-085B  is a\n<c>b
+  093C  is a\n<c>b
+  0951-0954  is a\n<c>b
+  0971  is a\n<c>b
+  09BC  is a\n<c>b
+  0A01-0A02  is a\n<c>b
+  0A3C  is a\n<c>b
+  0A70-0A71  is a\n<c>b
+  0ABC  is a\n<c>b
+  0B3C  is a\n<c>b
+  0B70  is a\n<c>b
+  0C55-0C56  is a\n<c>b
+  0CBC  is a\n<c>b
+  0CD5-0CD6  is a\n<c>b
+  0E47-0E4D  is a\n<c>b
+  0F39  is a\n<c>b
+  0F71  is a\n<c>b
+  0F7F  is a\n<c>b
+  0F84-0F85  is a\n<c>b
+  0F88-0F8F  is a\n<c>b
+  10FC  is a\n<c>b
+  135D-135F  is a\n<c>b
+  1361-1368  is a\n<c>b
+  16EB-16ED  is a\n<c>b
+  1A74-1A7C  is a\n<c>b
+  1A7F  is a\n<c>b
+  1B6B-1B73  is a\n<c>b
+  1C37  is a\n<c>b
+  1DC0-1DD1  is a\n<c>b
+  1DFC-1DFF  is a\n<c>b
+  20D0-20F0  is a\n<c>b
+  2CEF-2CF1  is a\n<c>b
+  2D7F  is a\n<c>b
+  302A-302F  is a\n<c>b
+  303C-303E  is a\n<c>b
+  3099-309C  is a\n<c>b
+  A66F  is a\n<c>b
+  A67C-A67D  is a\n<c>b
+  A6F0-A6F1  is a\n<c>b
+  A92B-A92D  is a\n<c>b
+  FB1E  is a\n<c>b
+  FE20-FE26  is a\n<c>b
+  FF9E-FF9F  is a\n<c>b
+  (500 code units)

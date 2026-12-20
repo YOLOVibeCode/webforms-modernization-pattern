@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Acme.Testing;
 using Xunit;
@@ -92,6 +93,53 @@ namespace Acme.Common.Tests
                 " [ERROR] " + Environment.UserName + ": Shipping e-mail failed :: "
                 + "System.InvalidOperationException: The mail could not be sent. ---> System.ArgumentException: The address is empty.\r\n"
                 + "   --- End of inner exception stack trace ---\r\n"));
+        }
+
+        [Fact]
+        public void Error_writes_a_thrown_exception_with_where_it_was_thrown_on_the_next_line()
+        {
+            Exception thrown = null;
+            try { Fail(); } catch (InvalidOperationException ex) { thrown = ex; }
+
+            DateTime before = DateTime.Now;
+            Log.Error("Shipping e-mail failed", thrown);
+            DateTime after = DateTime.Now;
+
+            string text = ReadTheOnlyFile(before, after);
+            string[] starts = Lines(before, after,
+                " [ERROR] " + Environment.UserName + ": Shipping e-mail failed :: System.InvalidOperationException: The mail server said no.\r\n"
+                + "   at Acme.Common.Tests.LogTests.Fail()");
+            Assert.True(text.StartsWith(starts[0], StringComparison.Ordinal) || text.StartsWith(starts[1], StringComparison.Ordinal), text);
+            Assert.EndsWith("\r\n", text);
+            Assert.DoesNotContain("\n", text.Replace("\r\n", ""));     // every line of the entry ends in CR LF
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Fail()
+        {
+            throw new InvalidOperationException("The mail server said no.");
+        }
+
+        // An exception that holds several others writes its own list of them.
+        [Fact]
+        public void Error_writes_an_exception_that_holds_several_others()
+        {
+            Exception several = new AggregateException(new InvalidOperationException("The mail server said no."), new ArgumentException("The address is empty."));
+
+            DateTime before = DateTime.Now;
+            Log.Error("Shipping e-mail failed", several);
+            DateTime after = DateTime.Now;
+
+            string text = ReadTheOnlyFile(before, after);
+            string entry = text.Substring(text.IndexOf(" :: ", StringComparison.Ordinal) + 4);
+            Recorded.Equal(
+                "System.AggregateException: One or more errors occurred. ---> System.InvalidOperationException: The mail server said no.\r\n"
+                + "   --- End of inner exception stack trace ---\r\n"
+                + "---> (Inner Exception #0) System.InvalidOperationException: The mail server said no.<---\r\n"
+                + "\r\n"
+                + "---> (Inner Exception #1) System.ArgumentException: The address is empty.<---\r\n"
+                + "\r\n",
+                entry, "log.several-exceptions.txt");
         }
 
         [Fact]
