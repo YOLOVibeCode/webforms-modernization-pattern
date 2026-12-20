@@ -23,26 +23,65 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v3
 
+      - name: Show the tools on this runner
+        shell: pwsh
+        run: |
+          msbuild -version -nologo
+          dotnet --list-sdks
+
       - name: Build the solution
+        id: build
         run: msbuild Acme.OrderDesk.sln -restore -m -nologo -v:m -p:Configuration=Release
 
+      - name: Test the shared libraries on .NET Framework 4.8
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+            dotnet test "tests\$project\$project.csproj" -c Release -f net48 --no-build --nologo --logger "trx;LogFileName=$project.net48.trx" --results-directory artifacts\tests
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      # The steps below run even when a library test fails, so one run reports everything.
       - name: Compile every page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -nologo -v / -p "$PWD\src\Acme.OrderDesk.Web" -errorstack
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Pack the shared libraries
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
-          nuget pack src\Acme.Common\Acme.Common.nuspec -OutputDirectory artifacts -NonInteractive
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          nuget pack src\Acme.Data\Acme.Data.nuspec -OutputDirectory artifacts -NonInteractive
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # --no-build: the packages hold the assemblies the solution build just produced,
+          # the .NET Framework 4.8 build and the .NET 10 build side by side.
+          foreach ($library in "Acme.Common", "Acme.Data") {
+            dotnet pack "src\$library\$library.csproj" -c Release --no-build --nologo -o artifacts
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Check what is inside the packages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: ./scripts/check-packages.ps1
 
       - name: Smoke test under IIS Express
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: ./scripts/smoke.ps1
+
+      - name: Keep the test results and the packages
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-and-packages
+          path: |
+            artifacts/tests/
+            artifacts/*.nupkg
+            tests/*/bin/Release/*/actual/
+          if-no-files-found: ignore
 
       - name: Keep the logs when something fails
         if: failure()
@@ -52,4 +91,54 @@ jobs:
           path: |
             artifacts/*.log
             src/Acme.OrderDesk.Web/App_Data/logs/
+            src/Acme.OrderDesk.Web/App_Data/mail/
+          if-no-files-found: ignore
+
+  libraries:
+    name: Shared libraries on .NET 10 (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          - name: Linux
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show the tools on this runner
+        shell: pwsh
+        run: |
+          dotnet --version
+          dotnet --list-runtimes
+
+      - name: Build the libraries and their tests
+        shell: pwsh
+        run: |
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+            dotnet build "tests/$project/$project.csproj" -c Release -f net10.0 --nologo -v:m
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Test the shared libraries on .NET 10
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+            dotnet test "tests/$project/$project.csproj" -c Release -f net10.0 --no-build --nologo --logger "trx;LogFileName=$project.net10.0.trx" --results-directory artifacts/tests
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Keep the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-net10-${{ matrix.name }}
+          path: |
+            artifacts/tests/
+            tests/*/bin/Release/*/actual/
           if-no-files-found: ignore

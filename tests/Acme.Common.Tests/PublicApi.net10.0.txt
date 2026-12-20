@@ -1,0 +1,72 @@
+assembly Acme.Common
+  version 1.4.0.0
+  culture neutral
+  public key token (none)
+  file version 1.4.2.0
+  informational version (none)
+  title Acme.Common
+  description Shared helpers for Acme line-of-business applications.
+  company Acme Supply Co.
+  product Acme.Common
+  copyright Copyright (c) Acme Supply Co. 2012
+  COM visible False
+  GUID 6b0f1c5e-2a41-4e0b-9c3d-1f4e7a8b9c01
+  namespaces Acme.Common
+
+public static class Acme.Common.AppConfig
+    public static System.Boolean GetBool(System.String key, System.Boolean defaultValue)
+    public static System.Decimal GetDecimal(System.String key, System.Decimal defaultValue)
+    public static System.Int32 GetInt(System.String key, System.Int32 defaultValue)
+    public static System.String Get(System.String key, System.String defaultValue)
+
+public static class Acme.Common.HostServices
+    public static Acme.Common.IApplicationRoot ApplicationRoot { get; set; }
+    public static Acme.Common.ICurrentUser CurrentUser { get; set; }
+    public static Acme.Common.IObjectCloner ObjectCloner { get; set; }
+
+public interface Acme.Common.IApplicationRoot
+    public System.String Path { get; }
+
+public interface Acme.Common.ICurrentUser
+    public System.String Name { get; }
+
+public interface Acme.Common.IObjectCloner
+    public T DeepClone<T>(T source)
+
+public static class Acme.Common.LegacyCulture
+    public static System.Globalization.CultureInfo EnUS { get; }
+
+public static class Acme.Common.LegacyFormat
+    public static System.String Number(System.Double value)
+    public static System.String Number(System.Double value, System.IFormatProvider provider)
+    public static System.String Number(System.Single value)
+    public static System.String Number(System.Single value, System.IFormatProvider provider)
+    public static System.String Text(System.Object value)
+
+public static class Acme.Common.Log
+    public static System.String Directory { get; }
+    public static System.Void Error(System.String message, System.Exception ex)
+    public static System.Void Info(System.String message)
+    public static System.Void Warn(System.String message)
+
+public static class Acme.Common.Mailer
+    public static System.Void Send(System.String to, System.String subject, System.String htmlBody)
+
+public static class Acme.Common.Money
+    public static System.Decimal PercentOf(System.Decimal amount, System.Decimal percent)
+    public static System.Decimal RoundCurrency(System.Decimal amount)
+    public static System.String Format(System.Decimal amount)
+
+public static class Acme.Common.ObjectCopier
+    public static T DeepClone<T>(T source)
+
+public static class Acme.Common.PathUtil
+    public static System.String Resolve(System.String path)
+
+public static class Acme.Common.TextUtil
+    public static System.String FirstLine(System.String text)
+    public static System.String Stamp(System.DateTime value)
+    public static System.String Truncate(System.String text, System.Int32 max)
+
+public static class Acme.Common.Units
+    public static System.String FormatWeight(System.Double pounds)

@@ -1,2 +1,4 @@
 * text=auto
 *.sln text eol=crlf
+tests/Recorded/* -text
+*.bin binary

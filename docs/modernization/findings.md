@@ -1,0 +1,283 @@
+# Findings
+
+What the modernization found, phase by phase. A finding is something a person should know: a
+place where the old and the new runtime answer differently, something in today's behavior that
+looks wrong, or something that was not checked. Each one names the test that shows it.
+
+Nothing listed under "looks wrong" was fixed. Today's behavior is the specification.
+
+## Phase 1: the shared libraries on .NET Framework 4.8 and .NET 10
+
+Where the answers were measured:
+
+| Runtime | Machine |
+| --- | --- |
+| .NET Framework 4.8 (4.8.9366), x64 | GitHub Actions, Windows Server 2025 |
+| .NET 10.0.16 | GitHub Actions, Windows Server 2025 |
+| .NET 10.0.16 | GitHub Actions, Ubuntu 26.04 (ICU 78) |
+
+The tests are in `tests/Acme.Common.Tests` and `tests/Acme.Data.Tests` and run on both targets
+unless a line says otherwise. The files in `tests/Recorded` were written by .NET Framework 4.8:
+they are what the code did before anything changed.
+
+The .NET Framework 4.8 build of both libraries is the same as before this phase, instruction for
+instruction. Every change below sits inside `#if` for the .NET 10 build, or in the `Net10` folder
+that only the .NET 10 build compiles. `PublicApiTests` compares the public API of each build with
+a recorded listing (`PublicApi.net48.txt`, `PublicApi.net10.0.txt`).
+
+### 1. Where the runtimes differ and the .NET 10 build gives the .NET Framework answer
+
+**1.1 A double written without a format.** .NET Framework writes at most 15 significant digits
+(7 for a float): `0.1 * 3` reads `0.3`. .NET 10 writes the shortest text that reads back as the
+same number: `0.30000000000000004`. Asking .NET 10 for 15 digits is not enough either. It still
+differs at a value exactly halfway between two 15-digit numbers (.NET Framework goes away from
+zero, .NET 10 to the even digit) and at negative zero (`0` against `-0`).
+
+| Recorded on .NET Framework 4.8 | Values | .NET 10 differs, no format | .NET 10 differs, 15 (7) digits |
+| --- | --- | --- | --- |
+| doubles | 3,999,104 | 3,163,496 | 27,259 |
+| floats | 1,496,062 | 918,116 | 11,802 |
+
+- Members: `Units.FormatWeight`, `DataRowExtensions.Str`, `CsvExport.ToCsv`.
+- .NET 10 build: `LegacyFormat` in Acme.Common writes the .NET Framework text. Its routine was
+  run against the full recording on .NET 10.0.16 and gave the recorded text for every value.
+- Tests: `UnitsTests` (all six), `DataRowExtensionsTests.Str_writes_a_double_with_at_most_fifteen_significant_digits`,
+  `Str_rounds_a_halfway_value_away_from_zero_and_writes_negative_zero_without_a_sign`,
+  `Str_writes_every_double_in_the_recording_the_way_it_was_recorded` (and `..._float_...`),
+  `CsvExportTests.ToCsv_writes_numbers_the_way_Str_does`, and `LegacyFormatTests` (.NET 10 only).
+- The repository keeps a sample of the recording: `doubles.net48.tsv` (854 values, 232 of them
+  halfway) and `floats.net48.tsv` (301, 151 halfway). The full comparison ran once in CI.
+
+**1.2 The culture en-US.** .NET Framework takes a culture's settings from Windows (NLS). .NET 10
+takes them from ICU on every operating system, and ICU's en-US is not the same:
+
+| Setting | .NET Framework 4.8 | .NET 10 |
+| --- | --- | --- |
+| Negative currency | `($12.50)` | `-$12.50` |
+| Decimals of `N` and `P` | 2 | 3 |
+| Patterns in the list for a short date (`d`) | 7 | 3 |
+| Patterns in the list for a short time (`t`) | 4 | 1 |
+| Before AM/PM (Linux, macOS) | a space | a narrow no-break space (U+202F) |
+| Shortest day names (Windows) | Su Mo Tu | S M T |
+
+- Members: everything that formats or parses with the current culture: `Money.Format`,
+  `TextUtil.Stamp`, the log's time stamp, `DataRowExtensions.Str`, `Int`, `Dec`, `Dbl`, `CsvExport.ToCsv`.
+- .NET 10 build: `LegacyCulture.EnUS` in Acme.Common is en-US with every setting written out as
+  .NET Framework has it. The libraries keep following the current culture; the host installs this
+  one (see section 5).
+- Tests: `CultureTests.En_US_formats_and_parses_the_way_it_was_recorded` against
+  `culture.en-US.net48.txt` (141 lines: settings, patterns, a table of formatted and parsed
+  values), `MoneyTests.Format_writes_US_dollars_under_the_culture_the_site_runs_in`,
+  `TextUtilTests.Stamp_writes_the_short_date_and_time_under_the_culture_the_site_runs_in`.
+
+**1.3 The bytes of a CSV export.** `CsvExport.ToBytes` uses `Encoding.Default`. On .NET Framework
+that is the ANSI code page of the Windows it runs on: Windows-1252. On .NET 10 it is UTF-8 on
+every operating system, so a euro sign would reach Excel as three bytes.
+
+- .NET 10 build: code page 1252 by name. It writes the same byte as .NET Framework for every one
+  of the 65,536 UTF-16 code units, including the characters 1252 lacks.
+- Tests: `CsvExportTests.ToBytes_writes_every_UTF16_code_unit_the_way_it_was_recorded` against
+  `windows-1252.net48.bin`, `ToBytes_writes_Windows_1252_and_replaces_what_does_not_fit`,
+  `ToBytes_has_no_byte_order_mark`.
+- Assumption: the servers the site runs on have ANSI code page 1252, as the CI machine has. A
+  server set to another code page wrote other bytes on .NET Framework and would get 1252 now.
+
+**1.4 A double read from text.** `DataRowExtensions.Dbl` on a column that holds text.
+
+| Text | .NET Framework 4.8 | .NET 10 |
+| --- | --- | --- |
+| `1e400` | `OverflowException` | positive infinity, no error |
+| `-0`, `-1e-400` | 0 | negative zero, which prints `-0` |
+| `nan`, `-NaN`, a sign before the infinity symbol | `FormatException` | a value, no error |
+
+- .NET 10 build: `Dbl` gives the .NET Framework answer for all three.
+- Tests: `DataRowExtensionsTests.Dbl_fails_on_text_that_names_a_number_too_large_for_a_double`,
+  `Dbl_reads_text_that_names_negative_zero_as_plain_zero`,
+  `Dbl_reads_those_words_only_when_they_are_spelled_exactly`.
+
+**1.5 Line ends in the log.** `Log` ended a line with `Environment.NewLine`, and the runtime
+breaks the text of an exception into lines the same way. That is CR LF on Windows and LF alone on
+Linux.
+
+- .NET 10 build: a line of the log ends in CR LF on every operating system, and so does every line
+  inside an exception's text.
+- Tests: `LogTests.Info_appends_one_line_to_a_file_named_for_today`,
+  `The_file_is_UTF8_without_a_byte_order_mark`,
+  `Error_writes_a_thrown_exception_with_where_it_was_thrown_on_the_next_line`,
+  `MailerTests.Send_notes_the_message_in_the_log`, `DbInstallerTests.It_notes_the_schema_file_name_in_the_log`.
+
+**1.6 Characters a path may not hold.** `PathUtil.Resolve` joins the path to the program folder
+with `Path.Combine`. On .NET Framework that refuses a double quote, an angle bracket, a bar and
+the control characters (`ArgumentException`, "Illegal characters in path."). On .NET 10 it joins
+whatever it is given.
+
+- .NET 10 build: `Resolve` refuses the same characters itself, on every operating system.
+- Tests: `PathUtilTests.Resolve_refuses_a_tilde_path_that_holds_a_character_a_path_may_not_hold`,
+  `Resolve_lets_every_other_character_through`.
+
+**1.7 `System.Web`.** .NET 10 has no `HttpContext.Current`. Two members used it: `Log` for the
+role of the signed-in user, `PathUtil.Resolve` for the folder `~` stands for.
+
+- .NET 10 build: the host supplies each through an interface with one member, `ICurrentUser` and
+  `IApplicationRoot`, set on `HostServices`. Without a host the answers are the ones
+  .NET Framework gives outside a web request: the account the program runs as, and the program
+  folder.
+- Tests: `LogTests.Inside_a_web_request_the_line_carries_the_role_from_the_session` and
+  `Inside_a_web_request_without_a_role_the_line_carries_the_account_the_program_runs_as` (one
+  version per target, same names), `PathUtilTests.Inside_a_web_application_a_tilde_path_is_under_the_folder_the_host_names`
+  (.NET 10 only), `LogTests.Inside_a_web_application_the_default_folder_is_under_the_application_root` (.NET 10 only).
+- Limit: see 3.1.
+
+**1.8 `ConfigurationManager`.** Not part of .NET 10. The .NET 10 build takes it from the package
+`System.Configuration.ConfigurationManager` 10.0.16. It reads `<program>.dll.config`, in the same
+format. Tests: `AppConfigTests` (all six), unchanged, pass on both.
+
+**1.9 Registering the database provider.** The legacy site names its provider in a
+`<system.data>` section of the configuration file. .NET 10 refuses a configuration file that has
+that section. No library change: a host on .NET 10 registers the provider in code (section 5).
+Tests: `DatabaseTests` (all fifteen) pass on both; `tests/Acme.Data.Tests/DatabaseTestBase.cs`
+shows the registration.
+
+**1.10 Text compared by the culture's rules.** `PathUtil.Resolve` asks `path.StartsWith("~")` and
+`TextUtil.FirstLine` asks `text.IndexOf("\n")`. Both follow the culture's rules for comparing
+text. To those rules some characters are not there at all, and others belong to the character
+before them. Which ones is the runtime's business. `ComparisonTests` puts each of the 65,536
+UTF-16 code units next to the tilde and the line feed and lists the ones for which the answer is
+not what comparing character by character gives:
+
+| Code units that | .NET Framework 4.8 | .NET 10, Windows | .NET 10, Linux |
+| --- | --- | --- | --- |
+| are looked past before a `~` (the soft hyphen, U+00AD, is one) | 3,237 | 323 | 323 |
+| hide a `~` they follow (combining marks and modifier letters) | 500 | 486 | 514 |
+| hide a line feed they follow | 500 | 0 | 0 |
+| change the answer before a line feed | 0 | 0 | 0 |
+
+Only 122 code units are looked past before a `~` by both runtimes, and .NET 10 on Windows does
+not agree with .NET 10 on Linux either. None of these characters is in a path the site configures.
+
+- .NET 10 build: `LegacyComparison` (internal to Acme.Common) carries the two lists
+  .NET Framework 4.8 gave and answers both questions from them, on every operating system.
+- Tests: `ComparisonTests.Every_character_next_to_a_tilde_or_a_line_feed_is_treated_the_way_that_was_recorded`
+  against `comparison.en-US.net48.txt`, the same recording on both targets, and the readable
+  example `PathUtilTests.Resolve_looks_past_a_soft_hyphen_before_the_tilde_but_not_past_a_zero_width_space`.
+- Limits: the lists were recorded under en-US and are used whatever the culture. Only single code
+  units were recorded; a run of looked-past characters is treated like one of them.
+
+### 2. Decided by a person
+
+Three places where the .NET Framework answer could not or should not be carried over as it was.
+The pattern's rule there is to stop and ask. The run did, and the owner of the repository decided
+(pull request #2, 2026-12-20).
+
+| Question | Decision | Where it is now |
+| --- | --- | --- |
+| `ObjectCopier.DeepClone` copies with `BinaryFormatter`, which .NET 10 does not have. | The host supplies a cloner. | `behavior-changes.md`, 2 |
+| `PathUtil.Resolve` and `TextUtil.FirstLine` compare text by the culture's rules, and the runtimes have different rules. | Reproduce .NET Framework. | 1.10 above; no behavior change |
+| The runtime writes the text of an exception, and .NET 10 writes it differently. | The log shows the runtime's text. | `behavior-changes.md`, 1 |
+
+### 3. Differences that stay
+
+**3.1 Inside a web application, `~` paths other than the plain ones.** On .NET Framework
+`PathUtil.Resolve` hands the path to the web server (`Server.MapPath`) when there is a web
+request. On .NET 10 the host names the root folder and the library joins the rest, exactly as it
+does outside a web request. For the paths the site configures (`~/App_Data/logs`,
+`~/App_Data/mail`) the two agree: the smoke test reads both folders. What the web server did
+with anything else (`~/a/../b`, `~/../x`, `~logs`) was not measured, because a unit test cannot
+host ASP.NET, and is not reproduced.
+
+**3.2 Cultures other than en-US.** `Web.config` pins the site to en-US, and that is the one
+culture carried over. Any other culture is ICU's on .NET 10. For de-DE and fr-FR that means three
+decimals for `N` and `P`, AM/PM designators where .NET Framework has none, and other abbreviated
+month names (March is `Mrz` on .NET Framework and M&auml;r on .NET 10). The de-DE and fr-FR
+cases in the tests pass on both runtimes: they use only what the two agree on.
+
+**3.3 Text the runtime writes about an exception.** The log and the callers pass it on.
+
+- The lines of a stack trace (method names, file names, line numbers) are the runtime's.
+  `LogTests.Error_writes_a_thrown_exception_with_where_it_was_thrown_on_the_next_line` looks only
+  at the first of them.
+- An exception that names a parameter adds the name to its message in its own words:
+  `Parameter name: source` on a line of its own on .NET Framework, `(Parameter 'source')` on
+  .NET 10. `RuntimeTests.How_an_ArgumentException_names_its_parameter` states both, and
+  `ObjectCopierTests.A_type_that_is_not_serializable_is_refused` compares the start of the message.
+- How an exception with an inner exception is laid out: `behavior-changes.md`, 1.
+
+**3.4 The operating system.** On Linux the path separator is `/`, a backslash is an ordinary
+character (`Path.GetFileName("a\\b")` is `a\b`), `C:\x` is not a rooted path, and a bar is a legal
+file name. The tests build the paths they expect with `Path.Combine`, so they state the same rule
+on each system, not the same string.
+
+**3.5 Doubles the pages format themselves.** Not library code, but the next phases move it.
+`RuntimeTests` writes both answers down side by side:
+
+| Expression | .NET Framework 4.8 | .NET 10 |
+| --- | --- | --- |
+| `(2.675).ToString("F2")` | `2.68` | `2.67` |
+| `(0.35).ToString("F1")` | `0.4` | `0.3` |
+| `string.Format("{0:C}", 2.675)` | `$2.68` | `$2.67` |
+| `Math.Round(-0.4).ToString()` | `0` | `-0` |
+| `(-0.001).ToString("C")` | `$0.00` | `($0.00)` |
+
+.NET Framework rounds a double twice, first to 15 significant digits. .NET 10 rounds once, the
+number as it is stored. Money is `REAL` in this database and the pages write it with `{0:C}`, so
+this is the difference with the most money in it. A picture such as `{0:0.0}` rounds the same way
+on both. Tests: `RuntimeTests` (the three about doubles).
+
+**3.6 The version of the packages.** Each package now holds both builds, under the version it had
+(1.4.2 and 2.1.0). A published version must not change its content, so the number has to go up
+before these reach a feed. That is a release decision; nothing in this repository publishes them.
+
+### 4. Checked and found the same on both runtimes
+
+- **`REAL` to `decimal`.** `DataRowExtensions.Dec` gives the same decimal, with the same trailing
+  zeros, for every recorded double (854) and float (301), halfway values included.
+  `Dec_converts_every_double_in_the_recording_the_way_it_was_recorded` (and `..._float_...`).
+- **White space.** `TextUtil.FirstLine` trims the same 24 code units (`ComparisonTests`).
+- **Mail.** The whole `.eml` file is the same apart from the `Date` line: headers, encoding of
+  text that is not ASCII, line wrapping. `MailerTests` (first three).
+- **Decimal arithmetic.** Every `MoneyTests` case: rounding of halves, the scale a result keeps,
+  overflow.
+- **The database.** `DatabaseTests` and `DbInstallerTests` against System.Data.SQLite 1.0.119, on
+  Windows and Linux.
+- **32-bit and 64-bit.** .NET Framework writes the same text for every recorded double in both.
+
+### 5. What a host on .NET 10 owes the libraries
+
+1. Install the site's culture, which `Web.config` used to do:
+   `CultureInfo.DefaultThreadCurrentCulture = LegacyCulture.EnUS` (and the UI culture, and the
+   current thread's).
+2. Say who the request is for and where the application lives: `HostServices.CurrentUser` and
+   `HostServices.ApplicationRoot`.
+3. Register the database provider in code, and keep `<system.data>` out of the configuration
+   file: `DbProviderFactories.RegisterFactory("System.Data.SQLite", SQLiteFactory.Instance)`.
+4. Ship the settings as `<program>.dll.config`.
+5. Write a double through `LegacyFormat.Number` wherever a page used to write one with no format.
+6. Supply a cloner, `HostServices.ObjectCloner`, if anything it runs still calls
+   `ObjectCopier.DeepClone`. For a `DataTable`, `DataTable.Copy()` is enough.
+
+### 6. Not compared
+
+- Text with more digits than a `double` or a `decimal` holds. The runtimes may round the last
+  digit differently when they parse it.
+- Sequences of characters in the text comparisons of 1.10. Only single code units were tried.
+- Messages of the runtime's own exceptions, beyond the ones the tests name.
+- Dates in forms other than the ones `DataRowExtensionsTests` reads.
+- .NET Framework on a machine with another ANSI code page or changed Region settings.
+- Speed.
+
+### 7. Looks wrong today, not fixed
+
+| Where | What it does | Test |
+| --- | --- | --- |
+| `CsvExport.ToBytes` | A character Windows-1252 lacks is replaced without a word: a Greek capital omega becomes `O`, a Chinese character becomes `?`. | `CsvExportTests.ToBytes_writes_Windows_1252_and_replaces_what_does_not_fit` |
+| `DataRowExtensions.Str` and `Dec` | The same `REAL` can read one way as text and another as a decimal. At a halfway value the text goes away from zero and the decimal goes to the even digit: `-56211748698314.25` is `-56211748698314.3` and `-56211748698314.2`. | `doubles.net48.tsv` against `decimals-of-doubles.net48.tsv` |
+| `DataRowExtensions.Dec` | Text is read in the current culture. Under de-DE `8.25` is 825. | `Dec_converts_numbers_and_reads_text_in_the_current_culture` |
+| `DataRowExtensions.Date` | A date value is written in the current culture and read back in the invariant one. It loses its fraction of a second, and under a culture that writes the day first it cannot be read at all. | `Date_reads_a_real_date_value_back_without_its_fraction_of_a_second`, `Date_cannot_read_a_real_date_value_under_a_culture_that_writes_the_day_first` |
+| `DataRowExtensions.Flag` | 0.5 is false: the number is rounded before it is compared with zero. | `Flag_is_true_for_any_number_that_is_not_zero_after_rounding` |
+| `Money.Format` | Under another culture the amount gets that culture's currency sign and is not converted. | `MoneyTests.Format_follows_the_current_culture` |
+| `Units.FormatWeight` | It does not round. `12.6 lb` appears only because 15 digits hide what `4.2 * 3` really is. | `UnitsTests.FormatWeight_writes_at_most_fifteen_significant_digits` |
+| `TextUtil.Truncate` | It counts UTF-16 code units, so it can cut an emoji in half, and it fails when the limit is under three. | `Truncate_counts_an_emoji_as_two_characters_and_can_cut_it_in_half`, `Truncate_fails_when_the_limit_leaves_no_room_for_the_dots` |
+| `PathUtil.Resolve` | `~logs` and `~~//logs` are taken for `~/logs`, `~/a/../b` is not tidied, and an invisible character before the `~` is looked past (1.10). | `Resolve_accepts_a_tilde_without_a_slash`, `Resolve_does_not_tidy_the_path` |
+| `AppConfig` | An empty value counts as missing, `1` is not a boolean, and `1,000` is not an integer: each falls back to the default without a word. | `AppConfigTests` |
+| `ObjectCopier.DeepClone` | The check for "serializable" looks at the declared type, not at the object: a `List<int>` held as `IList<int>` is refused, and a wrapper with something unserializable inside gets past it. | `ObjectCopierTests.The_check_looks_at_the_declared_type_not_at_the_object` |
+| `Log` | Any failure to write is swallowed. | `LogTests.A_log_that_cannot_be_written_does_not_fail_the_caller` |
