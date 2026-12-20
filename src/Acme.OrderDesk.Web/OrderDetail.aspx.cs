@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using Acme.Common;
 using Acme.Data;
+using Acme.OrderDesk.Business;
 
 namespace Acme.OrderDesk.Web
 {
@@ -37,49 +38,43 @@ namespace Acme.OrderDesk.Web
 
         private void LoadOrder()
         {
-            DataRow order = GetOrder();
-            if (order == null)
+            OrderDetails details = Services.OrderDetails.Find(OrderId);
+            if (details == null)
             {
                 pnlOrder.Visible = false;
                 lblAction.Text = "Order not found.";
                 return;
             }
 
-            string status = order.Str("Status");
-            DateTime placed = order.Date("OrderDate");
+            OrderRecord order = details.Order;
+            lblOrderNumber.Text = order.OrderNumber;
+            lblCustomer.Text = Server.HtmlEncode(order.CustomerName) + " (" + order.Tier + ")";
+            lblPlaced.Text = TextUtil.Stamp(order.Placed);
+            lblStatus.Text = order.Status + (order.ApprovedBy == "" ? "" : " (approved by " + order.ApprovedBy + ")");
+            lblShipTo.Text = order.ShipState + (order.Rush ? " - RUSH" : "");
+            lblPromo.Text = order.PromoCode == "" ? "none" : order.PromoCode;
+            lblNotes.Text = Server.HtmlEncode(order.Notes).Replace("\n", "<br />");
 
-            lblOrderNumber.Text = order.Str("OrderNumber");
-            lblCustomer.Text = Server.HtmlEncode(order.Str("CustomerName")) + " (" + order.Str("Tier") + ")";
-            lblPlaced.Text = TextUtil.Stamp(placed);
-            lblStatus.Text = status + (order.Str("ApprovedBy") == "" ? "" : " (approved by " + order.Str("ApprovedBy") + ")");
-            lblShipTo.Text = order.Str("ShipState") + (order.Flag("Rush") ? " - RUSH" : "");
-            lblPromo.Text = order.Str("PromoCode") == "" ? "none" : order.Str("PromoCode");
-            lblNotes.Text = Server.HtmlEncode(order.Str("Notes")).Replace("\n", "<br />");
+            lblMerchandise.Text = Money.Format(order.Merchandise);
+            lblDiscount.Text = Money.Format(order.Discount);
+            lblShipping.Text = order.Shipping == 0 ? "FREE" : Money.Format(order.Shipping);
+            lblTax.Text = Money.Format(order.Tax);
+            lblTotal.Text = Money.Format(order.Total);
 
-            lblMerchandise.Text = Money.Format(order.Dec("Merchandise"));
-            lblDiscount.Text = Money.Format(order.Dec("Discount"));
-            lblShipping.Text = order.Dec("Shipping") == 0 ? "FREE" : Money.Format(order.Dec("Shipping"));
-            lblTax.Text = Money.Format(order.Dec("Tax"));
-            lblTotal.Text = Money.Format(order.Dec("Total"));
-
-            if (status == "SHIPPED")
+            switch (details.Note)
             {
-                lblShipDate.Text = "Shipped " + TextUtil.Stamp(order.Date("ShippedDate"));
-            }
-            else if (status == "CANCELLED")
-            {
-                lblShipDate.Text = "Cancelled" + (order.Dec("CancelFee") > 0 ? ", restocking fee " + Money.Format(order.Dec("CancelFee")) : "");
-            }
-            else
-            {
-                // the date the customer was promised
-                DateTime promised = Services.ShipDates.Promised(placed, order.Flag("Rush"));
-                lblShipDate.Text = "Promised " + promised.ToString("dddd, MMMM d") + (DateTime.Now.Date > promised ? " - LATE" : "");
+                case ShippingNote.Shipped:
+                    lblShipDate.Text = "Shipped " + TextUtil.Stamp(details.ShippedDate);
+                    break;
+                case ShippingNote.Cancelled:
+                    lblShipDate.Text = "Cancelled" + (order.CancelFee > 0 ? ", restocking fee " + Money.Format(order.CancelFee) : "");
+                    break;
+                default:
+                    lblShipDate.Text = "Promised " + details.Promised.ToString("dddd, MMMM d") + (details.Late ? " - LATE" : "");
+                    break;
             }
 
-            gvLines.DataSource = Database.Query(
-                "SELECT p.Sku, p.Name, l.Quantity, l.UnitPrice, l.DiscountPct, l.LineTotal FROM OrderLines l " +
-                "INNER JOIN Products p ON p.Id = l.ProductId WHERE l.OrderId = @p0 ORDER BY l.Id", OrderId);
+            gvLines.DataSource = details.Lines;
             gvLines.DataBind();
         }
 

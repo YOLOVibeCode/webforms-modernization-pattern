@@ -51,5 +51,7 @@ namespace Acme.OrderDesk.Web
         public static readonly ICreditWatch CreditWatch = new CreditWatch(new CreditExposure());
 
         public static readonly IReorderList ReorderList = new ReorderList(new StockLevels(), new StockSettings());
+
+        public static readonly IOrderDetails OrderDetails = new OrderDetailsReader(new OrderRecords(), ShipDates, Clock);
     }
 }
