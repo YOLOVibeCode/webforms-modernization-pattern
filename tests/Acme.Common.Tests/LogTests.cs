@@ -80,6 +80,7 @@ namespace Acme.Common.Tests
             Assert.Equal("", lines[2]);
         }
 
+#if NETFRAMEWORK
         [Fact]
         public void Error_writes_an_inner_exception_on_the_same_line_as_the_outer_one()
         {
@@ -94,6 +95,25 @@ namespace Acme.Common.Tests
                 + "System.InvalidOperationException: The mail could not be sent. ---> System.ArgumentException: The address is empty.\r\n"
                 + "   --- End of inner exception stack trace ---\r\n"));
         }
+#else
+        // An approved difference (docs/modernization/behavior-changes.md, 1): on .NET 10 the log writes
+        // an exception the way .NET 10 writes it, and .NET 10 starts a new line for an inner exception.
+        [Fact]
+        public void Error_writes_an_inner_exception_on_the_line_after_the_outer_one()
+        {
+            Exception inner = new ArgumentException("The address is empty.");
+
+            DateTime before = DateTime.Now;
+            Log.Error("Shipping e-mail failed", new InvalidOperationException("The mail could not be sent.", inner));
+            DateTime after = DateTime.Now;
+
+            Assert.Contains(ReadTheOnlyFile(before, after), Lines(before, after,
+                " [ERROR] " + Environment.UserName + ": Shipping e-mail failed :: "
+                + "System.InvalidOperationException: The mail could not be sent.\r\n"
+                + " ---> System.ArgumentException: The address is empty.\r\n"
+                + "   --- End of inner exception stack trace ---\r\n"));
+        }
+#endif
 
         [Fact]
         public void Error_writes_a_thrown_exception_with_where_it_was_thrown_on_the_next_line()
@@ -120,7 +140,9 @@ namespace Acme.Common.Tests
             throw new InvalidOperationException("The mail server said no.");
         }
 
-        // An exception that holds several others writes its own list of them.
+        // An exception that holds several others writes its own list of them. The two runtimes write
+        // that list differently, and on .NET 10 the log shows .NET 10's (an approved difference:
+        // docs/modernization/behavior-changes.md, 1).
         [Fact]
         public void Error_writes_an_exception_that_holds_several_others()
         {
@@ -132,14 +154,25 @@ namespace Acme.Common.Tests
 
             string text = ReadTheOnlyFile(before, after);
             string entry = text.Substring(text.IndexOf(" :: ", StringComparison.Ordinal) + 4);
-            Recorded.Equal(
+#if NETFRAMEWORK
+            // the message, the first one, then every one again, numbered from 0
+            string expected =
                 "System.AggregateException: One or more errors occurred. ---> System.InvalidOperationException: The mail server said no.\r\n"
                 + "   --- End of inner exception stack trace ---\r\n"
                 + "---> (Inner Exception #0) System.InvalidOperationException: The mail server said no.<---\r\n"
                 + "\r\n"
                 + "---> (Inner Exception #1) System.ArgumentException: The address is empty.<---\r\n"
-                + "\r\n",
-                entry, "log.several-exceptions.txt");
+                + "\r\n";
+#else
+            // the message with every inner message added to it, the first one, then the others, numbered from 1
+            string expected =
+                "System.AggregateException: One or more errors occurred. (The mail server said no.) (The address is empty.)\r\n"
+                + " ---> System.InvalidOperationException: The mail server said no.\r\n"
+                + "   --- End of inner exception stack trace ---\r\n"
+                + " ---> (Inner Exception #1) System.ArgumentException: The address is empty.<---\r\n"
+                + "\r\n";
+#endif
+            Recorded.Equal(expected, entry, "log.several-exceptions.txt");
         }
 
         [Fact]
