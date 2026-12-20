@@ -62,7 +62,7 @@ namespace Acme.OrderDesk.Business
             }
             else if (promo == "WELCOME25")
             {
-                int earlier = _history.CountNotCancelled(request.CustomerId);
+                int earlier = _history.CountNotCancelled(customer.Id);
                 if (earlier == 0 && merchandise >= 200) discount += 25;
             }
             if (discount > merchandise) discount = merchandise;

@@ -104,118 +104,40 @@ namespace Acme.OrderDesk.Web
             BindCart();
         }
 
+        /// <summary>The order as the form has it.</summary>
+        private OrderRequest OrderFromTheForm()
+        {
+            return new OrderRequest
+            {
+                CustomerId = ddlCustomer.SelectedValue == "" ? (int?)null : Convert.ToInt32(ddlCustomer.SelectedValue),
+                Cart = Cart,
+                ShipState = ddlShipState.SelectedValue,
+                Rush = chkRush.Checked,
+                PromoCode = txtPromo.Text,
+            };
+        }
+
         protected void btnCalculate_Click(object sender, EventArgs e)
         {
             pnlTotals.Visible = false;
             lblPromoMessage.Text = "";
 
-            if (ddlCustomer.SelectedValue == "")
+            OrderQuote quote = Services.OrderQuotes.Quote(OrderFromTheForm());
+            if (quote.Error != null)
             {
-                lblError.Text = "Select a customer first.";
-                return;
-            }
-            Cart cart = Cart;
-            if (cart.Count == 0)
-            {
-                lblError.Text = "Add at least one line.";
+                lblError.Text = quote.Error;
                 return;
             }
 
-            DataRow customer = Database.Query("SELECT * FROM Customers WHERE Id = " + ddlCustomer.SelectedValue).Rows[0];
-            string tier = Convert.ToString(customer["Tier"]);
-            string state = ddlShipState.SelectedValue;
-            bool exempt = Convert.ToInt32(customer["TaxExempt"]) == 1;
+            lblPromoMessage.Text = quote.PromoMessage;
+            lblMerchandise.Text = Money.Format(quote.Merchandise);
+            lblDiscount.Text = Money.Format(quote.Discount);
+            lblShipping.Text = quote.Shipping == 0 ? "FREE" : Money.Format(quote.Shipping);
+            lblTax.Text = quote.TaxExempt ? "exempt" : Money.Format(quote.Tax) + " (" + quote.Rate + "%)";
+            lblTotal.Text = Money.Format(quote.Total);
+            lblShipDate.Text = "Ships " + quote.ShipDate.ToString("dddd, MMMM d");
 
-            // merchandise
-            decimal merchandise = cart.Merchandise;
-            decimal clearance = cart.Clearance;
-            decimal safety = cart.Safety;
-            double weight = cart.Weight;
-
-            // discount: the customer's tier or a promo code, whichever is better. Clearance never discounts.
-            decimal discountable = merchandise - clearance;
-            decimal discount = Services.TierDiscounts.For(tier, discountable);
-
-            bool freeShipping = false;
-            string promo = txtPromo.Text.Trim().ToUpper();
-            if (promo == "SAVE10")
-            {
-                decimal promoDiscount = Money.PercentOf(discountable, 10);
-                if (promoDiscount > discount)
-                {
-                    discount = promoDiscount;
-                    lblPromoMessage.Text = "SAVE10 applied: 10% off.";
-                }
-                else
-                {
-                    lblPromoMessage.Text = "SAVE10 not applied: the tier discount is better.";
-                }
-            }
-            else if (promo == "FREESHIP")
-            {
-                freeShipping = true;
-                lblPromoMessage.Text = "FREESHIP applied.";
-            }
-            else if (promo == "WELCOME25")
-            {
-                int earlier = Convert.ToInt32(Database.Scalar(
-                    "SELECT COUNT(*) FROM Orders WHERE CustomerId = " + ddlCustomer.SelectedValue + " AND Status <> 'CANCELLED'"));
-                if (earlier > 0)
-                {
-                    lblPromoMessage.Text = "WELCOME25 is for a customer's first order.";
-                }
-                else if (merchandise < 200)
-                {
-                    lblPromoMessage.Text = "WELCOME25 needs $200.00 of merchandise.";
-                }
-                else
-                {
-                    discount += 25;
-                    lblPromoMessage.Text = "WELCOME25 applied: $25.00 off.";
-                }
-            }
-            else if (promo == "SPRING5")
-            {
-                if (DateTime.Now > new DateTime(2026, 5, 31, 23, 59, 59))
-                {
-                    lblPromoMessage.Text = "SPRING5 ended May 31.";
-                }
-                else
-                {
-                    discount += Money.PercentOf(discountable, 5);
-                    lblPromoMessage.Text = "SPRING5 applied: 5% off.";
-                }
-            }
-            else if (promo != "")
-            {
-                lblPromoMessage.Text = "Promo code not recognized.";
-            }
-            if (discount > merchandise) discount = merchandise;
-            decimal net = merchandise - discount;
-
-            // shipping by weight
-            decimal shipping = Services.ShippingRates.Charge(weight, net, freeShipping, chkRush.Checked, state);
-
-            // sales tax
-            decimal rate = Services.TaxRates.Rate(state);
-            decimal taxable = Services.TaxRates.Taxable(state, net, safety, shipping);
-            decimal tax = exempt ? 0 : Money.RoundCurrency(taxable * rate / 100);
-
-            decimal total = net + shipping + tax;
-
-            lblMerchandise.Text = Money.Format(merchandise);
-            lblDiscount.Text = Money.Format(discount);
-            lblShipping.Text = shipping == 0 ? "FREE" : Money.Format(shipping);
-            lblTax.Text = exempt ? "exempt" : Money.Format(tax) + " (" + rate + "%)";
-            lblTotal.Text = Money.Format(total);
-
-            // when it will ship
-            DateTime shipDate = Services.ShipDates.Promised(DateTime.Now, chkRush.Checked);
-            lblShipDate.Text = "Ships " + shipDate.ToString("dddd, MMMM d");
-
-            // credit check preview
-            CreditDecision credit = Services.CreditCheck.Check(
-                Convert.ToInt32(ddlCustomer.SelectedValue), Convert.ToDecimal(customer["CreditLimit"]), total);
+            CreditDecision credit = quote.Credit;
             if (credit.OverLimit)
                 lblCredit.Text = "This order will go on CREDIT HOLD: open balance " + Money.Format(credit.OpenBalance)
                     + " plus this order is over the " + Money.Format(credit.CreditLimit) + " limit.";

@@ -15,6 +15,7 @@ namespace Acme.OrderDesk.Web
         private static readonly OpenBalances Balances = new OpenBalances();
         private static readonly SystemClock Clock = new SystemClock();
         private static readonly SiteLog SiteLog = new SiteLog();
+        private static readonly OrderHistory History = new OrderHistory();
 
         public static readonly ICustomerLookup Customers = new CustomerLookup();
 
@@ -34,7 +35,7 @@ namespace Acme.OrderDesk.Web
         public static readonly IOrderNumbers OrderNumbers = new OrderNumbers(new OrderNumberSource(), Culture);
 
         public static readonly ISavedOrderPricing SavedOrderPricing =
-            new SavedOrderPricing(TierDiscounts, Money, new OrderHistory(), ShippingRates, TaxRates, Culture);
+            new SavedOrderPricing(TierDiscounts, Money, History, ShippingRates, TaxRates, Culture);
 
         // what the pages call
         public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
@@ -53,5 +54,8 @@ namespace Acme.OrderDesk.Web
         public static readonly IReorderList ReorderList = new ReorderList(new StockLevels(), new StockSettings());
 
         public static readonly IOrderDetails OrderDetails = new OrderDetailsReader(new OrderRecords(), ShipDates, Clock);
+
+        public static readonly IOrderQuotes OrderQuotes = new OrderQuotes(
+            Customers, TierDiscounts, Money, History, ShippingRates, TaxRates, Money, ShipDates, CreditCheck, Clock, Culture);
     }
 }
