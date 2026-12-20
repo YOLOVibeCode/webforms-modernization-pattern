@@ -75,18 +75,14 @@ namespace Acme.OrderDesk.Web
                 return;
             }
 
-            DataRow customer = Database.Query("SELECT * FROM Customers WHERE Id = " + ddlCustomer.SelectedValue).Rows[0];
-            decimal openBalance = Convert.ToDecimal(Database.Scalar(
-                "SELECT IFNULL(SUM(Total), 0) FROM Orders WHERE CustomerId = " + ddlCustomer.SelectedValue +
-                " AND Status IN ('NEW','HOLD','APPROVED')"));
+            CustomerSummary summary = Services.CustomerSummary.For(Convert.ToInt32(ddlCustomer.SelectedValue));
 
-            lblCustomerInfo.Text = customer["Tier"] + " tier | credit limit " + Money.Format(Convert.ToDecimal(customer["CreditLimit"]))
-                + " | open balance " + Money.Format(openBalance)
-                + (Convert.ToInt32(customer["TaxExempt"]) == 1 ? " | TAX EXEMPT" : "");
+            lblCustomerInfo.Text = summary.Tier + " tier | credit limit " + Money.Format(summary.CreditLimit)
+                + " | open balance " + Money.Format(summary.OpenBalance)
+                + (summary.TaxExempt ? " | TAX EXEMPT" : "");
 
-            ListItem home = ddlShipState.Items.FindByValue(Convert.ToString(customer["State"]));
-            if (home != null)
-                ddlShipState.SelectedValue = home.Value;
+            if (summary.ShipState != null)
+                ddlShipState.SelectedValue = summary.ShipState;
         }
 
         protected void btnAdd_Click(object sender, EventArgs e)

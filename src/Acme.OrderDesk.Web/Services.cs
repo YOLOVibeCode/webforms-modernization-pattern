@@ -16,6 +16,8 @@ namespace Acme.OrderDesk.Web
 
         public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
 
+        public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(new CustomerLookup(), new OpenBalances());
+
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 
         public static readonly IShippingRates ShippingRates = new ShippingRates();

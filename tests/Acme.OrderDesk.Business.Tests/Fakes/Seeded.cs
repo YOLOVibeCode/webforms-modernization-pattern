@@ -6,6 +6,29 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
     /// <summary>The customers and products the site seeds a new database with, as tests/golden/catalog.json recorded them.</summary>
     internal static class Seeded
     {
+        public static List<Customer> Customers()
+        {
+            return new List<Customer>
+            {
+                new Customer { Id = 1, Name = "Baker & Sons Hardware", Email = "orders@bakerandsons.example", Tier = "GOLD", State = "TX", TaxExempt = false, CreditLimit = 10000m },
+                new Customer { Id = 2, Name = "Caf\u00e9 Royale Supply", Email = "purchasing@caferoyale.example", Tier = "SILVER", State = "CA", TaxExempt = false, CreditLimit = 5000m },
+                new Customer { Id = 3, Name = "Oak-Ridge Tools", Email = "ap@oak-ridge-tools.example", Tier = "BRONZE", State = "NY", TaxExempt = false, CreditLimit = 2500m },
+                new Customer { Id = 4, Name = "Oakridge Fasteners", Email = "office@oakridgefasteners.example", Tier = "BRONZE", State = "FL", TaxExempt = false, CreditLimit = 3000m },
+                new Customer { Id = 5, Name = "St. Mary's School District", Email = "facilities@stmarys-isd.example", Tier = "SILVER", State = "TX", TaxExempt = true, CreditLimit = 20000m },
+                new Customer { Id = 6, Name = "Kodiak Outfitters", Email = "gear@kodiak-outfitters.example", Tier = "GOLD", State = "AK", TaxExempt = false, CreditLimit = 8000m },
+                new Customer { Id = 7, Name = "O'Brien Builders", Email = "sean@obrienbuilders.example", Tier = "BRONZE", State = "OR", TaxExempt = false, CreditLimit = 1500m },
+            };
+        }
+
+        /// <summary>
+        /// The open balances of the seeded customers: the totals of their orders that are new, on
+        /// hold or approved. Customer 1's orders shipped and customer 5's was cancelled.
+        /// </summary>
+        public static Dictionary<int, decimal> OpenBalances()
+        {
+            return new Dictionary<int, decimal> { { 1, 0m }, { 2, 511.82m }, { 3, 280.83m }, { 4, 0m }, { 5, 0m }, { 6, 0m }, { 7, 1610.10m } };
+        }
+
         public static List<Product> Products()
         {
             return new List<Product>
