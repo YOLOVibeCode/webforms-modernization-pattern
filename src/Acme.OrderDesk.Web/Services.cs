@@ -13,6 +13,8 @@ namespace Acme.OrderDesk.Web
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
         private static readonly SiteCulture Culture = new SiteCulture();
         private static readonly OpenBalances Balances = new OpenBalances();
+        private static readonly SystemClock Clock = new SystemClock();
+        private static readonly SiteLog SiteLog = new SiteLog();
 
         public static readonly ICustomerLookup Customers = new CustomerLookup();
 
@@ -40,5 +42,8 @@ namespace Acme.OrderDesk.Web
         public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(Customers, Balances);
 
         public static readonly IOrderEntryChoices OrderEntryChoices = new OrderEntryChoices(new ActiveCustomers(), new ProductsForSale(), Culture);
+
+        public static readonly IOrderList OrderList =
+            new OrderList(new OrderSearch(), new OrderCsv(), new ListSettings(), Clock, Culture, SiteLog);
     }
 }
