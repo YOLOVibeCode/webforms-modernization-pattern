@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using Xunit;
@@ -42,6 +43,24 @@ namespace Acme.Testing
         public static byte[] Bytes(string name)
         {
             return File.ReadAllBytes(PathOf(name));
+        }
+
+        /// <summary>The first column of a line of doubles.net48.tsv or floats.net48.tsv: the value's bits, in hexadecimal.</summary>
+        public static string Bits(string line)
+        {
+            return line.Split('\t')[0];
+        }
+
+        /// <summary>The double a line of doubles.net48.tsv stands for, to the last bit.</summary>
+        public static double DoubleOf(string line)
+        {
+            return BitConverter.Int64BitsToDouble(long.Parse(Bits(line), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>The float a line of floats.net48.tsv stands for, to the last bit.</summary>
+        public static float FloatOf(string line)
+        {
+            return BitConverter.ToSingle(BitConverter.GetBytes(int.Parse(Bits(line), NumberStyles.HexNumber, CultureInfo.InvariantCulture)), 0);
         }
 
         private static string PathOf(string name)

@@ -90,8 +90,8 @@ namespace Acme.Data.Tests
             {
                 foreach (string line in Recorded.Lines("doubles.net48.tsv"))
                 {
-                    string bits = line.Split('\t')[0];
-                    double value = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                    string bits = Recorded.Bits(line);
+                    double value = Recorded.DoubleOf(line);
                     recorded.Append(line).Append('\n');
                     actual.Append(bits).Append('\t').Append(Row(value).Str("Value")).Append('\n');
                 }
@@ -108,8 +108,8 @@ namespace Acme.Data.Tests
             {
                 foreach (string line in Recorded.Lines("floats.net48.tsv"))
                 {
-                    string bits = line.Split('\t')[0];
-                    float value = BitConverter.ToSingle(BitConverter.GetBytes(int.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture)), 0);
+                    string bits = Recorded.Bits(line);
+                    float value = Recorded.FloatOf(line);
                     recorded.Append(line).Append('\n');
                     actual.Append(bits).Append('\t').Append(Row(value).Str("Value")).Append('\n');
                 }
@@ -167,8 +167,8 @@ namespace Acme.Data.Tests
             StringBuilder actual = new StringBuilder();
             foreach (string line in Recorded.Lines("doubles.net48.tsv"))
             {
-                string bits = line.Split('\t')[0];
-                double value = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                string bits = Recorded.Bits(line);
+                double value = Recorded.DoubleOf(line);
                 actual.Append(bits).Append('\t').Append(DecOrWhyNot(Row(value))).Append('\n');
             }
 
@@ -181,8 +181,8 @@ namespace Acme.Data.Tests
             StringBuilder actual = new StringBuilder();
             foreach (string line in Recorded.Lines("floats.net48.tsv"))
             {
-                string bits = line.Split('\t')[0];
-                float value = BitConverter.ToSingle(BitConverter.GetBytes(int.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture)), 0);
+                string bits = Recorded.Bits(line);
+                float value = Recorded.FloatOf(line);
                 actual.Append(bits).Append('\t').Append(DecOrWhyNot(Row(value))).Append('\n');
             }
 

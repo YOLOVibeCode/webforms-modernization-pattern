@@ -57,8 +57,8 @@ namespace Acme.Common.Tests
             {
                 foreach (string line in Recorded.Lines("doubles.net48.tsv"))
                 {
-                    string bits = line.Split('\t')[0];
-                    double pounds = BitConverter.Int64BitsToDouble(long.Parse(bits, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                    string bits = Recorded.Bits(line);
+                    double pounds = Recorded.DoubleOf(line);
                     recorded.Append(line).Append(" lb\n");
                     actual.Append(bits).Append('\t').Append(Units.FormatWeight(pounds)).Append('\n');
                 }
