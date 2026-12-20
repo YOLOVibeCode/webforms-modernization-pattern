@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- One language version for both targets, so the same source means the same thing on each. -->
+    <LangVersion>7.3</LangVersion>
     <!-- Properties\AssemblyInfo.cs stays the one place that names and versions the assembly. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <!-- The symbol file format the old project wrote for .NET Framework. -->
@@ -21,10 +23,19 @@
     <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
   </PropertyGroup>
 
-  <!-- Named here, a .NET Framework assembly is also named in the package, as it was in the .nuspec. -->
-  <ItemGroup>
+  <!-- Part of .NET Framework. Named here, an assembly is also named in the package, as it was in the .nuspec. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web" />
+  </ItemGroup>
+
+  <!-- Not on .NET 10 yet. A file leaves this list in the commit that makes it compile there. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Compile Remove="AppConfig.cs" />     <!-- ConfigurationManager -->
+    <Compile Remove="Log.cs" />           <!-- System.Web -->
+    <Compile Remove="PathUtil.cs" />      <!-- System.Web -->
+    <Compile Remove="Mailer.cs" />        <!-- uses AppConfig, Log and PathUtil -->
+    <Compile Remove="ObjectCopier.cs" />  <!-- BinaryFormatter -->
   </ItemGroup>
 
 </Project>

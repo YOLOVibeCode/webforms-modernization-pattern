@@ -1,0 +1,27 @@
+assembly Acme.Common
+  version 1.4.0.0
+  culture neutral
+  public key token (none)
+  file version 1.4.2.0
+  informational version (none)
+  title Acme.Common
+  description Shared helpers for Acme line-of-business applications.
+  company Acme Supply Co.
+  product Acme.Common
+  copyright Copyright (c) Acme Supply Co. 2012
+  COM visible False
+  GUID 6b0f1c5e-2a41-4e0b-9c3d-1f4e7a8b9c01
+  namespaces Acme.Common
+
+public static class Acme.Common.Money
+    public static System.Decimal PercentOf(System.Decimal amount, System.Decimal percent)
+    public static System.Decimal RoundCurrency(System.Decimal amount)
+    public static System.String Format(System.Decimal amount)
+
+public static class Acme.Common.TextUtil
+    public static System.String FirstLine(System.String text)
+    public static System.String Stamp(System.DateTime value)
+    public static System.String Truncate(System.String text, System.Int32 max)
+
+public static class Acme.Common.Units
+    public static System.String FormatWeight(System.Double pounds)

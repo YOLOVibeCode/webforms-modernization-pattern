@@ -1,0 +1,27 @@
+assembly Acme.Data
+  version 2.1.0.0
+  culture neutral
+  public key token (none)
+  file version 2.1.0.0
+  informational version (none)
+  title Acme.Data
+  description One-line ADO.NET data access for Acme line-of-business applications.
+  company Acme Supply Co.
+  product Acme.Data
+  copyright Copyright (c) Acme Supply Co. 2012
+  COM visible False
+  GUID 8d2e4f6a-3b52-4f1c-ad4e-2a5f8b9c0d12
+  namespaces Acme.Data
+
+public static class Acme.Data.CsvExport
+    public static System.Byte[] ToBytes(System.Data.DataTable table)
+    public static System.String ToCsv(System.Data.DataTable table)
+
+public static class Acme.Data.DataRowExtensions
+    public static System.Boolean Flag(this System.Data.DataRow row, System.String column)
+    public static System.Boolean IsNull(this System.Data.DataRow row, System.String column)
+    public static System.DateTime Date(this System.Data.DataRow row, System.String column)
+    public static System.Decimal Dec(this System.Data.DataRow row, System.String column)
+    public static System.Double Dbl(this System.Data.DataRow row, System.String column)
+    public static System.Int32 Int(this System.Data.DataRow row, System.String column)
+    public static System.String Str(this System.Data.DataRow row, System.String column)

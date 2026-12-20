@@ -6,17 +6,25 @@ using Xunit;
 namespace Acme.Data.Tests
 {
     /// <summary>
-    /// The assembly's identity and public surface, recorded from the build the legacy site uses.
-    /// A change to PublicApi.net48.txt is a change other applications can see.
+    /// The assembly's identity and public surface. PublicApi.net48.txt was recorded from the build
+    /// the legacy site uses; PublicApi.net10.0.txt is what the .NET 10 build offers. A change to
+    /// either file is a change other applications can see, and comparing the two shows what an
+    /// application gains or loses when it moves.
     /// </summary>
     public class PublicApiTests
     {
+#if NETFRAMEWORK
+        private const string Target = "net48";
+#else
+        private const string Target = "net10.0";
+#endif
+
         [Fact]
         public void The_assembly_identity_and_public_members_are_the_recorded_ones()
         {
-            string recorded = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "PublicApi.net48.txt")).Replace("\r\n", "\n");
+            string recorded = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "PublicApi." + Target + ".txt")).Replace("\r\n", "\n");
 
-            Recorded.Equal(recorded, ApiListing.Describe(typeof(Database).Assembly), "PublicApi.Acme.Data.net48.txt");
+            Recorded.Equal(recorded, ApiListing.Describe(typeof(CsvExport).Assembly), "PublicApi.Acme.Data." + Target + ".txt");
         }
     }
 }
