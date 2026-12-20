@@ -90,3 +90,7 @@ dotnet msbuild Acme.OrderDesk.sln -restore
 `Directory.Build.targets` supplies the .NET Framework 4.8 reference assemblies for that case. This
 is a compile check only. Running the site, and therefore every real test of it, needs Windows, which
 is what the CI workflow is for.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
