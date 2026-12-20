@@ -93,65 +93,14 @@ namespace Acme.OrderDesk.Web
         {
             pnlTotals.Visible = false;
 
-            if (ddlProduct.SelectedValue == "")
+            CartChange change = Services.CartEditor.Add(Cart, ddlProduct.SelectedValue, txtQuantity.Text);
+            if (change.Error != null)
             {
-                lblError.Text = "Select a product.";
-                return;
-            }
-            int quantity;
-            if (!int.TryParse(txtQuantity.Text.Trim(), out quantity) || quantity < 1)
-            {
-                lblError.Text = "Quantity must be a whole number of 1 or more.";
+                lblError.Text = change.Error;
                 return;
             }
 
-            DataRow product = Database.Query("SELECT * FROM Products WHERE Id = " + ddlProduct.SelectedValue).Rows[0];
-
-            // work on a copy so a rejected line never leaves a half-edited cart in the session
-            Cart cart = ObjectCopier.DeepClone(Cart);
-
-            CartLine line = null;
-            foreach (CartLine existing in cart.Lines)
-            {
-                if (existing.ProductId == Convert.ToInt32(product["Id"]))
-                    line = existing;
-            }
-
-            int newQuantity = quantity + (line == null ? 0 : line.Quantity);
-            if (newQuantity > 999)
-            {
-                lblError.Text = "No more than 999 of one item per order. Call the warehouse for pallet quantities.";
-                return;
-            }
-            if (newQuantity > Convert.ToInt32(product["UnitsInStock"]))
-            {
-                lblError.Text = "Only " + product["UnitsInStock"] + " of " + product["Sku"] + " in stock.";
-                return;
-            }
-
-            if (line == null)
-            {
-                if (cart.Count >= 8)
-                {
-                    lblError.Text = "An order can have at most 8 lines.";
-                    return;
-                }
-                line = new CartLine();
-                line.ProductId = Convert.ToInt32(product["Id"]);
-                line.Sku = Convert.ToString(product["Sku"]);
-                line.Name = Convert.ToString(product["Name"]);
-                line.Category = Convert.ToString(product["Category"]);
-                line.UnitPrice = Convert.ToDecimal(product["UnitPrice"]);
-                line.WeightLbs = Convert.ToDouble(product["WeightLbs"]);
-                cart.Lines.Add(line);
-            }
-            line.Quantity = newQuantity;
-
-            PricedLine priced = Services.QuantityBreaks.Price(line.Category, newQuantity, line.UnitPrice);
-            line.DiscountPct = priced.DiscountPct;
-            line.LineTotal = priced.LineTotal;
-
-            Session["Cart"] = cart;
+            Session["Cart"] = change.Cart;
             txtQuantity.Text = "1";
             BindCart();
         }
@@ -160,11 +109,7 @@ namespace Acme.OrderDesk.Web
         {
             if (e.CommandName != "RemoveLine") return;
 
-            Cart cart = Cart;
-            int index = Convert.ToInt32(e.CommandArgument);
-            if (index >= 0 && index < cart.Count)
-                cart.Lines.RemoveAt(index);
-            Session["Cart"] = cart;
+            Session["Cart"] = Services.CartEditor.Remove(Cart, Convert.ToInt32(e.CommandArgument));
             pnlTotals.Visible = false;
             BindCart();
         }

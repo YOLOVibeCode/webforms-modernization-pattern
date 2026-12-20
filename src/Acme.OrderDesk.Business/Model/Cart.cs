@@ -24,6 +24,15 @@ namespace Acme.OrderDesk.Business
             get { return _lines.Count; }
         }
 
+        /// <summary>A cart with copies of these lines, to change without changing this one.</summary>
+        public Cart Copy()
+        {
+            var copy = new Cart();
+            foreach (CartLine line in _lines)
+                copy._lines.Add(line.Copy());
+            return copy;
+        }
+
         /// <summary>The sum of the line totals.</summary>
         public decimal Merchandise
         {

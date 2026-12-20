@@ -10,8 +10,11 @@ namespace Acme.OrderDesk.Web
     internal static class Services
     {
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
+        private static readonly SiteCulture Culture = new SiteCulture();
 
         public static readonly IQuantityBreaks QuantityBreaks = new QuantityBreaks(Money);
+
+        public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
 
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 

@@ -24,5 +24,10 @@ namespace Acme.OrderDesk.Business
         public decimal DiscountPct { get; set; }
 
         public decimal LineTotal { get; set; }
+
+        public CartLine Copy()
+        {
+            return (CartLine)MemberwiseClone();
+        }
     }
 }
