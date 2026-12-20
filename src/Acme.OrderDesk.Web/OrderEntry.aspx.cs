@@ -10,30 +10,24 @@ namespace Acme.OrderDesk.Web
 {
     public partial class OrderEntry : System.Web.UI.Page
     {
-        private static readonly string[] ShipStates = { "AK", "AZ", "CA", "CO", "FL", "HI", "NY", "OR", "TX", "WA" };
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (IsPostBack) return;
 
-            DataTable customers = Database.Query("SELECT Id, Name FROM Customers WHERE IsActive = 1");
-            DataView byName = new DataView(customers);
-            byName.Sort = "Name ASC";
-            ddlCustomer.DataSource = byName;
+            ddlCustomer.DataSource = Services.OrderEntryChoices.Customers();
             ddlCustomer.DataValueField = "Id";
             ddlCustomer.DataTextField = "Name";
             ddlCustomer.DataBind();
             ddlCustomer.Items.Insert(0, new ListItem("-- select a customer --", ""));
 
-            DataTable products = Database.Query("SELECT Id, Sku, Name, UnitPrice FROM Products WHERE Discontinued = 0 ORDER BY Sku");
-            foreach (DataRow product in products.Rows)
+            foreach (Product product in Services.OrderEntryChoices.Products())
             {
-                string label = product["Sku"] + " - " + product["Name"] + " (" + Money.Format(Convert.ToDecimal(product["UnitPrice"])) + ")";
-                ddlProduct.Items.Add(new ListItem(label, Convert.ToString(product["Id"])));
+                string label = product.Sku + " - " + product.Name + " (" + Money.Format(product.UnitPrice) + ")";
+                ddlProduct.Items.Add(new ListItem(label, Convert.ToString(product.Id)));
             }
             ddlProduct.Items.Insert(0, new ListItem("-- select a product --", ""));
 
-            foreach (string state in ShipStates)
+            foreach (string state in Services.OrderEntryChoices.ShipStates())
                 ddlShipState.Items.Add(state);
 
             Session["Cart"] = NewCart();
