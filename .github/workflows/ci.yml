@@ -55,10 +55,10 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
-          # --no-build: the packages hold the assemblies the solution build just produced.
-          # TargetFrameworks=net48: until the .NET 10 build is whole, a package holds the .NET Framework build only.
+          # --no-build: the packages hold the assemblies the solution build just produced,
+          # the .NET Framework 4.8 build and the .NET 10 build side by side.
           foreach ($library in "Acme.Common", "Acme.Data") {
-            dotnet pack "src\$library\$library.csproj" -c Release --no-build --nologo -o artifacts -p:TargetFrameworks=net48
+            dotnet pack "src\$library\$library.csproj" -c Release --no-build --nologo -o artifacts
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 

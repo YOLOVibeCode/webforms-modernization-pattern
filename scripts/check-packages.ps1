@@ -1,7 +1,8 @@
 <#
     Checks the two library packages against what the applications that install them rely on:
-    the files under lib\, what each package says about itself, what it depends on, and that the
-    .NET Framework build inside is the very file the web site runs.
+    the files under lib\, what each package says about itself, what it depends on for each
+    target framework, that the .NET Framework build inside is the very file the web site runs,
+    and that the .NET 10 build next to it is the same assembly built for .NET 10.
 
     Usage, after the solution is built and the packages are in artifacts\:
         ./scripts/check-packages.ps1
@@ -14,7 +15,9 @@ param(
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
+# The names a .nuspec gives the two target frameworks.
 $net48 = ".NETFramework4.8"
+$net10 = "net10.0"
 
 $expected = @(
     @{
@@ -22,18 +25,19 @@ $expected = @(
         Version      = "1.4.2"
         Description  = "Shared helpers for Acme line-of-business applications: configuration, logging, mail, money and text."
         ReleaseNotes = "1.4.2: Mailer writes to a pickup directory when one is configured."
-        Lib          = @("lib/net48/Acme.Common.dll", "lib/net48/Acme.Common.pdb")
-        Needs        = @{ $net48 = @() }
-        Framework    = @{ $net48 = @("System.Configuration", "System.Web") }
+        Lib          = @("lib/net48/Acme.Common.dll", "lib/net48/Acme.Common.pdb", "lib/net10.0/Acme.Common.dll", "lib/net10.0/Acme.Common.pdb")
+        # An application on .NET Framework is asked for nothing it was not asked for before.
+        Needs        = @{ $net48 = @(); $net10 = @("System.Configuration.ConfigurationManager 10.0.16") }
+        Framework    = @{ $net48 = @("System.Configuration", "System.Web"); $net10 = @() }
     },
     @{
         Id           = "Acme.Data"
         Version      = "2.1.0"
         Description  = "One-line ADO.NET data access for Acme line-of-business applications, plus CSV export and first-run database setup."
         ReleaseNotes = "2.1.0: Insert returns the new row id."
-        Lib          = @("lib/net48/Acme.Data.dll", "lib/net48/Acme.Data.pdb")
-        Needs        = @{ $net48 = @("Acme.Common 1.4.2") }
-        Framework    = @{ $net48 = @("System.Configuration", "System.Data") }
+        Lib          = @("lib/net48/Acme.Data.dll", "lib/net48/Acme.Data.pdb", "lib/net10.0/Acme.Data.dll", "lib/net10.0/Acme.Data.pdb")
+        Needs        = @{ $net48 = @("Acme.Common 1.4.2"); $net10 = @("Acme.Common 1.4.2", "System.Configuration.ConfigurationManager 10.0.16") }
+        Framework    = @{ $net48 = @("System.Configuration", "System.Data"); $net10 = @() }
     }
 )
 
@@ -85,6 +89,24 @@ function Get-FrameworkAssemblies($metadata, [string]$framework) {
     return @($nodes |
         Where-Object { $_.GetAttribute("targetFramework") -in @("", $framework) } |
         ForEach-Object { $_.GetAttribute("assemblyName") })
+}
+
+# The target framework an assembly was built for, as the compiler wrote it into the assembly.
+function Get-TargetFramework([byte[]]$bytes) {
+    $text = [System.Text.Encoding]::ASCII.GetString($bytes)
+    $found = [regex]::Matches($text, '\.NET[A-Za-z]+,Version=v[0-9.]+') | ForEach-Object { $_.Value } | Sort-Object -Unique
+    return @($found) -join "; "
+}
+
+# Name and version of an assembly, read from a copy of it on disk.
+function Get-Identity([byte[]]$bytes) {
+    $copy = [System.IO.Path]::GetTempFileName()
+    try {
+        [System.IO.File]::WriteAllBytes($copy, $bytes)
+        $name = [System.Reflection.AssemblyName]::GetAssemblyName($copy)
+        return $name.Name + " " + $name.Version
+    }
+    finally { Remove-Item $copy -ErrorAction SilentlyContinue }
 }
 
 function Get-Text($metadata, [string]$name) {
@@ -140,6 +162,13 @@ foreach ($package in $expected) {
         $inSite = Join-Path $SiteBin "$id.dll"
         if (-not (Test-Path $inSite)) { throw "FAILED: $inSite does not exist; build the solution first" }
         Assert-Same (Get-Hash ([System.IO.File]::ReadAllBytes((Resolve-Path $inSite).Path))) (Get-Hash (Read-Entry $packed)) "lib/net48/$id.dll is byte for byte the file in the site's bin folder"
+
+        # 5. The .NET 10 build next to it is the same assembly, built for .NET 10
+        $forNet48 = Read-Entry $packed
+        $forNet10 = Read-Entry ($zip.Entries | Where-Object { $_.FullName -eq "lib/net10.0/$id.dll" })
+        Assert-Same ".NETFramework,Version=v4.8" (Get-TargetFramework $forNet48) "lib/net48/$id.dll was built for .NET Framework 4.8"
+        Assert-Same ".NETCoreApp,Version=v10.0" (Get-TargetFramework $forNet10) "lib/net10.0/$id.dll was built for .NET 10"
+        Assert-Same (Get-Identity $forNet48) (Get-Identity $forNet10) "both builds carry the same assembly name and version"
     }
     finally { $zip.Dispose() }
 }
