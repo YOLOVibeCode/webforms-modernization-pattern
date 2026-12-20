@@ -1,0 +1,2925 @@
+{
+  "about": "Order detail: one order, and approving, shipping and cancelling it. Each case lists the inventory rules it covers, the steps a person takes, and under expected what the site showed and stored after each step. The expected values were recorded from the untouched site, never written by hand; see README.md.",
+  "cases": [
+    {
+      "name": "Each seeded order",
+      "rules": ["DETAIL-1", "DETAIL-2"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 1
+        },
+        {
+          "do": "view order",
+          "order": 2
+        },
+        {
+          "do": "view order",
+          "order": 3
+        },
+        {
+          "do": "view order",
+          "order": 4
+        },
+        {
+          "do": "view order",
+          "order": 5
+        },
+        {
+          "do": "view order",
+          "order": 6
+        },
+        {
+          "do": "view order",
+          "order": 7
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=3",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$16.63",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$237.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0003",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$36.25",
+            "lblStatus": "SHIPPED (approved by Manager)",
+            "lblTax": "$21.21",
+            "lblTotal": "$278.33"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["HW-1001", "Hex Bolt 1/2 in (box of 100)", "20", "$12.50", "5", "$237.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0003",
+            "labels.lblPlaced": "11/29/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 12/1/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 14 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=6",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Caf\u00e9 Royale Supply (SILVER)",
+            "lblDiscount": "$13.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$463.20",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0006",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "CA",
+            "lblShipping": "$29.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$32.57",
+            "lblTotal": "$511.82"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "2", "$129.00", "0", "$258.00"],
+                ["SF-3001", "Safety Glasses (12 pack)", "12", "$18.00", "5", "$205.20"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0006",
+            "labels.lblPlaced": "12/18/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        }
+      ]
+    },
+    {
+      "name": "An order that is not there",
+      "rules": ["DETAIL-1"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 999
+        },
+        {
+          "do": "view order",
+          "order": "abc"
+        },
+        {
+          "do": "view order"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=999",
+          "labels": {
+            "lblAction": "Order not found.",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblOrderNumber": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=abc",
+          "labels": {
+            "lblAction": "Order not found.",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblOrderNumber": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx",
+          "labels": {
+            "lblAction": "Order not found.",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblOrderNumber": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A clerk approves a new order",
+      "rules": ["DETAIL-3", "SITE-1"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 5
+        },
+        {
+          "do": "approve"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "Order approved.",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 5,
+              "changed": {
+                "Status": ["NEW", "APPROVED"],
+                "ApprovedBy": [null, "Clerk"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order SO-{yyyyMM}-0005 approved"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0005 approved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Releasing a credit hold takes a manager",
+      "rules": ["DETAIL-3", "SITE-1"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 7
+        },
+        {
+          "do": "approve"
+        },
+        {
+          "do": "switch role",
+          "role": "Manager"
+        },
+        {
+          "do": "approve"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "Only a manager can release a credit hold.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Manager"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "Order approved.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "APPROVED (approved by Manager)",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Manager"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 7,
+              "changed": {
+                "Status": ["HOLD", "APPROVED"],
+                "ApprovedBy": [null, "Manager"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Manager: Order SO-{yyyyMM}-0007 approved"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Manager: Order SO-202612-0007 approved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Only new or held orders can be approved",
+      "rules": ["DETAIL-3"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 4
+        },
+        {
+          "do": "approve"
+        },
+        {
+          "do": "view order",
+          "order": 1
+        },
+        {
+          "do": "approve"
+        },
+        {
+          "do": "view order",
+          "order": 2
+        },
+        {
+          "do": "approve"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 14 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "Only new or held orders can be approved.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 14 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "Only new or held orders can be approved.",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "Only new or held orders can be approved.",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders over $5,000.00 need a manager",
+      "rules": ["DETAIL-3", "ENTRY-14"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "OrderEntry.aspx"
+        },
+        {
+          "do": "choose customer",
+          "customer": "5"
+        },
+        {
+          "do": "add line",
+          "product": "3",
+          "quantity": "40"
+        },
+        {
+          "do": "add line",
+          "product": "9",
+          "quantity": "2"
+        },
+        {
+          "do": "submit"
+        },
+        {
+          "do": "view order",
+          "order": "last"
+        },
+        {
+          "do": "approve"
+        },
+        {
+          "do": "switch role",
+          "role": "Manager"
+        },
+        {
+          "do": "approve"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": ""
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "",
+            "ddlProduct": "",
+            "ddlRole": "Clerk",
+            "ddlShipState": "AK"
+          },
+          "options": {
+            "ddlCustomer": [
+              ["", "-- select a customer --"],
+              ["1", "Baker & Sons Hardware"],
+              ["2", "Caf\u00e9 Royale Supply"],
+              ["6", "Kodiak Outfitters"],
+              ["4", "Oakridge Fasteners"],
+              ["3", "Oak-Ridge Tools"],
+              ["7", "O'Brien Builders"],
+              ["5", "St. Mary's School District"]
+            ],
+            "ddlProduct": [
+              ["", "-- select a product --"],
+              ["10", "CL-9001 - Paint Tray Set (clearance) ($3.33)"],
+              ["11", "CL-9002 - Work Gloves, last season (clearance) ($5.00)"],
+              ["1", "HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)"],
+              ["2", "HW-1002 - Deck Screw #8 (5 lb pail) ($24.99)"],
+              ["7", "HW-1003 - Washer Assortment ($4.25)"],
+              ["8", "HW-1004 - Concrete Mix 80 lb ($6.75)"],
+              ["5", "SF-3001 - Safety Glasses (12 pack) ($18.00)"],
+              ["6", "SF-3002 - Hard Hat Type II ($27.50)"],
+              ["3", "TL-2001 - Cordless Drill 18V ($129.00)"],
+              ["4", "TL-2002 - Framing Hammer 22 oz ($34.95)"],
+              ["9", "TL-2003 - Laser Level ($249.99)"]
+            ],
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlShipState": [
+              ["AK", "AK"],
+              ["AZ", "AZ"],
+              ["CA", "CA"],
+              ["CO", "CO"],
+              ["FL", "FL"],
+              ["HI", "HI"],
+              ["NY", "NY"],
+              ["OR", "OR"],
+              ["TX", "TX"],
+              ["WA", "WA"]
+            ]
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["No lines yet."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "SILVER tier | credit limit $20,000.00 | open balance $0.00 | TAX EXEMPT",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": ""
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "5",
+            "ddlProduct": "",
+            "ddlRole": "Clerk",
+            "ddlShipState": "TX"
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["No lines yet."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "SILVER tier | credit limit $20,000.00 | open balance $0.00 | TAX EXEMPT",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": "1 line(s), shipping weight 260 lb"
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "5",
+            "ddlProduct": "3",
+            "ddlRole": "Clerk",
+            "ddlShipState": "TX"
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total", ""],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00", "Remove"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "SILVER tier | credit limit $20,000.00 | open balance $0.00 | TAX EXEMPT",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": "2 line(s), shipping weight 266.6 lb"
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "5",
+            "ddlProduct": "9",
+            "ddlRole": "Clerk",
+            "ddlShipState": "TX"
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total", ""],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00", "Remove"],
+                ["TL-2003", "Laser Level", "2", "$249.99", "0", "$499.98", "Remove"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblConfirmation": "Order {order 1} saved. Total $5,239.92. Status: NEW.",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "links": {
+            "lnkOrder": "OrderDetail.aspx?id=8"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 8,
+              "added": {
+                "Id": "8",
+                "OrderNumber": "{order 1}",
+                "CustomerId": "5",
+                "OrderDate": "{datetime}",
+                "Status": "NEW",
+                "ShipState": "TX",
+                "PromoCode": null,
+                "Rush": "0",
+                "Merchandise": "5401.98",
+                "Discount": "162.06",
+                "Shipping": "0",
+                "Tax": "0",
+                "Total": "5239.92",
+                "Notes": "",
+                "ApprovedBy": null,
+                "ShippedDate": null,
+                "CancelFee": "0"
+              }
+            },
+            {
+              "table": "OrderLines",
+              "id": 10,
+              "added": {
+                "Id": "10",
+                "OrderId": "8",
+                "ProductId": "3",
+                "Quantity": "40",
+                "UnitPrice": "129",
+                "DiscountPct": "5",
+                "LineTotal": "4902"
+              }
+            },
+            {
+              "table": "OrderLines",
+              "id": 11,
+              "added": {
+                "Id": "11",
+                "OrderId": "8",
+                "ProductId": "9",
+                "Quantity": "2",
+                "UnitPrice": "249.99",
+                "DiscountPct": "0",
+                "LineTotal": "499.98"
+              }
+            },
+            {
+              "table": "Products",
+              "id": 3,
+              "changed": {
+                "UnitsInStock": ["40", "0"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 9,
+              "changed": {
+                "UnitsInStock": ["6", "4"]
+              }
+            }
+          ],
+          "mail": [
+            {
+              "from": "orders@acme-supply.example",
+              "to": "facilities@stmarys-isd.example",
+              "subject": "Order {order 1} received",
+              "contentType": "text/html; charset=us-ascii",
+              "body": "<p>Hello St. Mary's School District,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>40</td><td>$4,902.00</td></tr><tr><td>TL-2003 Laser Level</td><td>2</td><td>$499.98</td></tr></table><p>Merchandise $5,401.98<br />Discount $162.06<br />Shipping FREE<br />Tax $0.00<br /><b>Total $5,239.92</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order {order 1} saved for customer 5: $5,239.92, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 1} received' to facilities@stmarys-isd.example"],
+          "clock": {
+            "labels.lblConfirmation": "Order SO-202612-0008 saved. Total $5,239.92. Status: NEW.",
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "changes[0].added.OrderNumber": "SO-202612-0008",
+            "changes[0].added.OrderDate": "2026-12-20 23:02:35",
+            "mail[0].subject": "Order SO-202612-0008 received",
+            "mail[0].body": "<p>Hello St. Mary's School District,</p><p>Thank you for order <b>SO-202612-0008</b>, placed 12/20/2026 11:02 PM.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>40</td><td>$4,902.00</td></tr><tr><td>TL-2003 Laser Level</td><td>2</td><td>$499.98</td></tr></table><p>Merchandise $5,401.98<br />Discount $162.06<br />Shipping FREE<br />Tax $0.00<br /><b>Total $5,239.92</b></p><p>It ships Monday, December 21.</p><p>Acme Supply Co.</p>\r\n",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0008 saved for customer 5: $5,239.92, NEW",
+            "log[1]": "12/20/2026 11:02 PM [INFO] Clerk: Mailed 'Order SO-202612-0008 received' to facilities@stmarys-isd.example"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$162.06",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$5,401.98",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "NEW",
+            "lblTax": "$0.00",
+            "lblTotal": "$5,239.92"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00"],
+                ["TL-2003", "Laser Level", "2", "$249.99", "0", "$499.98"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "Orders over $5,000.00 need a manager's approval.",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$162.06",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$5,401.98",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "NEW",
+            "lblTax": "$0.00",
+            "lblTotal": "$5,239.92"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00"],
+                ["TL-2003", "Laser Level", "2", "$249.99", "0", "$499.98"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$162.06",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$5,401.98",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "NEW",
+            "lblTax": "$0.00",
+            "lblTotal": "$5,239.92"
+          },
+          "selects": {
+            "ddlRole": "Manager"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00"],
+                ["TL-2003", "Laser Level", "2", "$249.99", "0", "$499.98"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "Order approved.",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$162.06",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$5,401.98",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "APPROVED (approved by Manager)",
+            "lblTax": "$0.00",
+            "lblTotal": "$5,239.92"
+          },
+          "selects": {
+            "ddlRole": "Manager"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "40", "$129.00", "5", "$4,902.00"],
+                ["TL-2003", "Laser Level", "2", "$249.99", "0", "$499.98"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 8,
+              "changed": {
+                "Status": ["NEW", "APPROVED"],
+                "ApprovedBy": [null, "Manager"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Manager: Order {order 1} approved"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Manager: Order SO-202612-0008 approved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipping an approved order",
+      "rules": ["DETAIL-2", "DETAIL-4"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 4
+        },
+        {
+          "do": "ship"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 14 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "Order marked as shipped.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 4,
+              "changed": {
+                "Status": ["APPROVED", "SHIPPED"],
+                "ShippedDate": [null, "{datetime}"]
+              }
+            }
+          ],
+          "mail": [
+            {
+              "from": "orders@acme-supply.example",
+              "to": "sean@obrienbuilders.example",
+              "subject": "Order SO-{yyyyMM}-0004 shipped",
+              "contentType": "text/html; charset=us-ascii",
+              "body": "<p>Hello O'Brien Builders,</p><p>Order <b>SO-{yyyyMM}-0004</b> left our warehouse {stamp}.</p><p>Acme Supply Co.</p>\r\n"
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order SO-{yyyyMM}-0004 shipped", "{stamp} [INFO] Clerk: Mailed 'Order SO-{yyyyMM}-0004 shipped' to sean@obrienbuilders.example"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 12/20/2026 11:02 PM",
+            "changes[0].changed.ShippedDate[1]": "2026-12-20 23:02:37",
+            "mail[0].subject": "Order SO-202612-0004 shipped",
+            "mail[0].body": "<p>Hello O'Brien Builders,</p><p>Order <b>SO-202612-0004</b> left our warehouse 12/20/2026 11:02 PM.</p><p>Acme Supply Co.</p>\r\n",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0004 shipped",
+            "log[1]": "12/20/2026 11:02 PM [INFO] Clerk: Mailed 'Order SO-202612-0004 shipped' to sean@obrienbuilders.example"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Only approved orders can be shipped",
+      "rules": ["DETAIL-4"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 5
+        },
+        {
+          "do": "ship"
+        },
+        {
+          "do": "view order",
+          "order": 7
+        },
+        {
+          "do": "ship"
+        },
+        {
+          "do": "view order",
+          "order": 1
+        },
+        {
+          "do": "ship"
+        },
+        {
+          "do": "view order",
+          "order": 2
+        },
+        {
+          "do": "ship"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "Only approved orders can be shipped.",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "Only approved orders can be shipped.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "Only approved orders can be shipped.",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "Only approved orders can be shipped.",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelling a new order costs nothing and puts the stock back",
+      "rules": ["DETAIL-2", "DETAIL-5"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 5
+        },
+        {
+          "do": "cancel"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Tuesday, December 15 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=5",
+          "labels": {
+            "lblAction": "Order cancelled.",
+            "lblCustomer": "Oak-Ridge Tools (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$249.99",
+            "lblNotes": "Leave at loading dock B.\r<br />Call Dana before delivery.",
+            "lblOrderNumber": "SO-{yyyyMM}-0005",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "NY",
+            "lblShipping": "$7.95",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$22.89",
+            "lblTotal": "$280.83"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2003", "Laser Level", "1", "$249.99", "0", "$249.99"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 5,
+              "changed": {
+                "Status": ["NEW", "CANCELLED"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 9,
+              "changed": {
+                "UnitsInStock": ["6", "7"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order SO-{yyyyMM}-0005 cancelled, fee $0.00"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0005",
+            "labels.lblPlaced": "12/14/2026 11:02 PM",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0005 cancelled, fee $0.00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelling an approved order costs 10% of the merchandise",
+      "rules": ["DETAIL-2", "DETAIL-5"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 4
+        },
+        {
+          "do": "cancel"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 14 - LATE"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=4",
+          "labels": {
+            "lblAction": "Order cancelled. A restocking fee of $31.35 applies.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$313.50",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0004",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled, restocking fee $31.35",
+            "lblShipTo": "OR",
+            "lblShipping": "$14.95",
+            "lblStatus": "CANCELLED (approved by Clerk)",
+            "lblTax": "$0.00",
+            "lblTotal": "$328.45"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3002", "Hard Hat Type II", "12", "$27.50", "5", "$313.50"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 4,
+              "changed": {
+                "Status": ["APPROVED", "CANCELLED"],
+                "CancelFee": ["0", "31.35"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 6,
+              "changed": {
+                "UnitsInStock": ["75", "87"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order SO-{yyyyMM}-0004 cancelled, fee $31.35"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0004",
+            "labels.lblPlaced": "12/11/2026 11:02 PM",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0004 cancelled, fee $31.35"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The restocking fee is at least $5.00",
+      "rules": ["DETAIL-3", "DETAIL-5"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "OrderEntry.aspx"
+        },
+        {
+          "do": "choose customer",
+          "customer": "1"
+        },
+        {
+          "do": "add line",
+          "product": "7",
+          "quantity": "2"
+        },
+        {
+          "do": "submit"
+        },
+        {
+          "do": "view order",
+          "order": "last"
+        },
+        {
+          "do": "approve"
+        },
+        {
+          "do": "cancel"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": ""
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "",
+            "ddlProduct": "",
+            "ddlRole": "Clerk",
+            "ddlShipState": "AK"
+          },
+          "options": {
+            "ddlCustomer": [
+              ["", "-- select a customer --"],
+              ["1", "Baker & Sons Hardware"],
+              ["2", "Caf\u00e9 Royale Supply"],
+              ["6", "Kodiak Outfitters"],
+              ["4", "Oakridge Fasteners"],
+              ["3", "Oak-Ridge Tools"],
+              ["7", "O'Brien Builders"],
+              ["5", "St. Mary's School District"]
+            ],
+            "ddlProduct": [
+              ["", "-- select a product --"],
+              ["10", "CL-9001 - Paint Tray Set (clearance) ($3.33)"],
+              ["11", "CL-9002 - Work Gloves, last season (clearance) ($5.00)"],
+              ["1", "HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)"],
+              ["2", "HW-1002 - Deck Screw #8 (5 lb pail) ($24.99)"],
+              ["7", "HW-1003 - Washer Assortment ($4.25)"],
+              ["8", "HW-1004 - Concrete Mix 80 lb ($6.75)"],
+              ["5", "SF-3001 - Safety Glasses (12 pack) ($18.00)"],
+              ["6", "SF-3002 - Hard Hat Type II ($27.50)"],
+              ["3", "TL-2001 - Cordless Drill 18V ($129.00)"],
+              ["4", "TL-2002 - Framing Hammer 22 oz ($34.95)"],
+              ["9", "TL-2003 - Laser Level ($249.99)"]
+            ],
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlShipState": [
+              ["AK", "AK"],
+              ["AZ", "AZ"],
+              ["CA", "CA"],
+              ["CO", "CO"],
+              ["FL", "FL"],
+              ["HI", "HI"],
+              ["NY", "NY"],
+              ["OR", "OR"],
+              ["TX", "TX"],
+              ["WA", "WA"]
+            ]
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["No lines yet."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "GOLD tier | credit limit $10,000.00 | open balance $0.00",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": ""
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "1",
+            "ddlProduct": "",
+            "ddlRole": "Clerk",
+            "ddlShipState": "TX"
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["No lines yet."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblCustomerInfo": "GOLD tier | credit limit $10,000.00 | open balance $0.00",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblWeight": "1 line(s), shipping weight 0.2 lb"
+          },
+          "fields": {
+            "chkRush": "",
+            "txtNotes": "",
+            "txtPromo": "",
+            "txtQuantity": "1"
+          },
+          "selects": {
+            "ddlCustomer": "1",
+            "ddlProduct": "7",
+            "ddlRole": "Clerk",
+            "ddlShipState": "TX"
+          },
+          "grids": {
+            "gvCart": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total", ""],
+                ["HW-1003", "Washer Assortment", "2", "$4.25", "0", "$8.50", "Remove"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderEntry.aspx",
+          "labels": {
+            "lblConfirmation": "Order {order 1} saved. Total $17.16. Status: NEW.",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "links": {
+            "lnkOrder": "OrderDetail.aspx?id=8"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 8,
+              "added": {
+                "Id": "8",
+                "OrderNumber": "{order 1}",
+                "CustomerId": "1",
+                "OrderDate": "{datetime}",
+                "Status": "NEW",
+                "ShipState": "TX",
+                "PromoCode": null,
+                "Rush": "0",
+                "Merchandise": "8.5",
+                "Discount": "0.6",
+                "Shipping": "7.95",
+                "Tax": "1.31",
+                "Total": "17.16",
+                "Notes": "",
+                "ApprovedBy": null,
+                "ShippedDate": null,
+                "CancelFee": "0"
+              }
+            },
+            {
+              "table": "OrderLines",
+              "id": 10,
+              "added": {
+                "Id": "10",
+                "OrderId": "8",
+                "ProductId": "7",
+                "Quantity": "2",
+                "UnitPrice": "4.25",
+                "DiscountPct": "0",
+                "LineTotal": "8.5"
+              }
+            },
+            {
+              "table": "Products",
+              "id": 7,
+              "changed": {
+                "UnitsInStock": ["900", "898"]
+              }
+            }
+          ],
+          "mail": [
+            {
+              "from": "orders@acme-supply.example",
+              "to": "orders@bakerandsons.example",
+              "subject": "Order {order 1} received",
+              "contentType": "text/html; charset=us-ascii",
+              "body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1003 Washer Assortment</td><td>2</td><td>$8.50</td></tr></table><p>Merchandise $8.50<br />Discount $0.60<br />Shipping $7.95<br />Tax $1.31<br /><b>Total $17.16</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order {order 1} saved for customer 1: $17.16, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 1} received' to orders@bakerandsons.example"],
+          "clock": {
+            "labels.lblConfirmation": "Order SO-202612-0008 saved. Total $17.16. Status: NEW.",
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "changes[0].added.OrderNumber": "SO-202612-0008",
+            "changes[0].added.OrderDate": "2026-12-20 23:02:35",
+            "mail[0].subject": "Order SO-202612-0008 received",
+            "mail[0].body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>SO-202612-0008</b>, placed 12/20/2026 11:02 PM.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1003 Washer Assortment</td><td>2</td><td>$8.50</td></tr></table><p>Merchandise $8.50<br />Discount $0.60<br />Shipping $7.95<br />Tax $1.31<br /><b>Total $17.16</b></p><p>It ships Monday, December 21.</p><p>Acme Supply Co.</p>\r\n",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0008 saved for customer 1: $17.16, NEW",
+            "log[1]": "12/20/2026 11:02 PM [INFO] Clerk: Mailed 'Order SO-202612-0008 received' to orders@bakerandsons.example"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$0.60",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$8.50",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "$7.95",
+            "lblStatus": "NEW",
+            "lblTax": "$1.31",
+            "lblTotal": "$17.16"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["HW-1003", "Washer Assortment", "2", "$4.25", "0", "$8.50"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "Order approved.",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$0.60",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$8.50",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "TX",
+            "lblShipping": "$7.95",
+            "lblStatus": "APPROVED (approved by Clerk)",
+            "lblTax": "$1.31",
+            "lblTotal": "$17.16"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["HW-1003", "Washer Assortment", "2", "$4.25", "0", "$8.50"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 8,
+              "changed": {
+                "Status": ["NEW", "APPROVED"],
+                "ApprovedBy": [null, "Clerk"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order {order 1} approved"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0008 approved"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=8",
+          "labels": {
+            "lblAction": "Order cancelled. A restocking fee of $5.00 applies.",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$0.60",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$8.50",
+            "lblNotes": "",
+            "lblOrderNumber": "{order 1}",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled, restocking fee $5.00",
+            "lblShipTo": "TX",
+            "lblShipping": "$7.95",
+            "lblStatus": "CANCELLED (approved by Clerk)",
+            "lblTax": "$1.31",
+            "lblTotal": "$17.16"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["HW-1003", "Washer Assortment", "2", "$4.25", "0", "$8.50"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 8,
+              "changed": {
+                "Status": ["APPROVED", "CANCELLED"],
+                "CancelFee": ["0", "5"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 7,
+              "changed": {
+                "UnitsInStock": ["898", "900"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order {order 1} cancelled, fee $5.00"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0008",
+            "labels.lblPlaced": "12/20/2026 11:02 PM",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0008 cancelled, fee $5.00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelling a held order costs nothing",
+      "rules": ["DETAIL-5"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 7
+        },
+        {
+          "do": "cancel"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Promised {date}",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "HOLD",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "labels.lblShipDate": "Promised Monday, December 21"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=7",
+          "labels": {
+            "lblAction": "Order cancelled.",
+            "lblCustomer": "O'Brien Builders (BRONZE)",
+            "lblDiscount": "$0.00",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,281.65",
+            "lblNotes": "Second order this month. Check with credit.",
+            "lblOrderNumber": "SO-{yyyyMM}-0007",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "OR",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,281.65"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2002", "Framing Hammer 22 oz", "10", "$34.95", "5", "$332.03"],
+                ["HW-1002", "Deck Screw #8 (5 lb pail)", "40", "$24.99", "5", "$949.62"]
+              ]
+            }
+          },
+          "changes": [
+            {
+              "table": "Orders",
+              "id": 7,
+              "changed": {
+                "Status": ["HOLD", "CANCELLED"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 2,
+              "changed": {
+                "UnitsInStock": ["320", "360"]
+              }
+            },
+            {
+              "table": "Products",
+              "id": 4,
+              "changed": {
+                "UnitsInStock": ["150", "160"]
+              }
+            }
+          ],
+          "log": ["{stamp} [INFO] Clerk: Order SO-{yyyyMM}-0007 cancelled, fee $0.00"],
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202612-0007",
+            "labels.lblPlaced": "12/19/2026 11:02 PM",
+            "log[0]": "12/20/2026 11:02 PM [INFO] Clerk: Order SO-202612-0007 cancelled, fee $0.00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipped and cancelled orders cannot be cancelled",
+      "rules": ["DETAIL-5"],
+      "steps": [
+        {
+          "do": "view order",
+          "order": 1
+        },
+        {
+          "do": "cancel"
+        },
+        {
+          "do": "view order",
+          "order": 2
+        },
+        {
+          "do": "cancel"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=1",
+          "labels": {
+            "lblAction": "Shipped orders cannot be cancelled. Enter a return instead.",
+            "lblCustomer": "Baker & Sons Hardware (GOLD)",
+            "lblDiscount": "$36.12",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$516.00",
+            "lblNotes": "",
+            "lblOrderNumber": "SO-{yyyyMM}-0001",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Shipped {stamp}",
+            "lblShipTo": "TX",
+            "lblShipping": "$29.95",
+            "lblStatus": "SHIPPED (approved by Clerk)",
+            "lblTax": "$42.06",
+            "lblTotal": "$551.89"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["TL-2001", "Cordless Drill 18V", "4", "$129.00", "0", "$516.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0001",
+            "labels.lblPlaced": "11/10/2026 11:02 PM",
+            "labels.lblShipDate": "Shipped 11/12/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ]
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/OrderDetail.aspx?id=2",
+          "labels": {
+            "lblAction": "This order is already cancelled.",
+            "lblCustomer": "St. Mary's School District (SILVER)",
+            "lblDiscount": "$45.90",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}",
+            "lblMerchandise": "$1,530.00",
+            "lblNotes": "Cancelled by the district: budget freeze.",
+            "lblOrderNumber": "SO-{yyyyMM}-0002",
+            "lblPlaced": "{stamp}",
+            "lblPromo": "none",
+            "lblShipDate": "Cancelled",
+            "lblShipTo": "TX",
+            "lblShipping": "FREE",
+            "lblStatus": "CANCELLED",
+            "lblTax": "$0.00",
+            "lblTotal": "$1,484.10"
+          },
+          "selects": {
+            "ddlRole": "Clerk"
+          },
+          "grids": {
+            "gvLines": {
+              "rows": [
+                ["SKU", "Item", "Qty", "Unit price", "Qty break %", "Line total"],
+                ["SF-3001", "Safety Glasses (12 pack)", "100", "$18.00", "15", "$1,530.00"]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "labels.lblOrderNumber": "SO-202611-0002",
+            "labels.lblPlaced": "11/20/2026 11:02 PM"
+          }
+        }
+      ]
+    }
+  ]
+}

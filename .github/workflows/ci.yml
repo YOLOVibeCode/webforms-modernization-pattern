@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      record-golden:
+        description: Record what the site does into the run's artifact, instead of checking it against tests/golden
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,6 +76,16 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: ./scripts/smoke.ps1
+
+      # Phase 2, Part B: every golden case in tests/golden, played against the site over HTTP.
+      - name: Pin the site over HTTP
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        env:
+          GOLDEN_RECORD: ${{ inputs.record-golden && '1' || '' }}
+        run: |
+          dotnet test tests\Acme.OrderDesk.Web.HttpTests\Acme.OrderDesk.Web.HttpTests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=Acme.OrderDesk.Web.HttpTests.trx" --results-directory artifacts\tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Keep the test results and the packages
         if: ${{ !cancelled() }}
