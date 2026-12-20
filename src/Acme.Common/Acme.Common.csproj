@@ -35,14 +35,10 @@
   </ItemGroup>
 
   <!-- The Net10 folder holds what only the .NET 10 build needs: what a host supplies in place of
-       System.Web. It is not compiled for net48, so that build's public API stays as it is. -->
+       System.Web and BinaryFormatter, and the answers of .NET Framework that .NET 10 does not give.
+       It is not compiled for net48, so that build's public API stays as it is. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Compile Remove="Net10\**" />
-  </ItemGroup>
-
-  <!-- Not on .NET 10 yet. A file leaves this list in the commit that makes it compile there. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="ObjectCopier.cs" />  <!-- BinaryFormatter -->
   </ItemGroup>
 
 </Project>

@@ -6,6 +6,12 @@ using Xunit;
 
 namespace Acme.Common.Tests
 {
+    /// <summary>
+    /// On .NET Framework ObjectCopier copies with BinaryFormatter, and the first five tests say what
+    /// such a copy is like. .NET 10 has no BinaryFormatter. There the host makes the copy
+    /// (IObjectCloner, an approved difference: docs/modernization/behavior-changes.md, 2), and the
+    /// tests say what ObjectCopier still decides itself and what it hands to the host.
+    /// </summary>
     public class ObjectCopierTests
     {
         [Serializable]
@@ -44,6 +50,50 @@ namespace Acme.Common.Tests
             return basket;
         }
 
+#if !NETFRAMEWORK
+        // A cloner a host could supply for the one thing the site copies: the cart, a DataTable.
+        private sealed class TableCloner : IObjectCloner
+        {
+            public T DeepClone<T>(T source)
+            {
+                object boxed = source;
+                DataTable table = boxed as DataTable;
+                if (table == null) throw new NotSupportedException("This host copies data tables only.");
+                return (T)(object)table.Copy();
+            }
+        }
+
+        // Remembers what it was asked to copy, and hands back what the test told it to.
+        private sealed class Asked : IObjectCloner
+        {
+            public readonly List<object> Sources = new List<object>();
+            public object Answer;
+
+            public T DeepClone<T>(T source)
+            {
+                Sources.Add(source);
+                return (T)Answer;
+            }
+        }
+
+        // Installs a cloner the way a host does at start-up, for one test.
+        private sealed class Host : IDisposable
+        {
+            private readonly IObjectCloner _saved = HostServices.ObjectCloner;
+
+            public Host(IObjectCloner cloner)
+            {
+                HostServices.ObjectCloner = cloner;
+            }
+
+            public void Dispose()
+            {
+                HostServices.ObjectCloner = _saved;
+            }
+        }
+#endif
+
+#if NETFRAMEWORK
         [Fact]
         public void DeepClone_copies_the_whole_object_graph()
         {
@@ -91,19 +141,57 @@ namespace Acme.Common.Tests
         }
 
         [Fact]
-        public void Null_comes_back_as_null()
-        {
-            Assert.Null(ObjectCopier.DeepClone<Basket>(null));
-            Assert.Null(ObjectCopier.DeepClone<string>(null));
-        }
-
-        [Fact]
         public void Simple_values_come_back_equal()
         {
             Assert.Equal(42, ObjectCopier.DeepClone(42));
             Assert.Equal(12.50m, ObjectCopier.DeepClone(12.50m));
             Assert.Equal("text", ObjectCopier.DeepClone("text"));
             Assert.Equal(new DateTime(2026, 12, 21, 13, 5, 0), ObjectCopier.DeepClone(new DateTime(2026, 12, 21, 13, 5, 0)));
+        }
+#else
+        [Fact]
+        public void On_NET_10_the_copy_is_the_one_the_host_makes()
+        {
+            Basket original = NewBasket(), made = NewBasket();
+            Asked host = new Asked { Answer = made };
+
+            using (new Host(host))
+                Assert.Same(made, ObjectCopier.DeepClone(original));
+
+            Assert.Same(original, Assert.Single(host.Sources));
+        }
+
+        [Fact]
+        public void On_NET_10_without_a_cloner_from_the_host_DeepClone_says_what_is_missing()
+        {
+            using (new Host(null))
+            {
+                InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => ObjectCopier.DeepClone(NewBasket()));
+
+                Assert.Equal("ObjectCopier.DeepClone has nothing to copy with. On .NET 10 the host sets HostServices.ObjectCloner.", error.Message);
+            }
+        }
+
+        [Fact]
+        public void On_NET_10_the_host_is_not_asked_about_null_or_about_a_type_that_is_not_serializable()
+        {
+            Asked host = new Asked();
+
+            using (new Host(host))
+            {
+                Assert.Null(ObjectCopier.DeepClone<Basket>(null));
+                Assert.Throws<ArgumentException>(() => ObjectCopier.DeepClone(new NotSerializable()));
+            }
+
+            Assert.Empty(host.Sources);
+        }
+#endif
+
+        [Fact]
+        public void Null_comes_back_as_null()
+        {
+            Assert.Null(ObjectCopier.DeepClone<Basket>(null));
+            Assert.Null(ObjectCopier.DeepClone<string>(null));
         }
 
         [Fact]
@@ -125,7 +213,15 @@ namespace Acme.Common.Tests
 
             // and a serializable wrapper gets past the check with something inside that is not
             Wrapper wrapper = new Wrapper { Inside = new NotSerializable() };
+#if NETFRAMEWORK
             Assert.Throws<SerializationException>(() => ObjectCopier.DeepClone(wrapper));
+#else
+            // on .NET 10 it gets past the check just the same, and what becomes of it is the host's business
+            Asked host = new Asked { Answer = wrapper };
+            using (new Host(host))
+                ObjectCopier.DeepClone(wrapper);
+            Assert.Same(wrapper, Assert.Single(host.Sources));
+#endif
         }
 
         // What the order entry page does with the cart it keeps in the session.
@@ -142,22 +238,28 @@ namespace Acme.Common.Tests
             cart.AcceptChanges();
             cart.Rows.Add(7, "HW-1003", 3, 4.25m, 0.1);
 
-            DataTable copy = ObjectCopier.DeepClone(cart);
-            copy.Rows[0]["Quantity"] = 99;
+#if !NETFRAMEWORK
+            // On .NET 10 the copy is the host's. For a DataTable, DataTable.Copy() is all a host needs.
+            using (new Host(new TableCloner()))
+#endif
+            {
+                DataTable copy = ObjectCopier.DeepClone(cart);
+                copy.Rows[0]["Quantity"] = 99;
 
-            Assert.NotSame(cart, copy);
-            Assert.Equal("Cart", copy.TableName);
-            Assert.Equal(5, copy.Columns.Count);
-            Assert.Equal(typeof(decimal), copy.Columns["UnitPrice"].DataType);
-            Assert.Equal(typeof(double), copy.Columns["Weight"].DataType);
-            Assert.Equal(2, copy.Rows.Count);
-            Assert.Equal(7, copy.Rows[1]["ProductId"]);
-            Assert.Equal(4.25m, copy.Rows[1]["UnitPrice"]);
-            Assert.Equal(0.1, copy.Rows[1]["Weight"]);
-            Assert.Equal(DataRowState.Added, copy.Rows[1].RowState);
-            Assert.Equal(DataRowState.Modified, copy.Rows[0].RowState);
-            Assert.Equal(20, cart.Rows[0]["Quantity"]);
-            Assert.Equal(DataRowState.Unchanged, cart.Rows[0].RowState);
+                Assert.NotSame(cart, copy);
+                Assert.Equal("Cart", copy.TableName);
+                Assert.Equal(5, copy.Columns.Count);
+                Assert.Equal(typeof(decimal), copy.Columns["UnitPrice"].DataType);
+                Assert.Equal(typeof(double), copy.Columns["Weight"].DataType);
+                Assert.Equal(2, copy.Rows.Count);
+                Assert.Equal(7, copy.Rows[1]["ProductId"]);
+                Assert.Equal(4.25m, copy.Rows[1]["UnitPrice"]);
+                Assert.Equal(0.1, copy.Rows[1]["Weight"]);
+                Assert.Equal(DataRowState.Added, copy.Rows[1].RowState);
+                Assert.Equal(DataRowState.Modified, copy.Rows[0].RowState);
+                Assert.Equal(20, cart.Rows[0]["Quantity"]);
+                Assert.Equal(DataRowState.Unchanged, cart.Rows[0].RowState);
+            }
         }
     }
 }

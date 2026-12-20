@@ -35,9 +35,4 @@
     <Compile Remove="Net10\**" />
   </ItemGroup>
 
-  <!-- Tests of what is not on .NET 10 yet. A file leaves this list together with the code it tests. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="ObjectCopierTests.cs" />
-  </ItemGroup>
-
 </Project>

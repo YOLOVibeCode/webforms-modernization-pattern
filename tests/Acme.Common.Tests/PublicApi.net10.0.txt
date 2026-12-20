@@ -22,12 +22,16 @@ public static class Acme.Common.AppConfig
 public static class Acme.Common.HostServices
     public static Acme.Common.IApplicationRoot ApplicationRoot { get; set; }
     public static Acme.Common.ICurrentUser CurrentUser { get; set; }
+    public static Acme.Common.IObjectCloner ObjectCloner { get; set; }
 
 public interface Acme.Common.IApplicationRoot
     public System.String Path { get; }
 
 public interface Acme.Common.ICurrentUser
     public System.String Name { get; }
+
+public interface Acme.Common.IObjectCloner
+    public T DeepClone<T>(T source)
 
 public static class Acme.Common.LegacyCulture
     public static System.Globalization.CultureInfo EnUS { get; }
@@ -52,6 +56,9 @@ public static class Acme.Common.Money
     public static System.Decimal PercentOf(System.Decimal amount, System.Decimal percent)
     public static System.Decimal RoundCurrency(System.Decimal amount)
     public static System.String Format(System.Decimal amount)
+
+public static class Acme.Common.ObjectCopier
+    public static T DeepClone<T>(T source)
 
 public static class Acme.Common.PathUtil
     public static System.String Resolve(System.String path)
