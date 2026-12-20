@@ -207,6 +207,76 @@ namespace Acme.Common.Tests
                 HttpContext.Current = saved;
             }
         }
+#else
+        // The same two facts on .NET 10, where the host tells the log who the request is for.
+        private sealed class SignedIn : ICurrentUser
+        {
+            public SignedIn(string role) { Name = role; }
+            public string Name { get; private set; }
+        }
+
+        [Fact]
+        public void Inside_a_web_request_the_line_carries_the_role_from_the_session()
+        {
+            ICurrentUser saved = HostServices.CurrentUser;
+            try
+            {
+                HostServices.CurrentUser = new SignedIn("Manager");
+
+                DateTime before = DateTime.Now;
+                Log.Info("Order SO-202612-0008 approved");
+                DateTime after = DateTime.Now;
+
+                Assert.Contains(ReadTheOnlyFile(before, after), Lines(before, after, " [INFO] Manager: Order SO-202612-0008 approved\r\n"));
+            }
+            finally
+            {
+                HostServices.CurrentUser = saved;
+            }
+        }
+
+        [Fact]
+        public void Inside_a_web_request_without_a_role_the_line_carries_the_account_the_program_runs_as()
+        {
+            ICurrentUser saved = HostServices.CurrentUser;
+            try
+            {
+                HostServices.CurrentUser = new SignedIn(null);
+
+                DateTime before = DateTime.Now;
+                Log.Info("OrderDesk started");
+                DateTime after = DateTime.Now;
+
+                Assert.Contains(ReadTheOnlyFile(before, after), Lines(before, after, " [INFO] " + Environment.UserName + ": OrderDesk started\r\n"));
+            }
+            finally
+            {
+                HostServices.CurrentUser = saved;
+            }
+        }
+
+        [Fact]
+        public void Inside_a_web_application_the_default_folder_is_under_the_application_root()
+        {
+            IApplicationRoot saved = HostServices.ApplicationRoot;
+            try
+            {
+                _settings.Set("Log.Directory", null);
+                HostServices.ApplicationRoot = new Site(_folder.Path);
+
+                Assert.Equal(Path.Combine(_folder.Path, "App_Data", "logs"), Log.Directory);
+            }
+            finally
+            {
+                HostServices.ApplicationRoot = saved;
+            }
+        }
+
+        private sealed class Site : IApplicationRoot
+        {
+            public Site(string folder) { Path = folder; }
+            public string Path { get; private set; }
+        }
 #endif
     }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+#if NETFRAMEWORK
 using System.Web;
+#endif
 
 namespace Acme.Common
 {
@@ -54,10 +56,17 @@ namespace Acme.Common
 
         private static string CurrentUser()
         {
+#if NETFRAMEWORK
             HttpContext context = HttpContext.Current;
             if (context != null && context.Session != null && context.Session["Role"] != null)
                 return (string)context.Session["Role"];
             return Environment.UserName;
+#else
+            // No System.Web on .NET 10: the host says who the request is for.
+            ICurrentUser user = HostServices.CurrentUser;
+            string name = user == null ? null : user.Name;
+            return name ?? Environment.UserName;
+#endif
         }
     }
 }

@@ -71,5 +71,54 @@ namespace Acme.Common.Tests
         {
             Assert.EndsWith(Path.DirectorySeparatorChar.ToString(), Base);
         }
+
+#if !NETFRAMEWORK
+        // .NET 10 has no web server to ask: the host names the folder "~" stands for.
+        private sealed class Site : IApplicationRoot
+        {
+            public Site(string folder) { Path = folder; }
+            public string Path { get; private set; }
+        }
+
+        [Theory]
+        [InlineData("~/App_Data/logs", "App_Data", "logs")]
+        [InlineData("~/App_Data/mail", "App_Data", "mail")]
+        [InlineData("~logs", "logs", "")]
+        [InlineData("~", "", "")]
+        public void Inside_a_web_application_a_tilde_path_is_under_the_folder_the_host_names(string path, string first, string second)
+        {
+            IApplicationRoot saved = HostServices.ApplicationRoot;
+            try
+            {
+                using (TempFolder site = new TempFolder())
+                {
+                    HostServices.ApplicationRoot = new Site(site.Path);
+
+                    Assert.Equal(Path.Combine(site.Path, first, second), PathUtil.Resolve(path));
+                }
+            }
+            finally
+            {
+                HostServices.ApplicationRoot = saved;
+            }
+        }
+
+        [Fact]
+        public void Inside_a_web_application_a_path_without_a_tilde_is_still_left_alone()
+        {
+            IApplicationRoot saved = HostServices.ApplicationRoot;
+            try
+            {
+                HostServices.ApplicationRoot = new Site(Path.GetTempPath());
+
+                Assert.Equal("logs", PathUtil.Resolve("logs"));
+                Assert.Null(PathUtil.Resolve(null));
+            }
+            finally
+            {
+                HostServices.ApplicationRoot = saved;
+            }
+        }
+#endif
     }
 }

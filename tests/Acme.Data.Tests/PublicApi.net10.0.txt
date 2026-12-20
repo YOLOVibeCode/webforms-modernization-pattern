@@ -32,3 +32,6 @@ public static class Acme.Data.Database
     public static System.Int32 Execute(System.String sql, params System.Object[] args)
     public static System.Int64 Insert(System.String sql, params System.Object[] args)
     public static System.Object Scalar(System.String sql, params System.Object[] args)
+
+public static class Acme.Data.DbInstaller
+    public static System.Boolean EnsureCreated(System.String schemaScriptPath, System.String seedScriptPath)

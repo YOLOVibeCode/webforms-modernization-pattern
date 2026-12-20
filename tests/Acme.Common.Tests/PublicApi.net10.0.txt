@@ -19,10 +19,32 @@ public static class Acme.Common.AppConfig
     public static System.Int32 GetInt(System.String key, System.Int32 defaultValue)
     public static System.String Get(System.String key, System.String defaultValue)
 
+public static class Acme.Common.HostServices
+    public static Acme.Common.IApplicationRoot ApplicationRoot { get; set; }
+    public static Acme.Common.ICurrentUser CurrentUser { get; set; }
+
+public interface Acme.Common.IApplicationRoot
+    public System.String Path { get; }
+
+public interface Acme.Common.ICurrentUser
+    public System.String Name { get; }
+
+public static class Acme.Common.Log
+    public static System.String Directory { get; }
+    public static System.Void Error(System.String message, System.Exception ex)
+    public static System.Void Info(System.String message)
+    public static System.Void Warn(System.String message)
+
+public static class Acme.Common.Mailer
+    public static System.Void Send(System.String to, System.String subject, System.String htmlBody)
+
 public static class Acme.Common.Money
     public static System.Decimal PercentOf(System.Decimal amount, System.Decimal percent)
     public static System.Decimal RoundCurrency(System.Decimal amount)
     public static System.String Format(System.Decimal amount)
+
+public static class Acme.Common.PathUtil
+    public static System.String Resolve(System.String path)
 
 public static class Acme.Common.TextUtil
     public static System.String FirstLine(System.String text)

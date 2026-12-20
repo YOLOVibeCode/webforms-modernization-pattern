@@ -34,11 +34,6 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
   </ItemGroup>
 
-  <!-- Not on .NET 10 yet. A file leaves this list in the commit that makes it compile there. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <Compile Remove="DbInstaller.cs" />  <!-- uses Log -->
-  </ItemGroup>
-
   <!-- Becomes the package's dependency on Acme.Common, at that project's version. -->
   <ItemGroup>
     <ProjectReference Include="..\Acme.Common\Acme.Common.csproj" />
