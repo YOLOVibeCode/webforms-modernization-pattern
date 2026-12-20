@@ -21,6 +21,8 @@ namespace Acme.OrderDesk.Web
 
         public static readonly ICreditCheck CreditCheck = new CreditCheck(Balances);
 
+        public static readonly IOrderNumbers OrderNumbers = new OrderNumbers(new OrderNumberSource(), Culture);
+
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 
         public static readonly IShippingRates ShippingRates = new ShippingRates();

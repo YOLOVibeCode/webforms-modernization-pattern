@@ -313,12 +313,9 @@ namespace Acme.OrderDesk.Web
                 Convert.ToInt32(ddlCustomer.SelectedValue), Convert.ToDecimal(customer["CreditLimit"]), total);
             string status = credit.OverLimit ? OrderStatus.Hold : OrderStatus.New;
 
-            // next order number for the month: SO-yyyyMM-nnnn
+            // next order number for the month
             DateTime now = DateTime.Now;
-            string prefix = "SO-" + now.ToString("yyyyMM") + "-";
-            int next = Convert.ToInt32(Database.Scalar(
-                "SELECT IFNULL(MAX(CAST(SUBSTR(OrderNumber, 11) AS INTEGER)), 0) FROM Orders WHERE OrderNumber LIKE '" + prefix + "%'")) + 1;
-            string orderNumber = prefix + next.ToString("0000");
+            string orderNumber = Services.OrderNumbers.Next(now);
 
             long orderId = Database.Insert(
                 "INSERT INTO Orders (OrderNumber, CustomerId, OrderDate, Status, ShipState, PromoCode, Rush, Merchandise, Discount, Shipping, Tax, Total, Notes) " +
