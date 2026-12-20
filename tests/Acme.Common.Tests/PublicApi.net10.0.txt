@@ -29,6 +29,9 @@ public interface Acme.Common.IApplicationRoot
 public interface Acme.Common.ICurrentUser
     public System.String Name { get; }
 
+public static class Acme.Common.LegacyCulture
+    public static System.Globalization.CultureInfo EnUS { get; }
+
 public static class Acme.Common.Log
     public static System.String Directory { get; }
     public static System.Void Error(System.String message, System.Exception ex)

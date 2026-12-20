@@ -15,7 +15,13 @@ namespace Acme.Testing
 
         public CultureScope(string name)
         {
+#if NETFRAMEWORK
             CultureInfo culture = new CultureInfo(name, false);
+#else
+            // On .NET 10 the platform's own en-US is not the one the site was written for. A host
+            // installs the en-US that Acme.Common keeps (LegacyCulture), and so does a test.
+            CultureInfo culture = name == "en-US" ? Acme.Common.LegacyCulture.EnUS : new CultureInfo(name, false);
+#endif
             CultureInfo.CurrentCulture = culture;
             CultureInfo.CurrentUICulture = culture;
         }
