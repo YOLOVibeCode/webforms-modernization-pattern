@@ -9,19 +9,15 @@ namespace Acme.OrderDesk.Web
     /// </summary>
     internal static class Services
     {
+        // the adapters
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
         private static readonly SiteCulture Culture = new SiteCulture();
         private static readonly OpenBalances Balances = new OpenBalances();
 
+        public static readonly ICustomerLookup Customers = new CustomerLookup();
+
+        // the rules
         public static readonly IQuantityBreaks QuantityBreaks = new QuantityBreaks(Money);
-
-        public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
-
-        public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(new CustomerLookup(), Balances);
-
-        public static readonly ICreditCheck CreditCheck = new CreditCheck(Balances);
-
-        public static readonly IOrderNumbers OrderNumbers = new OrderNumbers(new OrderNumberSource(), Culture);
 
         public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
 
@@ -30,5 +26,17 @@ namespace Acme.OrderDesk.Web
         public static readonly ITaxRates TaxRates = new TaxRates();
 
         public static readonly IShipDates ShipDates = new ShipDates();
+
+        public static readonly ICreditCheck CreditCheck = new CreditCheck(Balances);
+
+        public static readonly IOrderNumbers OrderNumbers = new OrderNumbers(new OrderNumberSource(), Culture);
+
+        public static readonly ISavedOrderPricing SavedOrderPricing =
+            new SavedOrderPricing(TierDiscounts, Money, new OrderHistory(), ShippingRates, TaxRates, Culture);
+
+        // what the pages call
+        public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
+
+        public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(Customers, Balances);
     }
 }

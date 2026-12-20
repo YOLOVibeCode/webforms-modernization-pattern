@@ -263,54 +263,28 @@ namespace Acme.OrderDesk.Web
                 }
             }
 
-            DataRow customer = Database.Query("SELECT * FROM Customers WHERE Id = " + ddlCustomer.SelectedValue).Rows[0];
-            string tier = Convert.ToString(customer["Tier"]);
+            Customer customer = Services.Customers.Find(Convert.ToInt32(ddlCustomer.SelectedValue));
             string state = ddlShipState.SelectedValue;
-            bool exempt = Convert.ToInt32(customer["TaxExempt"]) == 1;
 
-            // merchandise
-            decimal merchandise = cart.Merchandise;
-            decimal clearance = cart.Clearance;
-            decimal safety = cart.Safety;
-            double weight = cart.Weight;
-
-            // discount
-            decimal discountable = merchandise - clearance;
-            decimal discount = Services.TierDiscounts.For(tier, discountable);
-
-            bool freeShipping = false;
-            string promo = txtPromo.Text.Trim().ToUpper();
-            if (promo == "SAVE10")
+            // the figures the order is saved with
+            OrderPricing pricing = Services.SavedOrderPricing.Price(new OrderRequest
             {
-                decimal promoDiscount = Money.PercentOf(discountable, 10);
-                if (promoDiscount > discount) discount = promoDiscount;
-            }
-            else if (promo == "FREESHIP")
-            {
-                freeShipping = true;
-            }
-            else if (promo == "WELCOME25")
-            {
-                int earlier = Convert.ToInt32(Database.Scalar(
-                    "SELECT COUNT(*) FROM Orders WHERE CustomerId = " + ddlCustomer.SelectedValue + " AND Status <> 'CANCELLED'"));
-                if (earlier == 0 && merchandise >= 200) discount += 25;
-            }
-            if (discount > merchandise) discount = merchandise;
-            decimal net = merchandise - discount;
-
-            // shipping
-            decimal shipping = Services.ShippingRates.Charge(weight, net, freeShipping, chkRush.Checked, state);
-
-            // tax
-            decimal rate = Services.TaxRates.Rate(state);
-            decimal taxable = Services.TaxRates.Taxable(state, net, safety, shipping);
-            decimal tax = exempt ? 0 : Math.Round(taxable * rate / 100, 2);
-
-            decimal total = net + shipping + tax;
+                CustomerId = customer.Id,
+                Cart = cart,
+                ShipState = state,
+                Rush = chkRush.Checked,
+                PromoCode = txtPromo.Text,
+            }, customer);
+            string promo = pricing.PromoCode;
+            decimal merchandise = pricing.Merchandise;
+            decimal discount = pricing.Discount;
+            decimal shipping = pricing.Shipping;
+            decimal tax = pricing.Tax;
+            decimal total = pricing.Total;
 
             // credit check: over the limit goes on hold for the credit desk
             CreditDecision credit = Services.CreditCheck.Check(
-                Convert.ToInt32(ddlCustomer.SelectedValue), Convert.ToDecimal(customer["CreditLimit"]), total);
+                Convert.ToInt32(ddlCustomer.SelectedValue), customer.CreditLimit, total);
             string status = credit.OverLimit ? OrderStatus.Hold : OrderStatus.New;
 
             // next order number for the month
@@ -340,7 +314,7 @@ namespace Acme.OrderDesk.Web
                 DateTime shipDate = Services.ShipDates.Promised(now, chkRush.Checked);
 
                 StringBuilder body = new StringBuilder();
-                body.Append("<p>Hello " + customer["Name"] + ",</p>");
+                body.Append("<p>Hello " + customer.Name + ",</p>");
                 body.Append("<p>Thank you for order <b>" + orderNumber + "</b>, placed " + TextUtil.Stamp(now) + ".</p>");
                 body.Append("<table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr>");
                 foreach (CartLine line in cart.Lines)
@@ -359,7 +333,7 @@ namespace Acme.OrderDesk.Web
                 body.Append("<p>Acme Supply Co.</p>");
 
                 string subject = "Order " + orderNumber + (status == "HOLD" ? " received - on credit hold" : " received");
-                Mailer.Send(Convert.ToString(customer["Email"]), subject, body.ToString());
+                Mailer.Send(customer.Email, subject, body.ToString());
             }
             catch (Exception ex)
             {

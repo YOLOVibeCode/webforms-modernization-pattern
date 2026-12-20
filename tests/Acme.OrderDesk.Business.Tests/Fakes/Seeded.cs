@@ -29,6 +29,12 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
             return new Dictionary<int, decimal> { { 1, 0m }, { 2, 511.82m }, { 3, 280.83m }, { 4, 0m }, { 5, 0m }, { 6, 0m }, { 7, 1610.10m } };
         }
 
+        /// <summary>How many orders each seeded customer has that were not cancelled.</summary>
+        public static Dictionary<int, int> OrdersNotCancelled()
+        {
+            return new Dictionary<int, int> { { 1, 2 }, { 2, 1 }, { 3, 1 }, { 4, 0 }, { 5, 0 }, { 6, 0 }, { 7, 2 } };
+        }
+
         public static List<Product> Products()
         {
             return new List<Product>
