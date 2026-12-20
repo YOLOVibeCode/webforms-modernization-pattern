@@ -1,9 +1,6 @@
 using System;
-using System.Data;
-using System.Text;
 using System.Web.UI.WebControls;
 using Acme.Common;
-using Acme.Data;
 using Acme.OrderDesk.Business;
 
 namespace Acme.OrderDesk.Web
@@ -151,116 +148,18 @@ namespace Acme.OrderDesk.Web
         {
             pnlTotals.Visible = false;
 
-            if (ddlCustomer.SelectedValue == "")
+            SubmitResult result = Services.OrderSubmission.Submit(new OrderDraft { Request = OrderFromTheForm(), Notes = txtNotes.Text });
+            if (result.Error != null)
             {
-                lblError.Text = "Select a customer first.";
+                lblError.Text = result.Error;
                 return;
-            }
-            Cart cart = Cart;
-            if (cart.Count == 0)
-            {
-                lblError.Text = "Add at least one line.";
-                return;
-            }
-            if (txtNotes.Text.Length > 500)
-            {
-                lblError.Text = "Notes are limited to 500 characters.";
-                return;
-            }
-
-            // stock may have moved since the lines were added
-            foreach (CartLine line in cart.Lines)
-            {
-                int inStock = Convert.ToInt32(Database.Scalar("SELECT UnitsInStock FROM Products WHERE Id = " + line.ProductId));
-                if (line.Quantity > inStock)
-                {
-                    lblError.Text = line.Sku + " is short: only " + inStock + " left. Remove the line and add it again.";
-                    return;
-                }
-            }
-
-            Customer customer = Services.Customers.Find(Convert.ToInt32(ddlCustomer.SelectedValue));
-            string state = ddlShipState.SelectedValue;
-
-            // the figures the order is saved with
-            OrderPricing pricing = Services.SavedOrderPricing.Price(new OrderRequest
-            {
-                CustomerId = customer.Id,
-                Cart = cart,
-                ShipState = state,
-                Rush = chkRush.Checked,
-                PromoCode = txtPromo.Text,
-            }, customer);
-            string promo = pricing.PromoCode;
-            decimal merchandise = pricing.Merchandise;
-            decimal discount = pricing.Discount;
-            decimal shipping = pricing.Shipping;
-            decimal tax = pricing.Tax;
-            decimal total = pricing.Total;
-
-            // credit check: over the limit goes on hold for the credit desk
-            CreditDecision credit = Services.CreditCheck.Check(
-                Convert.ToInt32(ddlCustomer.SelectedValue), customer.CreditLimit, total);
-            string status = credit.OverLimit ? OrderStatus.Hold : OrderStatus.New;
-
-            // next order number for the month
-            DateTime now = DateTime.Now;
-            string orderNumber = Services.OrderNumbers.Next(now);
-
-            long orderId = Database.Insert(
-                "INSERT INTO Orders (OrderNumber, CustomerId, OrderDate, Status, ShipState, PromoCode, Rush, Merchandise, Discount, Shipping, Tax, Total, Notes) " +
-                "VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12)",
-                orderNumber, Convert.ToInt32(ddlCustomer.SelectedValue), now.ToString("yyyy-MM-dd HH:mm:ss"), status, state,
-                promo == "" ? null : promo, chkRush.Checked ? 1 : 0,
-                merchandise, discount, shipping, tax, total, txtNotes.Text.Trim());
-
-            foreach (CartLine line in cart.Lines)
-            {
-                Database.Execute(string.Format(
-                    "INSERT INTO OrderLines (OrderId, ProductId, Quantity, UnitPrice, DiscountPct, LineTotal) VALUES ({0}, {1}, {2}, {3}, {4}, {5})",
-                    orderId, line.ProductId, line.Quantity, line.UnitPrice, line.DiscountPct, line.LineTotal));
-                Database.Execute("UPDATE Products SET UnitsInStock = UnitsInStock - " + line.Quantity + " WHERE Id = " + line.ProductId);
-            }
-
-            Log.Info("Order " + orderNumber + " saved for customer " + ddlCustomer.SelectedValue + ": " + Money.Format(total) + ", " + status);
-
-            // confirmation e-mail
-            try
-            {
-                DateTime shipDate = Services.ShipDates.Promised(now, chkRush.Checked);
-
-                StringBuilder body = new StringBuilder();
-                body.Append("<p>Hello " + customer.Name + ",</p>");
-                body.Append("<p>Thank you for order <b>" + orderNumber + "</b>, placed " + TextUtil.Stamp(now) + ".</p>");
-                body.Append("<table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr>");
-                foreach (CartLine line in cart.Lines)
-                {
-                    body.Append("<tr><td>" + line.Sku + " " + line.Name + "</td><td>" + line.Quantity + "</td><td>"
-                        + Money.Format(line.LineTotal) + "</td></tr>");
-                }
-                body.Append("</table>");
-                body.Append("<p>Merchandise " + Money.Format(merchandise) + "<br />Discount " + Money.Format(discount)
-                    + "<br />Shipping " + (shipping == 0 ? "FREE" : Money.Format(shipping))
-                    + "<br />Tax " + Money.Format(tax) + "<br /><b>Total " + Money.Format(total) + "</b></p>");
-                if (status == "HOLD")
-                    body.Append("<p>Your order is on credit hold. Our credit desk will call you within one business day.</p>");
-                else
-                    body.Append("<p>It ships " + shipDate.ToString("dddd, MMMM d") + ".</p>");
-                body.Append("<p>Acme Supply Co.</p>");
-
-                string subject = "Order " + orderNumber + (status == "HOLD" ? " received - on credit hold" : " received");
-                Mailer.Send(customer.Email, subject, body.ToString());
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Confirmation e-mail failed for " + orderNumber, ex);
             }
 
             Session["Cart"] = NewCart();
             pnlEntry.Visible = false;
             pnlConfirmation.Visible = true;
-            lblConfirmation.Text = "Order " + orderNumber + " saved. Total " + Money.Format(total) + ". Status: " + status + ".";
-            lnkOrder.NavigateUrl = "OrderDetail.aspx?id=" + orderId;
+            lblConfirmation.Text = "Order " + result.OrderNumber + " saved. Total " + Money.Format(result.Total) + ". Status: " + result.Status + ".";
+            lnkOrder.NavigateUrl = "OrderDetail.aspx?id=" + result.OrderId;
         }
     }
 }

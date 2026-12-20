@@ -16,6 +16,8 @@ namespace Acme.OrderDesk.Web
         private static readonly SystemClock Clock = new SystemClock();
         private static readonly SiteLog SiteLog = new SiteLog();
         private static readonly OrderHistory History = new OrderHistory();
+        private static readonly SiteText Text = new SiteText();
+        private static readonly SiteMail Mail = new SiteMail();
 
         public static readonly ICustomerLookup Customers = new CustomerLookup();
 
@@ -57,5 +59,9 @@ namespace Acme.OrderDesk.Web
 
         public static readonly IOrderQuotes OrderQuotes = new OrderQuotes(
             Customers, TierDiscounts, Money, History, ShippingRates, TaxRates, Money, ShipDates, CreditCheck, Clock, Culture);
+
+        public static readonly IOrderSubmission OrderSubmission = new OrderSubmission(
+            Customers, new StockCheck(), SavedOrderPricing, CreditCheck, OrderNumbers, new NewOrders(),
+            SiteLog, SiteLog, Mail, Text, Text, ShipDates, Clock, Culture);
     }
 }
