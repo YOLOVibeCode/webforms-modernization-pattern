@@ -5,6 +5,9 @@ Phase 2, Part A. Written by reading the code-behind of `src/Acme.OrderDesk.Web` 
 rule look different, a test proves it before either copy moves: the HTTP suite of Part B, or a
 unit test in Part C for what depends on today's date.
 
+**Reviewed.** On 2026-12-20 the repository owner approved this inventory and the proposed
+interfaces, and Parts B and C go ahead on them.
+
 ## What is there
 
 | File | Lines | Database calls | Clock reads | Session | Configuration | E-mails | Log lines |
