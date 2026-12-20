@@ -37,6 +37,13 @@ function Assert-Equal([string]$actual, [string]$expected, [string]$what) {
     Write-Host "  ok  $what = $expected"
 }
 
+function Assert-Matches([string]$text, [string]$pattern, [string]$what) {
+    if ($text -cnotmatch $pattern) {
+        throw "FAILED: $what. Nothing matches: $pattern"
+    }
+    Write-Host "  ok  $what"
+}
+
 # Text of a label in the main content area, for example Get-Label $html "lblTotal".
 function Get-Label([string]$html, [string]$id) {
     $m = [regex]::Match($html, '(?s)<span id="MainContent_' + $id + '"[^>]*>(.*?)</span>')
@@ -105,6 +112,7 @@ try {
         # start from a fresh database so the numbers below are the ones the seed data gives
         Remove-Item (Join-Path $site "App_Data\orderdesk.db") -ErrorAction SilentlyContinue
         Remove-Item (Join-Path $site "App_Data\mail") -Recurse -ErrorAction SilentlyContinue
+        Remove-Item (Join-Path $site "App_Data\logs") -Recurse -ErrorAction SilentlyContinue
 
         $logs = Join-Path $root "artifacts"
         New-Item -ItemType Directory -Force -Path $logs | Out-Null
@@ -195,6 +203,16 @@ try {
         $mail = @(Get-ChildItem (Join-Path $site "App_Data\mail") -Filter *.eml -ErrorAction SilentlyContinue)
         if ($mail.Count -lt 1) { throw "FAILED: no confirmation e-mail was written to App_Data\mail" }
         Write-Host "  ok  confirmation e-mail written ($($mail.Count) file)"
+
+        # The log lives under App_Data\logs. Inside a request a line carries the role of whoever is
+        # signed in; at start-up, before anyone is, it carries the account the site runs as.
+        $logFiles = @(Get-ChildItem (Join-Path $site "App_Data\logs") -Filter *.log -ErrorAction SilentlyContinue | Sort-Object Name)
+        if ($logFiles.Count -lt 1) { throw "FAILED: no log file was written to App_Data\logs" }
+        $log = ($logFiles | ForEach-Object { [System.IO.File]::ReadAllText($_.FullName) }) -join ""
+        $stamp = '(?m)^\d{1,2}/\d{1,2}/\d{4} \d{1,2}:\d{2} [AP]M '
+        Assert-Matches $log ($stamp + '\[INFO\] ' + [regex]::Escape($env:USERNAME) + ': OrderDesk started \(database created\)\r$') "the log starts with the site's own start-up line"
+        Assert-Matches $log ($stamp + '\[INFO\] Clerk: Order SO-\d{6}-\d{4} saved for customer 1: \$278\.33, NEW\r$') "the log names the clerk who saved the order"
+        Assert-Matches $log ($stamp + '\[INFO\] Clerk: Order SO-\d{6}-\d{4} approved\r$') "the log names the clerk who approved it"
     }
 
     Write-Host ""

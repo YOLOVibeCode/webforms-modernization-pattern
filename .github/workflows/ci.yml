@@ -23,16 +23,36 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v3
 
+      - name: Show the tools on this runner
+        shell: pwsh
+        run: |
+          msbuild -version -nologo
+          dotnet --list-sdks
+
       - name: Build the solution
+        id: build
         run: msbuild Acme.OrderDesk.sln -restore -m -nologo -v:m -p:Configuration=Release
 
+      - name: Test the shared libraries
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+            dotnet test "tests\$project\$project.csproj" -c Release --no-build --nologo --logger "trx;LogFileName=$project.trx" --results-directory artifacts\tests
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      # The steps below run even when a library test fails, so one run reports everything.
       - name: Compile every page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -nologo -v / -p "$PWD\src\Acme.OrderDesk.Web" -errorstack
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Pack the shared libraries
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
           nuget pack src\Acme.Common\Acme.Common.nuspec -OutputDirectory artifacts -NonInteractive
@@ -41,8 +61,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Smoke test under IIS Express
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: ./scripts/smoke.ps1
+
+      - name: Keep the test results and the packages
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-and-packages
+          path: |
+            artifacts/tests/
+            artifacts/*.nupkg
+            tests/*/bin/Release/*/actual/
+          if-no-files-found: ignore
 
       - name: Keep the logs when something fails
         if: failure()
@@ -52,4 +84,5 @@ jobs:
           path: |
             artifacts/*.log
             src/Acme.OrderDesk.Web/App_Data/logs/
+            src/Acme.OrderDesk.Web/App_Data/mail/
           if-no-files-found: ignore
