@@ -4,6 +4,7 @@ using System.Text;
 using System.Web.UI.WebControls;
 using Acme.Common;
 using Acme.Data;
+using Acme.OrderDesk.Business;
 
 namespace Acme.OrderDesk.Web
 {
@@ -159,16 +160,9 @@ namespace Acme.OrderDesk.Web
             }
             line["Quantity"] = newQuantity;
 
-            // quantity breaks; clearance items never get one
-            decimal breakPct = 0;
-            if ((string)line["Category"] != "CLEARANCE")
-            {
-                if (newQuantity >= 100) breakPct = 15;
-                else if (newQuantity >= 50) breakPct = 10;
-                else if (newQuantity >= 10) breakPct = 5;
-            }
-            line["DiscountPct"] = breakPct;
-            line["LineTotal"] = Money.RoundCurrency(newQuantity * (decimal)line["UnitPrice"] * (100 - breakPct) / 100);
+            PricedLine priced = Services.QuantityBreaks.Price((string)line["Category"], newQuantity, (decimal)line["UnitPrice"]);
+            line["DiscountPct"] = priced.DiscountPct;
+            line["LineTotal"] = priced.LineTotal;
 
             Session["Cart"] = cart;
             txtQuantity.Text = "1";

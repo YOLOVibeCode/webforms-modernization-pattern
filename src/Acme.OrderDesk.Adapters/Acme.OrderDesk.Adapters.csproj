@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The interfaces of Acme.OrderDesk.Business that reach outside it (the Outside folder there),
+    implemented with the shared libraries Acme.Common and Acme.Data: the database, the
+    configuration, mail, the log, money and text.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>Acme.OrderDesk.Adapters</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Acme.OrderDesk.Business\Acme.OrderDesk.Business.csproj" />
+    <ProjectReference Include="..\Acme.Common\Acme.Common.csproj" />
+    <ProjectReference Include="..\Acme.Data\Acme.Data.csproj" />
+  </ItemGroup>
+
+</Project>

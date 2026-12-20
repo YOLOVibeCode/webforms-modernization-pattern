@@ -1,0 +1,16 @@
+using Acme.OrderDesk.Adapters;
+using Acme.OrderDesk.Business;
+
+namespace Acme.OrderDesk.Web
+{
+    /// <summary>
+    /// The composition root: the one place where the pages get the objects of the business library,
+    /// each built here with the adapters it needs.
+    /// </summary>
+    internal static class Services
+    {
+        private static readonly MoneyArithmetic Money = new MoneyArithmetic();
+
+        public static readonly IQuantityBreaks QuantityBreaks = new QuantityBreaks(Money);
+    }
+}

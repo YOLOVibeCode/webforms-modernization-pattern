@@ -98,6 +98,7 @@
       <DependentUpon>Orders.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -114,6 +115,14 @@
     <ProjectReference Include="..\Acme.Data\Acme.Data.csproj">
       <Project>{8D2E4F6A-3B52-4F1C-AD4E-2A5F8B9C0D12}</Project>
       <Name>Acme.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Acme.OrderDesk.Adapters\Acme.OrderDesk.Adapters.csproj">
+      <Project>{A6B8DAEC-9B18-4F7C-8DA4-8ABF4B5C6D78}</Project>
+      <Name>Acme.OrderDesk.Adapters</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Acme.OrderDesk.Business\Acme.OrderDesk.Business.csproj">
+      <Project>{F5A7C9DB-8A07-4E6B-BC93-7FAE3A4B5C67}</Project>
+      <Name>Acme.OrderDesk.Business</Name>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
