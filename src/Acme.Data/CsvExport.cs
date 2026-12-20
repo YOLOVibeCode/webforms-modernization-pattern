@@ -1,6 +1,9 @@
 using System;
 using System.Data;
 using System.Text;
+#if !NETFRAMEWORK
+using Acme.Common;
+#endif
 
 namespace Acme.Data
 {
@@ -22,7 +25,12 @@ namespace Acme.Data
                 for (int c = 0; c < table.Columns.Count; c++)
                 {
                     if (c > 0) csv.Append(',');
+#if NETFRAMEWORK
                     csv.Append(Escape(row[c] == DBNull.Value ? "" : Convert.ToString(row[c])));
+#else
+                    // .NET 10 would write a REAL column that holds 0.1 * 3 as "0.30000000000000004".
+                    csv.Append(Escape(row[c] == DBNull.Value ? "" : LegacyFormat.Text(row[c])));
+#endif
                 }
                 csv.Append("\r\n");
             }

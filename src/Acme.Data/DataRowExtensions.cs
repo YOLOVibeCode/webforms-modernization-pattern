@@ -1,6 +1,9 @@
 using System;
 using System.Data;
 using System.Globalization;
+#if !NETFRAMEWORK
+using Acme.Common;
+#endif
 
 namespace Acme.Data
 {
@@ -14,7 +17,12 @@ namespace Acme.Data
 
         public static string Str(this DataRow row, string column)
         {
+#if NETFRAMEWORK
             return row[column] == DBNull.Value ? "" : Convert.ToString(row[column]);
+#else
+            // .NET 10 would write a REAL column that holds 0.1 * 3 as "0.30000000000000004".
+            return row[column] == DBNull.Value ? "" : LegacyFormat.Text(row[column]);
+#endif
         }
 
         public static int Int(this DataRow row, string column)

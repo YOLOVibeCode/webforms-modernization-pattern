@@ -32,6 +32,13 @@ public interface Acme.Common.ICurrentUser
 public static class Acme.Common.LegacyCulture
     public static System.Globalization.CultureInfo EnUS { get; }
 
+public static class Acme.Common.LegacyFormat
+    public static System.String Number(System.Double value)
+    public static System.String Number(System.Double value, System.IFormatProvider provider)
+    public static System.String Number(System.Single value)
+    public static System.String Number(System.Single value, System.IFormatProvider provider)
+    public static System.String Text(System.Object value)
+
 public static class Acme.Common.Log
     public static System.String Directory { get; }
     public static System.Void Error(System.String message, System.Exception ex)
