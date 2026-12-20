@@ -41,8 +41,8 @@ This branch holds the starting point only. Nothing has been migrated here.
 | `.github/workflows/ci.yml` | Builds, compiles every page, packs the two libraries and runs the smoke test on Windows. |
 
 The web application references the two libraries as projects so that the repository runs after a
-clone. Both libraries still carry their own `.nuspec`, and CI packs them, because in a real company
-they arrive from an internal feed.
+clone. CI also packs each library as a NuGet package, because in a real company they arrive from an
+internal feed.
 
 The database is a SQLite file created under `App_Data` on first run, with demo data dated relative
 to that day.

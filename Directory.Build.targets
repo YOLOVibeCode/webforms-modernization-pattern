@@ -2,11 +2,13 @@
   <!--
     Build helper. Not part of the 2012 code base.
 
-    The projects under src/ are classic (non-SDK) .NET Framework 4.8 projects. On Windows with
-    Visual Studio they build from the installed targeting pack and this file does nothing.
+    The web application is a classic (non-SDK) .NET Framework 4.8 project. On Windows with
+    Visual Studio it builds from the installed targeting pack and this file does nothing.
     Anywhere else (macOS, Linux, a container) this package supplies the .NET Framework 4.8
     reference assemblies, so "dotnet msbuild" can compile the code. Compiling is all you get
     off Windows: running the site still needs IIS Express.
+
+    SDK-style projects (the libraries and the tests) get the same package from the .NET SDK.
   -->
   <ItemGroup Condition="'$(OS)' != 'Windows_NT' and '$(TargetFrameworkVersion)' == 'v4.8' and '$(UsingMicrosoftNETSdk)' != 'true'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />

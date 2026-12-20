@@ -1,53 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{6B0F1C5E-2A41-4E0B-9C3D-1F4E7A8B9C01}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Acme.Common</RootNamespace>
-    <AssemblyName>Acme.Common</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
+    <TargetFramework>net48</TargetFramework>
+    <!-- Properties\AssemblyInfo.cs stays the one place that names and versions the assembly. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- The symbol file format the old project wrote for .NET Framework. -->
+    <DebugType Condition="'$(TargetFramework)' == 'net48'">pdbonly</DebugType>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+
+  <!-- What Acme.Common.nuspec used to say. -->
+  <PropertyGroup>
+    <PackageId>Acme.Common</PackageId>
+    <Version>1.4.2</Version>
+    <Authors>Acme Supply Co.</Authors>
+    <Description>Shared helpers for Acme line-of-business applications: configuration, logging, mail, money and text.</Description>
+    <PackageReleaseNotes>1.4.2: Mailer writes to a pickup directory when one is configured.</PackageReleaseNotes>
+    <Copyright>Copyright (c) Acme Supply Co. 2012</Copyright>
+    <PackageTags>acme;internal</PackageTags>
+    <!-- The package has always carried the symbol file next to the assembly. -->
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
+
+  <!-- Named here, a .NET Framework assembly is also named in the package, as it was in the .nuspec. -->
   <ItemGroup>
-    <Reference Include="System" />
     <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
     <Reference Include="System.Web" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="AppConfig.cs" />
-    <Compile Include="Log.cs" />
-    <Compile Include="Mailer.cs" />
-    <Compile Include="Money.cs" />
-    <Compile Include="ObjectCopier.cs" />
-    <Compile Include="PathUtil.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="TextUtil.cs" />
-    <Compile Include="Units.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Acme.Common.nuspec" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
 </Project>

@@ -55,10 +55,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
-          nuget pack src\Acme.Common\Acme.Common.nuspec -OutputDirectory artifacts -NonInteractive
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          nuget pack src\Acme.Data\Acme.Data.nuspec -OutputDirectory artifacts -NonInteractive
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # --no-build: the packages hold the assemblies the solution build just produced
+          foreach ($library in "Acme.Common", "Acme.Data") {
+            dotnet pack "src\$library\$library.csproj" -c Release --no-build --nologo -o artifacts
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Check what is inside the packages
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
