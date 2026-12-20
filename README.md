@@ -42,7 +42,7 @@ run. The tag `baseline` is the starting point, before any phase.
 | `src/Acme.Data` | Shared company library, shipped as the NuGet package `Acme.Data`: one-line ADO.NET access, CSV export, first-run database setup. Builds for .NET Framework 4.8 and .NET 10. |
 | `tests/Acme.Common.Tests`, `tests/Acme.Data.Tests` | What the two libraries do today, written down as tests. The same tests run on both targets. |
 | `tests/Recorded` | Answers written by .NET Framework 4.8 that the tests compare with: number text, a whole code page, the en-US culture. |
-| `docs/modernization` | What each phase found. |
+| `docs/modernization` | What each phase found (`findings.md`) and what was changed on purpose (`behavior-changes.md`). |
 | `prompts/` | The rules and the prompt for each phase of the pattern. |
 | `scripts/smoke.ps1` | Starts the site under IIS Express and walks the main flows. |
 | `scripts/check-packages.ps1` | Checks what is inside the two library packages. |

@@ -138,24 +138,12 @@ that section. No library change: a host on .NET 10 registers the provider in cod
 Tests: `DatabaseTests` (all fifteen) pass on both; `tests/Acme.Data.Tests/DatabaseTestBase.cs`
 shows the registration.
 
-### 2. Waiting for a decision
-
-These three are places where the .NET Framework answer cannot or should not be carried over as it
-is. The pattern's rule is to stop and ask. Until someone decides, their tests state the
-.NET Framework answer and are red on .NET 10.
-
-**2.1 `ObjectCopier.DeepClone`.** It copies an object through `BinaryFormatter`, which .NET 10
-does not have. The file is left out of the .NET 10 build for now (`PublicApi.net10.0.txt` has no
-`ObjectCopier`). Its one caller is the order entry page, which copies the `DataTable` it keeps in
-the session; `DataTable.Copy()` does that on both runtimes. Tests on .NET Framework:
-`ObjectCopierTests` (nine).
-
-**2.2 Text compared by the culture's rules.** `PathUtil.Resolve` asks `path.StartsWith("~")` and
+**1.10 Text compared by the culture's rules.** `PathUtil.Resolve` asks `path.StartsWith("~")` and
 `TextUtil.FirstLine` asks `text.IndexOf("\n")`. Both follow the culture's rules for comparing
-text, and to those rules some characters are not there at all. Which ones is the runtime's
-business. `ComparisonTests` puts each of the 65,536 UTF-16 code units next to the tilde and the
-line feed and lists the ones for which the answer is not what comparing character by character
-gives (`comparison.en-US.net48.txt`):
+text. To those rules some characters are not there at all, and others belong to the character
+before them. Which ones is the runtime's business. `ComparisonTests` puts each of the 65,536
+UTF-16 code units next to the tilde and the line feed and lists the ones for which the answer is
+not what comparing character by character gives:
 
 | Code units that | .NET Framework 4.8 | .NET 10, Windows | .NET 10, Linux |
 | --- | --- | --- | --- |
@@ -165,19 +153,27 @@ gives (`comparison.en-US.net48.txt`):
 | change the answer before a line feed | 0 | 0 | 0 |
 
 Only 122 code units are looked past before a `~` by both runtimes, and .NET 10 on Windows does
-not agree with .NET 10 on Linux either (486 against 514). None of these characters is in a path
-the site configures. The readable example is
-`PathUtilTests.Resolve_looks_past_a_soft_hyphen_before_the_tilde_but_not_past_a_zero_width_space`.
+not agree with .NET 10 on Linux either. None of these characters is in a path the site configures.
 
-**2.3 The text of an exception.** `Log.Error` appends what the runtime writes for the exception.
+- .NET 10 build: `LegacyComparison` (internal to Acme.Common) carries the two lists
+  .NET Framework 4.8 gave and answers both questions from them, on every operating system.
+- Tests: `ComparisonTests.Every_character_next_to_a_tilde_or_a_line_feed_is_treated_the_way_that_was_recorded`
+  against `comparison.en-US.net48.txt`, the same recording on both targets, and the readable
+  example `PathUtilTests.Resolve_looks_past_a_soft_hyphen_before_the_tilde_but_not_past_a_zero_width_space`.
+- Limits: the lists were recorded under en-US and are used whatever the culture. Only single code
+  units were recorded; a run of looked-past characters is treated like one of them.
 
-| Exception | .NET Framework 4.8 | .NET 10 |
+### 2. Decided by a person
+
+Three places where the .NET Framework answer could not or should not be carried over as it was.
+The pattern's rule there is to stop and ask. The run did, and the owner of the repository decided
+(pull request #2, 2026-12-20).
+
+| Question | Decision | Where it is now |
 | --- | --- | --- |
-| with an inner exception | `outer ---> inner` on one line | a line break before ` ---> inner` |
-| `AggregateException` | the message, the first inner exception, then every inner exception again, numbered from 0 | the message with the inner messages added in brackets, the first inner exception, then the others, numbered from 1 |
-
-Tests: `LogTests.Error_writes_an_inner_exception_on_the_same_line_as_the_outer_one`,
-`Error_writes_an_exception_that_holds_several_others`.
+| `ObjectCopier.DeepClone` copies with `BinaryFormatter`, which .NET 10 does not have. | The host supplies a cloner. | `behavior-changes.md`, 2 |
+| `PathUtil.Resolve` and `TextUtil.FirstLine` compare text by the culture's rules, and the runtimes have different rules. | Reproduce .NET Framework. | 1.10 above; no behavior change |
+| The runtime writes the text of an exception, and .NET 10 writes it differently. | The log shows the runtime's text. | `behavior-changes.md`, 1 |
 
 ### 3. Differences that stay
 
@@ -195,8 +191,16 @@ decimals for `N` and `P`, AM/PM designators where .NET Framework has none, and o
 month names (March is `Mrz` on .NET Framework and M&auml;r on .NET 10). The de-DE and fr-FR
 cases in the tests pass on both runtimes: they use only what the two agree on.
 
-**3.3 What the stack looks like.** The lines of a stack trace (method names, file names, line
-numbers) are the runtime's. The tests look only at the first line.
+**3.3 Text the runtime writes about an exception.** The log and the callers pass it on.
+
+- The lines of a stack trace (method names, file names, line numbers) are the runtime's.
+  `LogTests.Error_writes_a_thrown_exception_with_where_it_was_thrown_on_the_next_line` looks only
+  at the first of them.
+- An exception that names a parameter adds the name to its message in its own words:
+  `Parameter name: source` on a line of its own on .NET Framework, `(Parameter 'source')` on
+  .NET 10. `RuntimeTests.How_an_ArgumentException_names_its_parameter` states both, and
+  `ObjectCopierTests.A_type_that_is_not_serializable_is_refused` compares the start of the message.
+- How an exception with an inner exception is laid out: `behavior-changes.md`, 1.
 
 **3.4 The operating system.** On Linux the path separator is `/`, a backslash is an ordinary
 character (`Path.GetFileName("a\\b")` is `a\b`), `C:\x` is not a rooted path, and a bar is a legal
@@ -217,7 +221,7 @@ on each system, not the same string.
 .NET Framework rounds a double twice, first to 15 significant digits. .NET 10 rounds once, the
 number as it is stored. Money is `REAL` in this database and the pages write it with `{0:C}`, so
 this is the difference with the most money in it. A picture such as `{0:0.0}` rounds the same way
-on both. Tests: `RuntimeTests` (three).
+on both. Tests: `RuntimeTests` (the three about doubles).
 
 **3.6 The version of the packages.** Each package now holds both builds, under the version it had
 (1.4.2 and 2.1.0). A published version must not change its content, so the number has to go up
@@ -248,12 +252,14 @@ before these reach a feed. That is a release decision; nothing in this repositor
    file: `DbProviderFactories.RegisterFactory("System.Data.SQLite", SQLiteFactory.Instance)`.
 4. Ship the settings as `<program>.dll.config`.
 5. Write a double through `LegacyFormat.Number` wherever a page used to write one with no format.
+6. Supply a cloner, `HostServices.ObjectCloner`, if anything it runs still calls
+   `ObjectCopier.DeepClone`. For a `DataTable`, `DataTable.Copy()` is enough.
 
 ### 6. Not compared
 
 - Text with more digits than a `double` or a `decimal` holds. The runtimes may round the last
   digit differently when they parse it.
-- Sequences of characters in the text comparisons of 2.2. Only single code units were tried.
+- Sequences of characters in the text comparisons of 1.10. Only single code units were tried.
 - Messages of the runtime's own exceptions, beyond the ones the tests name.
 - Dates in forms other than the ones `DataRowExtensionsTests` reads.
 - .NET Framework on a machine with another ANSI code page or changed Region settings.
@@ -271,7 +277,7 @@ before these reach a feed. That is a release decision; nothing in this repositor
 | `Money.Format` | Under another culture the amount gets that culture's currency sign and is not converted. | `MoneyTests.Format_follows_the_current_culture` |
 | `Units.FormatWeight` | It does not round. `12.6 lb` appears only because 15 digits hide what `4.2 * 3` really is. | `UnitsTests.FormatWeight_writes_at_most_fifteen_significant_digits` |
 | `TextUtil.Truncate` | It counts UTF-16 code units, so it can cut an emoji in half, and it fails when the limit is under three. | `Truncate_counts_an_emoji_as_two_characters_and_can_cut_it_in_half`, `Truncate_fails_when_the_limit_leaves_no_room_for_the_dots` |
-| `PathUtil.Resolve` | `~logs` and `~~//logs` are taken for `~/logs`, `~/a/../b` is not tidied, and an invisible character before the `~` is looked past (2.2). | `Resolve_accepts_a_tilde_without_a_slash`, `Resolve_does_not_tidy_the_path` |
+| `PathUtil.Resolve` | `~logs` and `~~//logs` are taken for `~/logs`, `~/a/../b` is not tidied, and an invisible character before the `~` is looked past (1.10). | `Resolve_accepts_a_tilde_without_a_slash`, `Resolve_does_not_tidy_the_path` |
 | `AppConfig` | An empty value counts as missing, `1` is not a boolean, and `1,000` is not an integer: each falls back to the default without a word. | `AppConfigTests` |
 | `ObjectCopier.DeepClone` | The check for "serializable" looks at the declared type, not at the object: a `List<int>` held as `IList<int>` is refused, and a wrapper with something unserializable inside gets past it. | `ObjectCopierTests.The_check_looks_at_the_declared_type_not_at_the_object` |
 | `Log` | Any failure to write is swallowed. | `LogTests.A_log_that_cannot_be_written_does_not_fail_the_caller` |
