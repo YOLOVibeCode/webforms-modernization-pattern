@@ -259,14 +259,7 @@ namespace Acme.OrderDesk.Web
             decimal net = merchandise - discount;
 
             // shipping by weight
-            decimal shipping;
-            if (weight <= 5) shipping = 7.95m;
-            else if (weight <= 20) shipping = 14.95m;
-            else if (weight <= 70) shipping = 29.95m;
-            else shipping = 29.95m + 0.45m * (decimal)Math.Ceiling(weight - 70);
-            if (net >= 500 || freeShipping) shipping = 0;
-            if (chkRush.Checked) shipping += 15;
-            if (state == "AK" || state == "HI") shipping += 25;
+            decimal shipping = Services.ShippingRates.Charge(weight, net, freeShipping, chkRush.Checked, state);
 
             // sales tax
             decimal rate;
@@ -386,14 +379,7 @@ namespace Acme.OrderDesk.Web
             decimal net = merchandise - discount;
 
             // shipping
-            decimal shipping;
-            if (weight <= 5) shipping = 7.95m;
-            else if (weight <= 20) shipping = 14.95m;
-            else if (weight <= 70) shipping = 29.95m;
-            else shipping = 29.95m + 0.45m * (decimal)Math.Ceiling(weight - 70);
-            if (net >= 500 || freeShipping) shipping = 0;
-            if (chkRush.Checked) shipping += 15;
-            if (state == "AK" || state == "HI") shipping += 25;
+            decimal shipping = Services.ShippingRates.Charge(weight, net, freeShipping, chkRush.Checked, state);
 
             // tax
             decimal rate;
