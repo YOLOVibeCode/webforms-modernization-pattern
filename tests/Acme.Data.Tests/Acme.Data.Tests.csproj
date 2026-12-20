@@ -9,6 +9,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- .NET 10 refuses a config file with a <system.data> section, which is how App.config registers the provider. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <AppConfig>App.net10.0.config</AppConfig>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
