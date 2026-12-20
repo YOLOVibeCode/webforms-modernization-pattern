@@ -60,6 +60,11 @@ jobs:
           nuget pack src\Acme.Data\Acme.Data.nuspec -OutputDirectory artifacts -NonInteractive
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Check what is inside the packages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: ./scripts/check-packages.ps1
+
       - name: Smoke test under IIS Express
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
