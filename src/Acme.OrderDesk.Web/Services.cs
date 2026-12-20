@@ -12,5 +12,7 @@ namespace Acme.OrderDesk.Web
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
 
         public static readonly IQuantityBreaks QuantityBreaks = new QuantityBreaks(Money);
+
+        public static readonly ITierDiscounts TierDiscounts = new TierDiscounts(Money);
     }
 }

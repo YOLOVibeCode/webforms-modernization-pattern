@@ -199,9 +199,7 @@ namespace Acme.OrderDesk.Web
 
             // discount: the customer's tier or a promo code, whichever is better. Clearance never discounts.
             decimal discountable = merchandise - clearance;
-            decimal discount = 0;
-            if (tier == "GOLD") discount = Money.PercentOf(discountable, 7);
-            else if (tier == "SILVER") discount = Money.PercentOf(discountable, 3);
+            decimal discount = Services.TierDiscounts.For(tier, discountable);
 
             bool freeShipping = false;
             string promo = txtPromo.Text.Trim().ToUpper();
@@ -365,9 +363,7 @@ namespace Acme.OrderDesk.Web
 
             // discount
             decimal discountable = merchandise - clearance;
-            decimal discount = 0;
-            if (tier == "GOLD") discount = Money.PercentOf(discountable, 7);
-            else if (tier == "SILVER") discount = Money.PercentOf(discountable, 3);
+            decimal discount = Services.TierDiscounts.For(tier, discountable);
 
             bool freeShipping = false;
             string promo = txtPromo.Text.Trim().ToUpper();

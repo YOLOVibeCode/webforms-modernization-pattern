@@ -21,5 +21,19 @@ namespace Acme.OrderDesk.Adapters.Tests
 
             Assert.Equal(Money.RoundCurrency(value), ((ICurrencyRounding)_money).RoundCurrency(value));
         }
+
+        [Theory]
+        [InlineData("12.50", "7")]
+        [InlineData("261.25", "7")]
+        [InlineData("463.20", "3")]
+        [InlineData("313.50", "10")]
+        [InlineData("8.50", "10")]
+        public void Works_out_percentages_as_the_shared_library_does(string amount, string percent)
+        {
+            decimal a = decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture);
+            decimal p = decimal.Parse(percent, System.Globalization.CultureInfo.InvariantCulture);
+
+            Assert.Equal(Money.PercentOf(a, p), ((IPercentages)_money).PercentOf(a, p));
+        }
     }
 }
