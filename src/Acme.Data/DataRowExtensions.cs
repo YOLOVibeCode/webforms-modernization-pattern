@@ -37,8 +37,39 @@ namespace Acme.Data
 
         public static double Dbl(this DataRow row, string column)
         {
+#if NETFRAMEWORK
             return Convert.ToDouble(row[column]);
+#else
+            object value = row[column];
+            double number = Convert.ToDouble(value);
+            string text = value as string;
+            return text == null ? number : AsNetFrameworkReadsIt(text, number);
+#endif
         }
+
+#if !NETFRAMEWORK
+        // A double read from text is where the two runtimes part. .NET Framework refuses a number
+        // too large for a double, where .NET 10 answers infinity. It reads "-0" as plain zero, where
+        // .NET 10 keeps the sign. And it takes the culture's words for infinity and not-a-number
+        // only when they are spelled exactly, where .NET 10 ignores case and allows a sign in front.
+        private static double AsNetFrameworkReadsIt(string text, double number)
+        {
+            if (number == 0) return 0;
+            if (!double.IsInfinity(number) && !double.IsNaN(number)) return number;
+
+            NumberFormatInfo format = NumberFormatInfo.CurrentInfo;
+            string word = text.Trim();
+            if (word == format.PositiveInfinitySymbol || word == format.NegativeInfinitySymbol || word == format.NaNSymbol)
+                return number;
+
+            foreach (char c in word)
+            {
+                if (c >= '0' && c <= '9')
+                    throw new OverflowException("Value was either too large or too small for a Double.");
+            }
+            throw new FormatException("Input string was not in a correct format.");
+        }
+#endif
 
         public static bool Flag(this DataRow row, string column)
         {
