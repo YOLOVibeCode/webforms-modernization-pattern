@@ -4,11 +4,12 @@
     The business rules of OrderDesk, moved out of the pages one at a time (Phase 2). It references
     nothing but the base class library: whatever a rule needs from outside (the database, the
     clock, mail, the log, the shared libraries) is an interface declared in the Outside folder and
-    implemented in Acme.OrderDesk.Adapters. It targets .NET Framework 4.8 only until Phase 3.
+    implemented in Acme.OrderDesk.Adapters. It builds for .NET Framework 4.8, which the legacy site
+    uses, and for .NET 10 (Phase 3), from the same source: no conditional compilation.
   -->
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <!-- Phase 3 adds .NET 10: one language version, so the same source means the same thing on each. -->
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- One language version for both targets, so the same source means the same thing on each. -->
     <LangVersion>7.3</LangVersion>
     <RootNamespace>Acme.OrderDesk.Business</RootNamespace>
     <IsPackable>false</IsPackable>
