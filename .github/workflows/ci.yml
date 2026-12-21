@@ -110,7 +110,7 @@ jobs:
           if-no-files-found: ignore
 
   libraries:
-    name: Shared libraries on .NET 10 (${{ matrix.name }})
+    name: Libraries on .NET 10 (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
@@ -133,16 +133,16 @@ jobs:
       - name: Build the libraries and their tests
         shell: pwsh
         run: |
-          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests", "Acme.OrderDesk.Business.Tests", "Acme.OrderDesk.Adapters.Tests") {
             dotnet build "tests/$project/$project.csproj" -c Release -f net10.0 --nologo -v:m
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Test the shared libraries on .NET 10
+      - name: Test the libraries on .NET 10
         shell: pwsh
         run: |
           $failed = $false
-          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests") {
+          foreach ($project in "Acme.Common.Tests", "Acme.Data.Tests", "Acme.OrderDesk.Business.Tests", "Acme.OrderDesk.Adapters.Tests") {
             dotnet test "tests/$project/$project.csproj" -c Release -f net10.0 --no-build --nologo --logger "trx;LogFileName=$project.net10.0.trx" --results-directory artifacts/tests
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }

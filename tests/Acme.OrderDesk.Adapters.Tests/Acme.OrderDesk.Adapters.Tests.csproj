@@ -5,11 +5,17 @@
     write the database do it in a real database file, made from the site's own schema and seed.
   -->
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- One language version for both targets, so the same test means the same thing on each. -->
     <LangVersion>7.3</LangVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>Acme.OrderDesk.Adapters.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- .NET 10 refuses a config file with a <system.data> section, which is how App.config registers the provider. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <AppConfig>App.net10.0.config</AppConfig>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,7 +26,7 @@
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Configuration" />
   </ItemGroup>
 
