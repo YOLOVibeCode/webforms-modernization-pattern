@@ -10,7 +10,7 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
     /// The seeded orders the golden cases in order-detail.json act on, as the page read them, and what
     /// the actions asked to change, in the journal.
     /// </summary>
-    internal sealed class ActionsInMemory : IApprovals, IShipments
+    internal sealed class ActionsInMemory : IApprovals, IShipments, ICancellations
     {
         private readonly Journal _journal;
 
@@ -57,6 +57,16 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
         public void MarkShipped(int orderId, DateTime at)
         {
             _journal.Add("ship " + orderId + " at " + at.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+        }
+
+        public void PutStockBack(int orderId)
+        {
+            _journal.Add("stock back " + orderId);
+        }
+
+        public void MarkCancelled(int orderId, decimal fee)
+        {
+            _journal.Add("cancel " + orderId + " fee " + fee.ToString(CultureInfo.InvariantCulture));
         }
     }
 }

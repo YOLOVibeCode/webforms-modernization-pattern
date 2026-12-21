@@ -46,5 +46,23 @@ namespace Acme.OrderDesk.Adapters.Tests
             Assert.Equal("SHIPPED", Order(4)["Status"]);
             Assert.Equal("2026-12-20 23:02:40", Order(4)["ShippedDate"]);
         }
+
+        [Fact]
+        public void Cancelling_puts_the_stock_back_and_records_the_fee()
+        {
+            var cancellations = new Cancellations();
+            Assert.Equal("HOLD", cancellations.Find(7).Status);
+
+            cancellations.PutStockBack(7);
+            cancellations.MarkCancelled(7, 0m);
+            new Cancellations().MarkCancelled(4, 31.35m);
+
+            // the golden case "Cancelling a held order costs nothing"
+            Assert.Equal(360, Convert.ToInt32(Database.Scalar("SELECT UnitsInStock FROM Products WHERE Id = 2")));
+            Assert.Equal(160, Convert.ToInt32(Database.Scalar("SELECT UnitsInStock FROM Products WHERE Id = 4")));
+            Assert.Equal("CANCELLED", Order(7)["Status"]);
+            Assert.Equal(0m, Convert.ToDecimal(Order(7)["CancelFee"]));
+            Assert.Equal(31.35m, Convert.ToDecimal(Order(4)["CancelFee"]));
+        }
     }
 }

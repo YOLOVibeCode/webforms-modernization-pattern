@@ -1,7 +1,5 @@
 using System;
-using System.Data;
 using Acme.Common;
-using Acme.Data;
 using Acme.OrderDesk.Business;
 
 namespace Acme.OrderDesk.Web
@@ -26,14 +24,6 @@ namespace Acme.OrderDesk.Web
         {
             if (!IsPostBack)
                 LoadOrder();
-        }
-
-        private DataRow GetOrder()
-        {
-            DataTable orders = Database.Query(
-                "SELECT o.*, c.Name AS CustomerName, c.Tier, c.Email FROM Orders o " +
-                "INNER JOIN Customers c ON c.Id = o.CustomerId WHERE o.Id = @p0", OrderId);
-            return orders.Rows.Count == 0 ? null : orders.Rows[0];
         }
 
         private void LoadOrder()
@@ -108,38 +98,16 @@ namespace Acme.OrderDesk.Web
 
         protected void btnCancel_Click(object sender, EventArgs e)
         {
-            DataRow order = GetOrder();
-            if (order == null) return;
-
-            string status = order.Str("Status");
-            if (status == "SHIPPED")
+            OrderActionResult result = Services.OrderCancellation.Cancel(OrderId);
+            if (!result.Found) return;
+            if (result.Error != null)
             {
-                lblAction.Text = "Shipped orders cannot be cancelled. Enter a return instead.";
-                return;
-            }
-            if (status == "CANCELLED")
-            {
-                lblAction.Text = "This order is already cancelled.";
+                lblAction.Text = result.Error;
                 return;
             }
 
-            // once the warehouse has picked an approved order, cancelling costs 10% of the merchandise, $5.00 at least
-            decimal fee = 0;
-            if (status == "APPROVED")
-            {
-                fee = Money.PercentOf(order.Dec("Merchandise"), 10);
-                if (fee < 5) fee = 5;
-            }
-
-            // put the stock back
-            DataTable lines = Database.Query("SELECT ProductId, Quantity FROM OrderLines WHERE OrderId = " + OrderId);
-            foreach (DataRow line in lines.Rows)
-                Database.Execute("UPDATE Products SET UnitsInStock = UnitsInStock + " + line["Quantity"] + " WHERE Id = " + line["ProductId"]);
-
-            Database.Execute("UPDATE Orders SET Status = 'CANCELLED', CancelFee = " + fee + " WHERE Id = " + OrderId);
-            Log.Info("Order " + order.Str("OrderNumber") + " cancelled, fee " + Money.Format(fee));
-            lblAction.Text = fee > 0
-                ? "Order cancelled. A restocking fee of " + Money.Format(fee) + " applies."
+            lblAction.Text = result.Fee > 0
+                ? "Order cancelled. A restocking fee of " + Money.Format(result.Fee) + " applies."
                 : "Order cancelled.";
             LoadOrder();
         }
