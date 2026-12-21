@@ -80,28 +80,14 @@ namespace Acme.OrderDesk.Web
 
         protected void btnApprove_Click(object sender, EventArgs e)
         {
-            DataRow order = GetOrder();
-            if (order == null) return;
-
-            string status = order.Str("Status");
-            if (status != "NEW" && status != "HOLD")
+            OrderActionResult result = Services.OrderApproval.Approve(OrderId, Role);
+            if (!result.Found) return;
+            if (result.Error != null)
             {
-                lblAction.Text = "Only new or held orders can be approved.";
-                return;
-            }
-            if (status == "HOLD" && Role != "Manager")
-            {
-                lblAction.Text = "Only a manager can release a credit hold.";
-                return;
-            }
-            if (order.Dec("Total") > 5000 && Role != "Manager")
-            {
-                lblAction.Text = "Orders over $5,000.00 need a manager's approval.";
+                lblAction.Text = result.Error;
                 return;
             }
 
-            Database.Execute("UPDATE Orders SET Status = 'APPROVED', ApprovedBy = '" + Role + "' WHERE Id = " + OrderId);
-            Log.Info("Order " + order.Str("OrderNumber") + " approved");
             lblAction.Text = "Order approved.";
             LoadOrder();
         }

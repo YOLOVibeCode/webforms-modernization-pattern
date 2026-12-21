@@ -63,5 +63,7 @@ namespace Acme.OrderDesk.Web
         public static readonly IOrderSubmission OrderSubmission = new OrderSubmission(
             Customers, new StockCheck(), SavedOrderPricing, CreditCheck, OrderNumbers, new NewOrders(),
             SiteLog, SiteLog, Mail, Text, Text, ShipDates, Clock, Culture);
+
+        public static readonly IOrderApproval OrderApproval = new OrderApproval(new Approvals(), SiteLog);
     }
 }
