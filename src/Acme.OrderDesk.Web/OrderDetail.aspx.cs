@@ -94,28 +94,12 @@ namespace Acme.OrderDesk.Web
 
         protected void btnShip_Click(object sender, EventArgs e)
         {
-            DataRow order = GetOrder();
-            if (order == null) return;
-
-            if (order.Str("Status") != "APPROVED")
+            OrderActionResult result = Services.OrderShipment.Ship(OrderId);
+            if (!result.Found) return;
+            if (result.Error != null)
             {
-                lblAction.Text = "Only approved orders can be shipped.";
+                lblAction.Text = result.Error;
                 return;
-            }
-
-            DateTime now = DateTime.Now;
-            Database.Execute("UPDATE Orders SET Status = 'SHIPPED', ShippedDate = '" + now.ToString("yyyy-MM-dd HH:mm:ss") + "' WHERE Id = " + OrderId);
-            Log.Info("Order " + order.Str("OrderNumber") + " shipped");
-
-            try
-            {
-                Mailer.Send(order.Str("Email"), "Order " + order.Str("OrderNumber") + " shipped",
-                    "<p>Hello " + order.Str("CustomerName") + ",</p><p>Order <b>" + order.Str("OrderNumber") + "</b> left our warehouse "
-                    + TextUtil.Stamp(now) + ".</p><p>Acme Supply Co.</p>");
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Shipping e-mail failed for " + order.Str("OrderNumber"), ex);
             }
 
             lblAction.Text = "Order marked as shipped.";

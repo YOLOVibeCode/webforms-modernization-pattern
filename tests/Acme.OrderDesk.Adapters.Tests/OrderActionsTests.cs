@@ -35,5 +35,16 @@ namespace Acme.OrderDesk.Adapters.Tests
             Assert.Equal("APPROVED", Order(7)["Status"]);
             Assert.Equal("Manager", Order(7)["ApprovedBy"]);
         }
+
+        [Fact]
+        public void Shipping_records_the_time()
+        {
+            Assert.Equal("APPROVED", new Shipments().Find(4).Status);
+
+            new Shipments().MarkShipped(4, new DateTime(2026, 12, 20, 23, 2, 40));
+
+            Assert.Equal("SHIPPED", Order(4)["Status"]);
+            Assert.Equal("2026-12-20 23:02:40", Order(4)["ShippedDate"]);
+        }
     }
 }

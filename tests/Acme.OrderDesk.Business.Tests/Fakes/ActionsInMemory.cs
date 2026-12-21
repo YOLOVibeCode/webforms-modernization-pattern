@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Acme.OrderDesk.Business;
 
@@ -8,7 +10,7 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
     /// The seeded orders the golden cases in order-detail.json act on, as the page read them, and what
     /// the actions asked to change, in the journal.
     /// </summary>
-    internal sealed class ActionsInMemory : IApprovals
+    internal sealed class ActionsInMemory : IApprovals, IShipments
     {
         private readonly Journal _journal;
 
@@ -50,6 +52,11 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
         public void MarkApproved(int orderId, string role)
         {
             _journal.Add("approve " + orderId + " by " + role);
+        }
+
+        public void MarkShipped(int orderId, DateTime at)
+        {
+            _journal.Add("ship " + orderId + " at " + at.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
         }
     }
 }

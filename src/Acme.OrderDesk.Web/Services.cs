@@ -65,5 +65,7 @@ namespace Acme.OrderDesk.Web
             SiteLog, SiteLog, Mail, Text, Text, ShipDates, Clock, Culture);
 
         public static readonly IOrderApproval OrderApproval = new OrderApproval(new Approvals(), SiteLog);
+
+        public static readonly IOrderShipment OrderShipment = new OrderShipment(new Shipments(), SiteLog, SiteLog, Mail, Text, Clock);
     }
 }
