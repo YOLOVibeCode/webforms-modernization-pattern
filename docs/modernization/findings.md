@@ -576,16 +576,16 @@ inventory listed it. The new front end does each one in a view model, with a tes
   model hands the file to `IFileDownload`, which the app sends to the browser with a few lines of
   JavaScript (`wwwroot/download.js`). The journeys compare the file: type, name, size and lines.
 
-### 3. Differences that stay, for the repository owner to decide
+### 3. Differences that stay
 
 - **The role belongs to the connection, not the session.** The Web Forms site kept the role and
   the order being entered in the session: every tab of a browser shared them, a reload kept them,
   and they lasted 30 minutes after the last request. The new front end keeps them for the
   connection (`IActingRole`, `IOrderEntryCart`, scoped services): each tab has its own, and a
   reload or a new tab starts as Clerk. The order entry page made its order new on every visit
-  anyway, so only the role shows the difference. Keeping it across reloads would need it stored in
-  the browser; as the role is the site's stand-in for signing in, real sign-in may be the better
-  answer.
+  anyway, so only the role shows the difference. The repository owner decided to keep it so: the
+  drop-down is only the site's stand-in for signing in, and no page loses anything
+  (`behavior-changes.md`, Phase 4, 3).
 - **The error page.** The site sent every user the exception and its stack trace
   (`customErrors mode="Off"`). The new front end shows "Something went wrong. It has been written
   to the log." and logs the error as `Global.asax` did: `behavior-changes.md`, Phase 4.
