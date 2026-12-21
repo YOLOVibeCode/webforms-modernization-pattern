@@ -510,3 +510,112 @@ host installs `LegacyCulture` (Phase 1, 5).
 - Other cultures than en-US, for the text order and the upper case.
 - Text unlike any that was recorded. The rules were worked out from the recording and checked
   against it; a string unlike any of the 86,784 pairs may still be compared otherwise.
+
+## Phase 4: a front end in MVVM on .NET 10
+
+Where it was measured: CI on GitHub Actions ran the view model tests
+(`tests/Acme.OrderDesk.ViewModels.Tests`) and the new front end's tests
+(`tests/Acme.OrderDesk.App.Tests`) on .NET 10, Windows Server 2025 and Ubuntu, every commit,
+beside the Web Forms site and its HTTP suite on .NET Framework 4.8. The front end's tests play
+every golden case in `tests/golden` against the new pages with bUnit, over the app's own services
+and a database made from `database/`, and compare what they record with what the Web Forms site
+recorded. On macOS (arm64), where SQLite cannot load, the view model tests and the page tests over
+fakes ran, and the journeys reported themselves skipped.
+
+The front end is a Blazor Web App, every page interactive on the server, with view models written
+with CommunityToolkit.Mvvm (`src/Acme.OrderDesk.ViewModels`, `src/Acme.OrderDesk.App`). What each
+page shows and does, and where that went, is in `pages.md`. The pages were built simplest first:
+the dashboard, the order list, one order, a new order. All 80 golden cases passed against the new
+front end the first time every page existed (run 50724555134); no page needed a change for them.
+
+### 1. A rule Phase 2 missed
+
+- **The dashboard rounded the trend.** `Default.aspx.cs` wrote the change against last month with
+  `Math.Round`, which takes a half to the even neighbour and a small fall to minus zero. That is a
+  rule, so it moved to the business library first, test-first, as
+  `DeskFigures.ChangeInWholePercent`: `DeskFiguresTests.The_change_in_whole_percent_takes_a_half_to_the_even_neighbour`.
+
+### 2. What Web Forms did that no code asked for
+
+Each of these was done by the framework or the browser, not by the site's code, so no rule
+inventory listed it. The new front end does each one in a view model, with a test.
+
+- **ASP.NET refused what a page did not offer.** Event validation refused a posted value that was
+  not one of a list's options, and request validation refused text with a "<" before a letter,
+  "!", "/" or "?", or a "&#", each before any of the site's code ran. The business library relies
+  on both: `CustomerLookup` and `ProductLookup` read any row by its id, and nothing after them can
+  ask whether an account is closed or a product discontinued, as `Customer` and `Product` do not
+  say; and `OrderDetail.aspx` writes a saved promo code as HTML. A Blazor page takes whatever the
+  browser sends over its connection, so without these checks nothing would stop an order for the
+  closed account, or a promo code that the Web Forms page, still running on the same database,
+  would serve as live markup. `WhatTheSiteRefuses` pins the Web Forms
+  behavior over HTTP; `Posted` makes the same checks in the view models, and a refused value is an
+  error, logged, as it was: `PostedTests`, and the `..._is_refused` tests of each view model.
+- **A form post sent a line break as CR LF.** The notes were stored with CR LF because the browser
+  sent them so. A text area in a Blazor page hands over what it holds, LF alone. The view model
+  sends the notes as a form post did:
+  `OrderEntryViewModelTests.Notes_go_with_their_line_breaks_as_a_browser_posted_them`. The golden
+  journeys cannot see this: bUnit hands over the text of the case as it is.
+- **Each request started the page again.** A Web Forms page was made new for every request, so
+  going to `OrderDetail.aspx?id=7` from `?id=4` showed order 7, and the role switch, which
+  redirected to the same address, emptied the order being entered. Blazor keeps a page when only
+  its query changes. The layout makes a new page and view model on every navigation, to the same
+  address too, and on every change of role: `PageTests.Switching_role_starts_the_order_again`.
+- **A label without view state cleared on every postback; a hidden panel drew nothing; a change
+  event came only on a change.** Every action clears the error first; `Found`, `TotalsVisible` and
+  `Submitted` stand for the panels; the customer's terms are shown only when the customer changes,
+  but choosing the same customer again still clears the error, as its postback did:
+  `OrderEntryViewModelTests.Choosing_the_same_customer_again_clears_the_error`.
+- **The export was the response.** The button's postback answered with the file. Now the view
+  model hands the file to `IFileDownload`, which the app sends to the browser with a few lines of
+  JavaScript (`wwwroot/download.js`). The journeys compare the file: type, name, size and lines.
+
+### 3. Differences that stay, for the repository owner to decide
+
+- **The role belongs to the connection, not the session.** The Web Forms site kept the role and
+  the order being entered in the session: every tab of a browser shared them, a reload kept them,
+  and they lasted 30 minutes after the last request. The new front end keeps them for the
+  connection (`IActingRole`, `IOrderEntryCart`, scoped services): each tab has its own, and a
+  reload or a new tab starts as Clerk. The order entry page made its order new on every visit
+  anyway, so only the role shows the difference. Keeping it across reloads would need it stored in
+  the browser; as the role is the site's stand-in for signing in, real sign-in may be the better
+  answer.
+- **The error page.** The site sent every user the exception and its stack trace
+  (`customErrors mode="Off"`). The new front end shows "Something went wrong. It has been written
+  to the log." and logs the error as `Global.asax` did: `behavior-changes.md`, Phase 4.
+- **All text is encoded.** The Web Forms pages wrote some texts as HTML: the promo code on the
+  order page, the promo message, the action and error texts. Blazor encodes every text. With the
+  checks in 2, no text with markup gets that far, so no page shows anything differently.
+- **Markup in a field when the role is switched.** The Web Forms role switch posted the whole
+  form, so markup in a field brought the error page. The new page starts again and drops the
+  field. Nothing is saved either way.
+
+### 4. Comparing two front ends with one reader
+
+The new pages keep the Web Forms addresses (`/Orders.aspx`) and control ids (`lblCount`, without
+`MainContent_`), so one piece of code reads both. The HTTP suite's reader, normalizer and
+comparison moved to `tests/Shared/Golden`, shared by both suites, and learned the forms a Blazor
+page takes: a text area's text in a `value` attribute, `<br>` for `<br />`, `checked` and
+`selected` without a value. The pages had to fit the reader in turn: a label's span on one line,
+a `name` on every field.
+
+### 5. Found on the way
+
+- **A vulnerable package came with bUnit.** Microsoft.Extensions.Validation 10.0.13 has a
+  high-severity advisory (GHSA-rqwp-67g9-2w53, a denial of service in ASP.NET Core), fixed in
+  10.0.16. The test project references 10.0.16. The advisory covers the ASP.NET Core runtime below
+  10.0.16 as well, so run the app on 10.0.16 or later.
+- **Registering the SQLite provider loads its native library.** `SQLiteFactory`'s static
+  constructor does, so on an ARM Mac the host's setup failed before any test ran. The setup is now
+  in three steps (`OrderDeskHost`), and the tests that need no database run there.
+- **The database scripts lived in the Web Forms project.** They moved to `database/`, so the new
+  front end and the adapter tests do not need the Web Forms project.
+
+### 6. Not compared
+
+- A real browser. The journeys drive the pages on the server with bUnit. The connection, the
+  download script and the browser's side of the bindings were not run in a browser; the smoke test
+  checks that each address answers and that the scripts are served.
+- The look. The reader compares texts, not positions or styles.
+- Two tabs, a reload, and a session that expires (3).
+- Many users at once.

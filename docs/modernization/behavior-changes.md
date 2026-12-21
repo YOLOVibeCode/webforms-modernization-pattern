@@ -94,3 +94,28 @@ search now hands the text, and the status, to the database as parameters.
 None. The business library and its adapters build for .NET 10 as well, and where .NET 10 would
 answer differently, the order of text and upper case, the .NET 10 build gives the answers .NET
 Framework gave (`findings.md`, Phase 3, 2). The .NET Framework build runs as before.
+
+## Phase 4
+
+The Web Forms site is unchanged. These entries are where the new front end answers differently
+from it on purpose. Both came with the first page (commit 6540d53): the new front end never had
+the old answer.
+
+### 1. An error shows a short message, not the exception
+
+The Web Forms site set `customErrors mode="Off"`, so every user saw the exception, its stack trace
+and the paths on the server. The new front end shows "Something went wrong. It has been written to
+the log." in place of the page, or of the whole window when the error is in the header, and writes
+the error to the log as `Global.asax` did ("Unhandled error on" and the address). A security fix:
+the stack trace told anyone where the code and the files are.
+
+Tests: `PageTests.A_value_the_site_would_have_refused_shows_the_error_and_is_logged`,
+`PageTests.A_role_the_list_did_not_offer_takes_the_whole_page`.
+
+### 2. Every text is encoded
+
+The Web Forms pages wrote some texts into the page as HTML: the promo code on the order page, the
+promo message, the action and error texts. Blazor encodes every text it shows. A security fix,
+and one no page shows: request validation, which the new front end keeps (`findings.md`, Phase 4,
+2), refuses text with markup before it is saved, so no stored text reads differently. The golden
+journeys compare the decoded texts of both front ends and match.
