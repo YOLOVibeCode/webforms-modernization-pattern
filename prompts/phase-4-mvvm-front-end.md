@@ -8,6 +8,18 @@ A new front end on `{{NEW_TFM}}`, built with {{UI_STACK}} and the MVVM pattern, 
 Web Forms application page for page and calls the same business library. This phase writes no
 business rule and changes none.
 
+## Before the first page
+
+- **Keep the addresses and the control ids.** Give each new page the address of the Web Forms page
+  it replaces, and each element the id of the control it replaces. Then the code that read the
+  legacy pages for the golden cases reads the new ones too, and step 5 is a mechanical comparison.
+- **Pin what the framework did.** Web Forms checked every posted value before the page's code ran:
+  a value a list did not offer was refused (event validation), and so was text that looks like
+  markup (request validation). The browser sent each line break in a text area as CR LF. Every
+  request made the page new. The business library was never given anything else, and may rely on
+  it. Pin each one against the legacy application, then make the view models do the same,
+  test-first.
+
 ## For each page, simplest first
 
 1. **List** what the page shows and what a user can do on it, from the inventory and the markup.
@@ -27,7 +39,9 @@ business rule and changes none.
 ## Wiring
 
 - Register implementations by interface in dependency injection. State that lived in `Session`
-  becomes a scoped service.
+  becomes a service that lives as long as the user's visit does in the new stack: in Blazor Server
+  a scoped service, one for each connection. Say what that changes, such as a reload or a second
+  tab, and let the owner decide.
 - Both applications run side by side on the same database until every page matches.
 
 ## Done when
