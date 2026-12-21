@@ -52,6 +52,17 @@ namespace Acme.OrderDesk.Adapters.Tests
         }
 
         [Fact]
+        public void A_final_consonant_and_the_vowel_before_it_count_as_one()
+        {
+            // Hangul written letter by letter (jamo): a vowel and the final consonant after it get
+            // one weight, so they come after the same vowel followed by another vowel. The answers
+            // are those of the sort keys .NET Framework gave these strings (findings.md, Phase 3).
+            Assert.Equal(1, Sign("\u1162\u11a8", "\u1162\u1163"));   // ae with final g; ae, ya
+            Assert.Equal(1, Sign("\u1161\u11a8", "\u1161\u1162"));   // a with final g; a, ae
+            Assert.Equal(1, Sign("\u1161\u11ab", "\u1161\u1175"));   // a with final n; a, i
+        }
+
+        [Fact]
         public void Compares_each_recorded_pair_the_way_dotNET_Framework_did()
         {
             // On .NET Framework this asks the platform, and so checks the recording; on .NET 10 it

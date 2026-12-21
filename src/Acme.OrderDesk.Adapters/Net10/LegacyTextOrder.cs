@@ -221,9 +221,11 @@ namespace Acme.OrderDesk.Adapters
             return units;
         }
 
+        // A vowel's weight ends in 2. A final consonant's weight is that of the vowel A (U+1161,
+        // ...03 FF 02) with its own last byte, which is never 2.
         private static bool IsVowelJamo(byte[] primary)
         {
-            return IsMedialOrFinalJamo(primary) && primary[7] == 2 && primary[5] != 3;
+            return IsMedialOrFinalJamo(primary) && primary[7] == 2;
         }
 
         private static bool IsFinalJamo(byte[] primary)
