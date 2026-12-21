@@ -9,8 +9,11 @@ pass on both. The legacy application keeps using the `{{OLD_TFM}}` build.
 
 ## Steps
 
-1. **Red.** Add `{{NEW_TFM}}` to the business library's test project only. The build fails because
-   the library does not target it.
+1. **Red.** Add `{{NEW_TFM}}` to the business library's test project only, and make warning NU1702
+   an error there: `<WarningsAsErrors>$(WarningsAsErrors);NU1702</WarningsAsErrors>`. The build
+   fails because the library does not target it. Without that line it may not fail: NuGet can hand
+   the new target the library's `{{OLD_TFM}}` build with only a warning, and the new target's tests
+   then run against the old build.
 2. **Green.** Add `{{NEW_TFM}}` to the business library. If Phase 2 held, nothing else is needed.
    A compiler error here means a platform dependency leaked into the library. Fix it by moving
    that dependency behind an interface, not with conditional compilation.
