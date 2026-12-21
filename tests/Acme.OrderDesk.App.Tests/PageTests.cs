@@ -29,6 +29,46 @@ public class PageTests
         AssertShows("dashboard", "The dashboard", step: 0, Record(browser, withOptions: true));
     }
 
+    [Fact]
+    public void Every_order()
+    {
+        using var browser = new AppBrowser(services => services.AddSingleton<IOrderList>(new OrderListFakes()));
+
+        browser.Open("Orders.aspx");
+
+        AssertShows("order-list", "Every order", step: 0, Record(browser, withOptions: true));
+    }
+
+    [Fact]
+    public void Find_searches_with_what_the_fields_hold()
+    {
+        var business = new OrderListFakes();
+        using var browser = new AppBrowser(services => services.AddSingleton<IOrderList>(business));
+        browser.Open("Orders.aspx");
+
+        browser.Change("ddlStatus", "APPROVED");
+        browser.Change("txtSearch", "Brien");
+        browser.Click("btnFilter");
+
+        Assert.Equal([("", ""), ("APPROVED", "Brien")], business.Searches);
+    }
+
+    [Fact]
+    public void Export_sends_the_file_to_the_browser()
+    {
+        var business = new OrderListFakes();
+        using var browser = new AppBrowser(services => services.AddSingleton<IOrderList>(business));
+        browser.Open("Orders.aspx");
+
+        browser.Change("ddlStatus", "NEW");
+        browser.Click("btnExport");
+
+        (string fileName, string contentType, byte[] content) = Assert.Single(browser.Downloads.Files);
+        Assert.Equal(("orders.csv", "text/csv"), (fileName, contentType));
+        Assert.Same(business.Csv, content);
+        Assert.Equal(("NEW", ""), business.Searches[^1]);
+    }
+
     private JsonObject Record(AppBrowser browser, bool withOptions)
     {
         var record = new JsonObject { ["status"] = 200, ["path"] = browser.Url.PathAndQuery };

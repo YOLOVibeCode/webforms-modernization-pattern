@@ -1,0 +1,46 @@
+@page "/Orders.aspx"
+@inherits ViewModelPage<OrderListViewModel>
+
+<PageTitle>Orders</PageTitle>
+
+<h1>Orders</h1>
+<span id="lblError" class="error">@Vm.Error</span>
+<fieldset>
+    <legend>Find</legend>
+    Status
+    <select id="ddlStatus" name="ddlStatus" @bind="Vm.Status">
+        <option value="">(any)</option>
+        <option value="NEW">NEW</option>
+        <option value="HOLD">HOLD</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="SHIPPED">SHIPPED</option>
+        <option value="CANCELLED">CANCELLED</option>
+    </select>
+    Customer name contains
+    <input type="text" id="txtSearch" name="txtSearch" style="width:160px;" @bind="Vm.Search" />
+    <input type="button" id="btnFilter" value="Find" @onclick="() => Vm.FindCommand.Execute(null)" />
+    <input type="button" id="btnExport" value="Export CSV" @onclick="() => Vm.ExportCommand.ExecuteAsync(null)" />
+</fieldset>
+<span id="lblCount" class="hint">@Vm.Count</span>
+<table id="gvOrders" class="grid">
+    @if (Vm.Rows.Count == 0)
+    {
+        <tr><td colspan="7">No orders match.</td></tr>
+    }
+    else
+    {
+        <tr><th>Order</th><th>Placed</th><th>Customer</th><th>Status</th><th>Total</th><th>Flag</th><th>Notes</th></tr>
+        @foreach (OrderListLine row in Vm.Rows)
+        {
+            <tr class="@row.RowClass"><td><a href="@row.Link">@row.OrderNumber</a></td><td>@row.Placed</td><td>@row.Customer</td><td>@row.Status</td><td>@row.Total</td><td><span class="flag">@row.Flag</span></td><td>@row.Notes</td></tr>
+        }
+    }
+</table>
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Vm.Load();
+    }
+}
