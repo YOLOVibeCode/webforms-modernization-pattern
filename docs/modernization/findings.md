@@ -369,3 +369,144 @@ message as a mail server delivers it. Which one reaches a customer depends on th
 reads the pickup folder, which this repository does not have. A person decides whether the
 .NET 10 build of `Mailer` should double the dot as before. Until then it does not.
 `MailerTests.A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10`.
+
+## Phase 3: the business library on .NET Framework 4.8 and .NET 10
+
+Where it was measured: CI on GitHub Actions ran the business and adapter tests on .NET Framework
+4.8 (Windows Server 2025) and on .NET 10 (Windows Server 2025 and Ubuntu), every commit. The
+.NET 10 tests were also run on macOS (arm64), where the database tests cannot load SQLite.
+
+What .NET Framework answered was recorded in CI by a test written for the purpose and then
+removed. Under en-US, ignoring case, kana type and width, as a DataView does, it recorded:
+
+- the sort key `CompareInfo.GetSortKey` gives each of the 65,536 UTF-16 code units, alone, after
+  an "a" and before one, and each character above U+FFFF;
+- the sort keys of 293,861 short sequences in the scripts whose characters act on each other:
+  kana, jamo, Thai, Lao, Devanagari, Hebrew, Arabic, combining marks;
+- the sort keys of 40,115 strings: 40,000 drawn at random, the 115 names, and the empty string;
+- the answer of `CompareInfo.Compare` for 86,784 pairs of them;
+- the order a DataView gave the 115 names;
+- the upper case of every character.
+
+Windows' sort version on that machine was 394498 (00000001-57ee-1e5c-00b4-d0000bb1e11e).
+
+### 1. Adding .NET 10 to the tests first did not make the build fail
+
+The prompt's first step adds `net10.0` to the test project alone and expects the build to fail.
+It built, with warning NU1702: NuGet took the .NET Framework build of the business library for the
+.NET 10 tests, and they ran against it. Red came from running the tests, not from building them.
+The business library then built for .NET 10 with no change to its source and no warning.
+
+### 2. Where the runtimes differ and the .NET 10 build gives the .NET Framework answer
+
+On .NET 10 a `CultureInfo` can carry .NET Framework's formats for numbers and dates, which is what
+Acme.Common's `LegacyCulture` does (Phase 1, 1). It cannot carry .NET Framework's comparison of
+text or its upper case: `CompareInfo` and `TextInfo` are sealed and have no public constructor. So
+the business library asks for those two through interfaces of its own, `ITextOrder` and
+`IUpperCase`, and the adapters answer: on .NET Framework the platform, as before; on .NET 10 the
+answers .NET Framework gave, from the recording.
+
+**2.1 The order of text.** The order page lists the customers as a DataView sorted them: by
+`CompareInfo.Compare` under en-US, ignoring case, kana type and width. .NET Framework compares with
+Windows' rules, .NET 10 with ICU's. Windows' word sort sets hyphens and apostrophes aside and
+compares them last; ICU sorts them before the letters. So ICU lists O'Brien Builders and Oak-Ridge
+Tools before Oakridge Fasteners, and the site listed them after it. Of the 638 recorded pairs in
+`tests/Recorded`, .NET 10 on macOS put 112 in another order.
+
+- .NET 10 build: `SiteTextOrder` compares with `LegacyTextOrder`, which carries the weights .NET
+  Framework gives each code unit (`LegacyTextOrder.txt`, 9,862 entries, generated from the
+  recording) and puts them together the way the recording shows .NET Framework does: primary
+  weights, then the diacritics, then kana, then the punctuation word sort set aside with its
+  place, and last the combining marks that follow no letter.
+- Measured against the whole recording, the weights give .NET Framework's sort key:
+  - for every character above U+FFFF;
+  - for 40,101 of the 40,114 strings that are not empty. The other 13 hold old Hangul or a
+    repeat mark, as `LegacyTextOrder.txt` calls them;
+  - for 278,988 of the 293,861 short sequences. Each of the others has old Hangul, a filler or a
+    consonant followed directly by a final.
+- `LegacyTextOrder` gives `Compare`'s answer for 86,678 of the 86,784 pairs, and it puts the 115
+  names in the order the DataView did. Its C# code gives the same answers as the Python script
+  the rules were worked out with, for all 86,784 pairs and for 587,720 pairs of the sequences.
+- Tests: `SiteTextOrderTests.Compares_each_recorded_pair_the_way_dotNET_Framework_did` against
+  `text-order.en-US.net48.txt`, the same 638 pairs on both targets; the readable examples in
+  `SiteTextOrderTests`; `ChoicesTests.The_customers_in_the_order_the_site_showed_them`, the golden
+  order of the seeded customers, on both targets.
+- Limits. The weights were recorded under en-US and are used whatever the culture; Web.config sets
+  en-US for the whole site. Where `LegacyTextOrder` gives another answer than .NET Framework:
+
+| Strings with | Recorded pairs | Answered otherwise |
+| --- | --- | --- |
+| A combining mark that follows no letter: at the start, after punctuation, after a private-use character | 7,936 | 103 |
+| A leading consonant jamo followed directly by a final, or by a vowel when one of the two is old Hangul or a filler | 6 | 1 |
+| Three or more combining marks on one letter | 26 | 1 |
+| None of these | 78,816 | 1 |
+
+  The jamo: Windows makes one weight of the consonant and the letter after it, from a table that
+  was not recorded. Modern Korean is reproduced, written as syllables or letter by letter (a
+  consonant, a vowel and a final).
+
+  The last pair is a space, `|`, `n`, U+FFF7, U+02C4, U+317E and an apostrophe, against the same
+  with U+032C after the `n`: two marks on one letter, one of them after a character that does
+  not count. .NET Framework's `Compare` puts the pair the other way round from its own sort keys,
+  and `LegacyTextOrder` gives the sort keys' answer. No rule found explains it.
+
+**2.2 Upper case.** A promo code is upper-cased with the site's culture before it is compared
+and saved on the order. .NET 10 upper-cases 474 characters that .NET Framework leaves as they are,
+because it follows a later version of Unicode: the Georgian letters, U+019B, U+023F and others.
+None of them is or becomes an ASCII letter or digit, so every promo code matches as before, but the
+code saved on an order with such a character in it would change.
+
+- .NET 10 build: `SiteUpperCase` upper-cases with `LegacyUpperCase`, the 1,031 characters .NET
+  Framework upper-cases, in 153 runs.
+- Tests: `SiteUpperCaseTests.Upper_cases_each_character_the_way_that_was_recorded` against
+  `upper-case.en-US.net48.txt`: every code unit and every supplementary character, on both
+  targets.
+
+**2.3 A time in the business tests.** The fake that stands in for `SiteText` in the business
+tests took its patterns from the platform's en-US, and on .NET 10 on Linux and macOS that puts a
+narrow no-break space before AM and PM (Phase 1, 1). Three tests failed there (Phase 2, 3). The
+fake now spells out .NET Framework's patterns. The site itself is not affected: on .NET 10 its
+host installs `LegacyCulture` (Phase 1, 5).
+
+### 3. Checked and found the same on both runtimes
+
+- The other places the business library uses the culture: reading a quantity and a product id
+  (`CartEditor`), reading an order's date (`OrderList`), writing the ship date into an e-mail
+  (`OrderSubmission`) and writing an order number (`OrderNumbers`). Their tests pass on both
+  targets with the platform's own en-US, and the site on .NET 10 uses `LegacyCulture`.
+- Trimming a promo code or a quantity: both runtimes trim the same 24 characters (Phase 1, 4).
+- Every adapter: all 76 adapter tests pass on .NET 10 on Windows and Linux, against a database
+  made from the site's scripts. The adapters needed nothing else for .NET 10.
+
+### 4. Found on the way
+
+- **.NET Framework's own `Compare` and `GetSortKey` disagree.** For 490 of the 86,784 recorded
+  pairs, comparing the two sort keys gives another answer than `Compare`:
+
+  | Where | Pairs |
+  | --- | --- |
+  | A combining mark follows no letter | 419 |
+  | The kana digraphs U+309F and U+30FF, which `Compare` reads as the two kana they stand for | 26 |
+  | Diacritic weights add up past 255: the key keeps one byte of the sum, `Compare` the whole sum | 25 |
+  | The empty string against characters that do not count: its key is empty | 19 |
+  | The pair no rule explains (2.1) | 1 |
+
+  A DataView uses `Compare`, so `LegacyTextOrder` follows `Compare`.
+- **The vowel A did not join a final consonant.** Checking the numbers for this page showed it:
+  a final's weight is the vowel A's (U+1161) with another last byte, and the first rule told
+  vowels and finals apart by the wrong byte. A test pinned it and failed, and the rule was
+  corrected: `SiteTextOrderTests.A_final_consonant_and_the_vowel_before_it_count_as_one`.
+- **A test decoded the CSV export as UTF-8 on .NET 10.** `OrderCsvTests` read the file with
+  `Encoding.Default`, which is the ANSI code page on .NET Framework and UTF-8 on .NET 10. The
+  export writes Windows-1252 on both (Phase 1, 1). The test now decodes it as Windows-1252.
+- **The adapters' tests needed what Acme.Data's tests needed** to run on .NET 10: a config file
+  without `<system.data>`, and the database provider registered in code (Phase 1, 5, item 3).
+
+### 5. Not compared
+
+- Other Windows versions. Windows changes its sort weights from one version to the next, so
+  .NET Framework itself orders some text otherwise on another Windows. The .NET 10 build gives the
+  answers of the version that was recorded, everywhere.
+- Other cultures than en-US, for the text order and the upper case.
+- Text unlike any that was recorded. The rules were worked out from the recording and checked
+  against it; a string unlike any of the 86,784 pairs may still be compared otherwise.
