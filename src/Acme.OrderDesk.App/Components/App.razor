@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <link href="Content/site.css" rel="stylesheet" type="text/css" />
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+<body>
+    <Routes @rendermode="PageRenderMode" />
+    <script src="_framework/blazor.web.js"></script>
+    <script src="download.js"></script>
+</body>
+</html>
+
+@code {
+    // Every page runs on the server, over the user's connection, as a Web Forms page posted back
+    // to it. No page is drawn ahead of time (prerendered): each is made once, inside the
+    // connection that keeps the role and the order being entered.
+    private static readonly IComponentRenderMode PageRenderMode = new InteractiveServerRenderMode(prerender: false);
+}

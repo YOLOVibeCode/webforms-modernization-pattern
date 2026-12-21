@@ -1,0 +1,55 @@
+@page "/"
+@page "/Default.aspx"
+@inherits ViewModelPage<DashboardViewModel>
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Dashboard</h1>
+<table class="kpi">
+    <tr>
+        <td><span class="kpi-label">Open orders</span><span id="lblOpenOrders" class="kpi-value">@Vm.OpenOrders</span></td>
+        <td><span class="kpi-label">On credit hold</span><span id="lblOnHold" class="kpi-value">@Vm.OnHold</span></td>
+        <td><span class="kpi-label">Sales this month</span><span id="lblMonthToDate" class="kpi-value">@Vm.MonthToDate</span></td>
+        <td><span class="kpi-label">Trend</span><span id="lblTrend" class="kpi-value">@Vm.Trend</span></td>
+    </tr>
+</table>
+
+<h2>Credit watch</h2>
+<table id="gvCredit" class="grid">
+    @if (Vm.CreditWatch.Count == 0)
+    {
+        <tr><td colspan="5">No customer has an open balance.</td></tr>
+    }
+    else
+    {
+        <tr><th>Customer</th><th>Limit</th><th>Open balance</th><th>Used</th><th></th></tr>
+        @foreach (CreditWatchLine row in Vm.CreditWatch)
+        {
+            <tr><td>@row.Name</td><td>@row.Limit</td><td>@row.OpenBalance</td><td>@row.Used</td><td>@row.Flag</td></tr>
+        }
+    }
+</table>
+
+<h2>Low stock</h2>
+<table id="gvLowStock" class="grid">
+    @if (Vm.LowStock.Count == 0)
+    {
+        <tr><td colspan="4">Nothing is running low.</td></tr>
+    }
+    else
+    {
+        <tr><th>SKU</th><th>Item</th><th>In stock</th><th>Suggested reorder</th></tr>
+        @foreach (LowStockLine row in Vm.LowStock)
+        {
+            <tr><td>@row.Sku</td><td>@row.Name</td><td>@row.InStock</td><td>@row.Reorder</td></tr>
+        }
+    }
+</table>
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Vm.Load();
+    }
+}

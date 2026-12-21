@@ -1,0 +1,28 @@
+body { font-family: Verdana, Arial, sans-serif; font-size: 13px; margin: 0; color: #222; background: #f4f4f0; }
+.header { background: #2b4a6f; color: #fff; padding: 10px 16px; }
+.header .brand { font-size: 18px; font-weight: bold; margin-right: 24px; }
+.header a { color: #dce8f5; margin-right: 14px; text-decoration: none; }
+.header a:hover { text-decoration: underline; }
+.header .role { float: right; }
+.content { padding: 16px; background: #fff; margin: 12px; border: 1px solid #ccc; }
+.footer { padding: 6px 16px; color: #777; font-size: 11px; }
+h1 { font-size: 18px; margin: 0 0 12px 0; color: #2b4a6f; }
+h2 { font-size: 14px; margin: 18px 0 6px 0; }
+fieldset { border: 1px solid #ccc; margin: 0 0 12px 0; padding: 8px 12px; }
+legend { font-weight: bold; color: #2b4a6f; }
+table.grid { border-collapse: collapse; margin: 8px 0; }
+table.grid th { background: #e3e9f0; text-align: left; }
+table.grid th, table.grid td { border: 1px solid #c8c8c8; padding: 4px 8px; }
+table.kpi td { border: 1px solid #c8c8c8; padding: 10px 18px; text-align: center; }
+.kpi-label { display: block; color: #666; font-size: 11px; text-transform: uppercase; }
+.kpi-value { font-size: 20px; font-weight: bold; }
+.totals table td { padding: 2px 16px 2px 0; }
+.totals tr.grand td { font-weight: bold; border-top: 1px solid #222; }
+.error { color: #b00020; font-weight: bold; display: block; margin: 0 0 8px 0; }
+.warning { color: #8a5a00; font-weight: bold; }
+.hint { color: #666; }
+.confirmation { background: #e8f5e9; border: 1px solid #81c784; padding: 12px; }
+.flag { font-weight: bold; font-size: 11px; }
+tr.row-hold td { background: #fff3cd; }
+tr.row-stale td { background: #fde2e2; }
+tr.row-cancelled td { color: #999; text-decoration: line-through; }

@@ -1,0 +1,46 @@
+using System.Text.Json.Nodes;
+using Acme.OrderDesk.ViewModels.Tests.Fakes;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Acme.OrderDesk.App.Tests;
+
+/// <summary>
+/// The pages over fakes of the business library, so they run without a database: a page's markup
+/// and bindings, its view model and the app's words together must show what the Web Forms page
+/// showed in a golden case. The golden journeys check the same against the real database, in CI.
+/// </summary>
+public class PageTests
+{
+    private readonly Normalizer normalizer = new();
+
+    [Fact]
+    public void The_dashboard()
+    {
+        var business = new DashboardFakes();
+        using var browser = new AppBrowser(services =>
+        {
+            services.AddSingleton<IDeskFigures>(business);
+            services.AddSingleton<ICreditWatch>(business);
+            services.AddSingleton<IReorderList>(business);
+        });
+
+        browser.Open("Default.aspx");
+
+        AssertShows("dashboard", "The dashboard", step: 0, Record(browser, withOptions: true));
+    }
+
+    private JsonObject Record(AppBrowser browser, bool withOptions)
+    {
+        var record = new JsonObject { ["status"] = 200, ["path"] = browser.Url.PathAndQuery };
+        foreach (var (key, value) in browser.Describe(withOptions)) record[key] = value!.DeepClone();
+        normalizer.Apply(record);
+        return record;
+    }
+
+    private static void AssertShows(string file, string name, int step, JsonObject actual)
+    {
+        JsonObject golden = Golden.Load(file)["cases"]!.AsArray().Single(c => (string)c!["name"]! == name)!.AsObject();
+        var expected = new JsonArray(golden["expected"]![step]!.DeepClone());
+        Assert.True(Golden.Same(expected, new JsonArray(actual)), Golden.Differences(expected, new JsonArray(actual.DeepClone())));
+    }
+}
