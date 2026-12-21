@@ -22,7 +22,7 @@ namespace Acme.OrderDesk.Business.Tests
             var percentages = new CentsOfPercent();
             return new OrderQuotes(
                 new CustomersInMemory(), new TierDiscounts(percentages), percentages, _history, new ShippingRates(), new TaxRates(),
-                new HalfAwayFromZero(), new ShipDates(), new CreditCheck(new BalancesInMemory()), _clock, new FixedCulture());
+                new HalfAwayFromZero(), new ShipDates(), new CreditCheck(new BalancesInMemory()), _clock, new CultureUpperCase());
         }
 
         private OrderQuote Quote(string customer, string lines, string shipState, bool rush, string promo)

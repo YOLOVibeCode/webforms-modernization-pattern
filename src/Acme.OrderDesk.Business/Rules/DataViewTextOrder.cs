@@ -1,22 +1,19 @@
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace Acme.OrderDesk.Business
 {
     /// <summary>
     /// Compares text the way a DataView sorts a text column of a DataTable that keeps its defaults:
-    /// the culture's rules, ignoring case, kana type and width, and ignoring trailing spaces (also
-    /// ideographic ones). A null comes first.
+    /// the culture's rules, ignoring case, kana type and width (<see cref="ITextOrder"/>), and
+    /// ignoring trailing spaces (also ideographic ones). A null comes first.
     /// </summary>
     internal sealed class DataViewTextOrder : IComparer<string>
     {
-        private const CompareOptions Options = CompareOptions.IgnoreCase | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth;
+        private readonly ITextOrder _order;
 
-        private readonly CompareInfo _compare;
-
-        public DataViewTextOrder(CultureInfo culture)
+        public DataViewTextOrder(ITextOrder order)
         {
-            _compare = culture.CompareInfo;
+            _order = order;
         }
 
         public int Compare(string x, string y)
@@ -24,15 +21,15 @@ namespace Acme.OrderDesk.Business
             if (ReferenceEquals(x, y)) return 0;
             if (x == null) return -1;
             if (y == null) return 1;
-            return _compare.Compare(x, 0, LengthWithoutTrailingSpaces(x), y, 0, LengthWithoutTrailingSpaces(y), Options);
+            return _order.Compare(WithoutTrailingSpaces(x), WithoutTrailingSpaces(y));
         }
 
-        private static int LengthWithoutTrailingSpaces(string text)
+        private static string WithoutTrailingSpaces(string text)
         {
             int length = text.Length;
             while (length > 0 && (text[length - 1] == ' ' || text[length - 1] == '\u3000'))
                 length--;
-            return length;
+            return length == text.Length ? text : text.Substring(0, length);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Linq;
 using Acme.OrderDesk.Business;
+using Acme.Testing;
 using Xunit;
 
 namespace Acme.OrderDesk.Adapters.Tests
@@ -11,6 +12,21 @@ namespace Acme.OrderDesk.Adapters.Tests
         {
             Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7 }, new ActiveCustomers().All().Select(c => c.Id).ToArray());
             Assert.Equal("Caf\u00e9 Royale Supply", new ActiveCustomers().All()[1].Name);
+        }
+
+        [Fact]
+        public void The_customers_in_the_order_the_site_showed_them()
+        {
+            // The golden case "What a new order offers": the seeded customers come from the
+            // database in id order and were shown in this order.
+            using (new CultureScope("en-US"))
+            {
+                var choices = new OrderEntryChoices(new ActiveCustomers(), new ProductsForSale(), new SiteTextOrder());
+
+                Assert.Equal(
+                    new[] { "Baker & Sons Hardware", "Caf\u00e9 Royale Supply", "Kodiak Outfitters", "Oakridge Fasteners", "Oak-Ridge Tools", "O'Brien Builders", "St. Mary's School District" },
+                    choices.Customers().Select(c => c.Name).ToArray());
+            }
         }
 
         [Fact]

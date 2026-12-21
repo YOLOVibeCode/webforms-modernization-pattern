@@ -12,18 +12,18 @@ namespace Acme.OrderDesk.Business
     {
         private readonly IActiveCustomers _customers;
         private readonly IProductsForSale _products;
-        private readonly ISiteCulture _culture;
+        private readonly ITextOrder _textOrder;
 
-        public OrderEntryChoices(IActiveCustomers customers, IProductsForSale products, ISiteCulture culture)
+        public OrderEntryChoices(IActiveCustomers customers, IProductsForSale products, ITextOrder textOrder)
         {
             _customers = customers;
             _products = products;
-            _culture = culture;
+            _textOrder = textOrder;
         }
 
         public IList<Customer> Customers()
         {
-            return _customers.All().OrderBy(c => c.Name, new DataViewTextOrder(_culture.Culture)).ToList();
+            return _customers.All().OrderBy(c => c.Name, new DataViewTextOrder(_textOrder)).ToList();
         }
 
         public IList<Product> Products()

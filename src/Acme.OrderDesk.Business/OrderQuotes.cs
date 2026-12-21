@@ -19,7 +19,7 @@ namespace Acme.OrderDesk.Business
         private readonly IShipDates _shipDates;
         private readonly ICreditCheck _credit;
         private readonly IClock _clock;
-        private readonly ISiteCulture _culture;
+        private readonly IUpperCase _upperCase;
 
         public OrderQuotes(
             ICustomerLookup customers,
@@ -32,7 +32,7 @@ namespace Acme.OrderDesk.Business
             IShipDates shipDates,
             ICreditCheck credit,
             IClock clock,
-            ISiteCulture culture)
+            IUpperCase upperCase)
         {
             _customers = customers;
             _tierDiscounts = tierDiscounts;
@@ -44,7 +44,7 @@ namespace Acme.OrderDesk.Business
             _shipDates = shipDates;
             _credit = credit;
             _clock = clock;
-            _culture = culture;
+            _upperCase = upperCase;
         }
 
         public OrderQuote Quote(OrderRequest request)
@@ -72,7 +72,7 @@ namespace Acme.OrderDesk.Business
             decimal discount = _tierDiscounts.For(tier, discountable);
 
             bool freeShipping = false;
-            string promo = request.PromoCode.Trim().ToUpper(_culture.Culture);
+            string promo = _upperCase.ToUpper(request.PromoCode.Trim());
             if (promo == "SAVE10")
             {
                 decimal promoDiscount = _percentages.PercentOf(discountable, 10);

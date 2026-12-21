@@ -18,7 +18,7 @@ namespace Acme.OrderDesk.Business.Tests
         private ISavedOrderPricing Pricing()
         {
             var percentages = new CentsOfPercent();
-            return new SavedOrderPricing(new TierDiscounts(percentages), percentages, _history, new ShippingRates(), new TaxRates(), new FixedCulture());
+            return new SavedOrderPricing(new TierDiscounts(percentages), percentages, _history, new ShippingRates(), new TaxRates(), new CultureUpperCase());
         }
 
         private OrderPricing Price(int customerId, string lines, string shipState, bool rush, string promo)

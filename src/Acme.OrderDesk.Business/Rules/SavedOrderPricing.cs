@@ -14,7 +14,7 @@ namespace Acme.OrderDesk.Business
         private readonly IOrderHistory _history;
         private readonly IShippingRates _shippingRates;
         private readonly ITaxRates _taxRates;
-        private readonly ISiteCulture _culture;
+        private readonly IUpperCase _upperCase;
 
         public SavedOrderPricing(
             ITierDiscounts tierDiscounts,
@@ -22,14 +22,14 @@ namespace Acme.OrderDesk.Business
             IOrderHistory history,
             IShippingRates shippingRates,
             ITaxRates taxRates,
-            ISiteCulture culture)
+            IUpperCase upperCase)
         {
             _tierDiscounts = tierDiscounts;
             _percentages = percentages;
             _history = history;
             _shippingRates = shippingRates;
             _taxRates = taxRates;
-            _culture = culture;
+            _upperCase = upperCase;
         }
 
         public OrderPricing Price(OrderRequest request, Customer customer)
@@ -50,7 +50,7 @@ namespace Acme.OrderDesk.Business
             decimal discount = _tierDiscounts.For(tier, discountable);
 
             bool freeShipping = false;
-            string promo = request.PromoCode.Trim().ToUpper(_culture.Culture);
+            string promo = _upperCase.ToUpper(request.PromoCode.Trim());
             if (promo == "SAVE10")
             {
                 decimal promoDiscount = _percentages.PercentOf(discountable, 10);
