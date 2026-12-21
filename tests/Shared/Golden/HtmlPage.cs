@@ -2,11 +2,14 @@ using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 /// <summary>
 /// A page as the site rendered it: the form a browser would post back, and what it shows.
-/// Web Forms renders predictable markup, so a few patterns read it.
+/// Web Forms renders predictable markup, so a few patterns read it. They read the markup of the
+/// new front end too (Phase 4), which writes the same elements under the same ids in Blazor's
+/// own forms: an attribute with an empty value bare, the text of a text area in its value, a
+/// line break as &lt;br&gt;, and no "MainContent_" before an id.
 /// </summary>
 internal sealed class HtmlPage
 {
@@ -26,6 +29,9 @@ internal sealed class HtmlPage
     private static readonly Regex FormPattern = new(@"<form\b([^>]*)>", Options);
     private static readonly Regex TitlePattern = new(@"<title>(.*?)</title>", Options);
     private static readonly Regex TagPattern = new(@"<[^>]+>", Options);
+    private static readonly Regex QuotedPattern = new(@"""[^""]*""", Options);
+    private static readonly Regex BarePattern = new(@"(?<=^|\s)([\w:-]+)(?=\s|/|$)", Options);
+    private static readonly Regex LineBreakPattern = new(@"<br>", Options);
 
     private readonly List<Control> controls = new();
 
@@ -69,10 +75,12 @@ internal sealed class HtmlPage
             Dictionary<string, string> a = Attributes(area.Groups[1].Value);
             if (!a.TryGetValue("name", out string? name)) continue;
             // A browser drops one line break straight after <textarea>; Web Forms always writes one.
+            // Blazor writes no text inside, and the text in the value attribute.
             string text = area.Groups[2].Value;
             if (text.StartsWith("\r\n", StringComparison.Ordinal)) text = text[2..];
             else if (text.StartsWith("\n", StringComparison.Ordinal)) text = text[1..];
-            controls.Add(new Control("textarea", a.GetValueOrDefault("id"), name, "textarea", WebUtility.HtmlDecode(text), false, null));
+            string value = a.TryGetValue("value", out string? attribute) ? attribute : WebUtility.HtmlDecode(text);
+            controls.Add(new Control("textarea", a.GetValueOrDefault("id"), name, "textarea", value, false, null));
         }
 
         foreach (Control control in controls)
@@ -129,7 +137,7 @@ internal sealed class HtmlPage
         {
             if (!Attributes(span.Groups[1].Value).TryGetValue("id", out string? id)) continue;
             if (id.Contains("_gv", StringComparison.Ordinal)) continue;     // inside a grid: read with the grid
-            labels[Key(id)] = WebUtility.HtmlDecode(span.Groups[2].Value);
+            labels[Key(id)] = WebUtility.HtmlDecode(LineBreakPattern.Replace(span.Groups[2].Value, "<br />"));
         }
         if (labels.Count > 0) shown["labels"] = Object(labels);
 
@@ -165,7 +173,7 @@ internal sealed class HtmlPage
         var grids = new JsonObject();
         foreach (Match table in TablePattern.Matches(Html))
         {
-            if (!Attributes(table.Groups[1].Value).TryGetValue("id", out string? id) || !id.StartsWith(ContentPrefix + "gv", StringComparison.Ordinal))
+            if (!Attributes(table.Groups[1].Value).TryGetValue("id", out string? id) || !Key(id).StartsWith("gv", StringComparison.Ordinal))
                 continue;
             var rows = new JsonArray();
             var classes = new List<string>();
@@ -205,9 +213,13 @@ internal sealed class HtmlPage
         var attributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (Match a in AttributePattern.Matches(text))
             attributes.TryAdd(a.Groups[1].Value, WebUtility.HtmlDecode(a.Groups[2].Value));
-        // Attributes written without a value, such as checked or selected.
-        foreach (string flag in new[] { "checked", "selected" })
-            if (Regex.IsMatch(text, @"(^|\s)" + flag + @"(\s|/|$)", Options)) attributes.TryAdd(flag, flag);
+        // Attributes written without a value: checked or selected, and an empty value as Blazor writes it.
+        foreach (Match bare in BarePattern.Matches(QuotedPattern.Replace(text, "\"\"")))
+        {
+            string name = bare.Groups[1].Value;
+            bool flag = name.Equals("checked", StringComparison.OrdinalIgnoreCase) || name.Equals("selected", StringComparison.OrdinalIgnoreCase);
+            attributes.TryAdd(name, flag ? name : "");
+        }
         return attributes;
     }
 

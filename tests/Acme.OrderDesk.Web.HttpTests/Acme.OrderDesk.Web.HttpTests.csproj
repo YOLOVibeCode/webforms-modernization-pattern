@@ -25,7 +25,10 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Acme.OrderDesk.Testing" />
     <None Include="..\golden\**\*" LinkBase="golden" />
+    <!-- Reading, describing and comparing what a case did; the new front end's tests use them too. -->
+    <Compile Include="..\Shared\Golden\*.cs" LinkBase="Golden" />
   </ItemGroup>
 
 </Project>

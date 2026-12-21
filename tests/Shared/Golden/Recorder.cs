@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 /// <summary>
 /// Collects what the site did in each case. With GOLDEN_RECORD=1 the run writes complete golden

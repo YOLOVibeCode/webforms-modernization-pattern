@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Phase 4. The new front end: a Blazor Web App on .NET 10, one page for each page of the Web Forms
+    site, at the same address. Each page is markup and bindings over a view model from
+    Acme.OrderDesk.ViewModels; the rules are the business library's, reached through the same
+    adapters the Web Forms site uses. This project wires them together (Hosting) and writes
+    numbers, dates and weights with the shared libraries (Text).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Acme.OrderDesk.App</RootNamespace>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- The footer shows the version, as Site.Master does: the application is OrderDesk 3.2. -->
+    <Version>3.2.0</Version>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The provider, and the version, the Web Forms site uses. -->
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Acme.OrderDesk.ViewModels\Acme.OrderDesk.ViewModels.csproj" />
+    <ProjectReference Include="..\Acme.OrderDesk.Adapters\Acme.OrderDesk.Adapters.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Acme.OrderDesk.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A new database is made from the same scripts as the Web Forms site's. -->
+    <None Include="..\..\database\schema.sql;..\..\database\seed.sql" LinkBase="database" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

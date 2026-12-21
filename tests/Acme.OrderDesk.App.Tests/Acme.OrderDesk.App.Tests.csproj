@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Phase 4. Tests of the new front end. The golden journeys play every case in tests/golden
+    against the app's pages, rendered by bUnit over the app's own services and a database made
+    from the same scripts, and compare what the pages show and store with what the Web Forms site
+    showed and stored. They need System.Data.SQLite's native library, which has none for an
+    ARM Mac, so they run in CI. The page tests use fakes of the business library, and run anywhere.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Acme.OrderDesk.App.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- The app's settings: the tests run the app's code in this program, which reads its own config file. -->
+    <AppConfig>..\..\src\Acme.OrderDesk.App\App.config</AppConfig>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageReference Include="bunit" Version="2.15.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+    <!-- bUnit brings 10.0.13, which has a high severity advisory (GHSA-rqwp-67g9-2w53), fixed in 10.0.16. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Acme.OrderDesk.App\Acme.OrderDesk.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Bunit" />
+    <Using Include="Acme.OrderDesk.Business" />
+    <Using Include="Acme.OrderDesk.Testing" />
+    <!-- The same reading, describing and comparing as the HTTP suite's. -->
+    <Compile Include="..\Shared\Golden\*.cs" LinkBase="Golden" />
+    <None Include="..\golden\**\*" LinkBase="golden" />
+    <!-- What the business library answers in the golden cases, as the view model tests fake it. -->
+    <Compile Include="..\Acme.OrderDesk.ViewModels.Tests\Fakes\DashboardFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderListFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderDetailFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderEntryFakes.cs" LinkBase="Fakes" />
+  </ItemGroup>
+
+</Project>

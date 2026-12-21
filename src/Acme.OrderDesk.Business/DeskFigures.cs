@@ -17,5 +17,11 @@ namespace Acme.OrderDesk.Business
 
         /// <summary>DASH-3: the change from last month to this month in percent, not rounded; 0 when there were no sales last month.</summary>
         public double Change { get; set; }
+
+        /// <summary>
+        /// DASH-3: <see cref="Change"/> in whole percent. A half goes to the even neighbour, the way
+        /// <see cref="System.Math.Round(double)"/> rounds; a small fall rounds to minus zero.
+        /// </summary>
+        public double ChangeInWholePercent { get; set; }
     }
 }

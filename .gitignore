@@ -14,6 +14,10 @@ src/Acme.OrderDesk.Web/App_Data/*.db
 src/Acme.OrderDesk.Web/App_Data/*.db-journal
 src/Acme.OrderDesk.Web/App_Data/logs/
 src/Acme.OrderDesk.Web/App_Data/mail/
+# copied from database/ by every build
+src/Acme.OrderDesk.Web/App_Data/*.sql
+# what the new front end creates when it runs on its own database
+src/Acme.OrderDesk.App/App_Data/
 
 # macOS
 .DS_Store

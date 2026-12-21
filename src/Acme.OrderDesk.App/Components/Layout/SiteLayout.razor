@@ -1,0 +1,47 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject ShellViewModel Shell
+
+<div class="header">
+    <span class="brand">Acme OrderDesk</span>
+    <a href="Default.aspx">Dashboard</a>
+    <a href="Orders.aspx">Orders</a>
+    <a href="OrderEntry.aspx">New order</a>
+    <span class="role">Acting as
+        <select id="ddlRole" name="ddlRole" @bind="Shell.Role">
+            @foreach (string role in Shell.Roles)
+            {
+                <option value="@role">@role</option>
+            }
+        </select>
+    </span>
+</div>
+<div class="content" @key="page">
+    <LoggedErrorBoundary>
+        <ChildContent>@Body</ChildContent>
+        <ErrorContent><p class="error">Something went wrong. It has been written to the log.</p></ErrorContent>
+    </LoggedErrorBoundary>
+</div>
+<div class="footer">
+    <span id="lblFooter">@Shell.Footer</span>
+</div>
+
+@code {
+    // A Web Forms page started afresh with each request. Here each address the user goes to, and
+    // each change of role (the master page redirected to the same address), makes a new page and
+    // a new view model.
+    private int page;
+
+    protected override void OnInitialized() => Shell.RoleSwitched += Restart;
+
+    // The router hands the layout the page again on every navigation, to the same address too.
+    protected override void OnParametersSet() => page++;
+
+    private void Restart(object? sender, EventArgs e)
+    {
+        page++;
+        StateHasChanged();
+    }
+
+    public void Dispose() => Shell.RoleSwitched -= Restart;
+}

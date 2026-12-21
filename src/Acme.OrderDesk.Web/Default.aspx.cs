@@ -21,8 +21,7 @@ namespace Acme.OrderDesk.Web
             }
             else
             {
-                double change = figures.Change;
-                lblTrend.Text = (change > 0 ? "+" : "") + Math.Round(change).ToString() + "% vs last month";
+                lblTrend.Text = (figures.Change > 0 ? "+" : "") + figures.ChangeInWholePercent.ToString() + "% vs last month";
             }
 
             // credit watch: who is close to, or over, their limit
