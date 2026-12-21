@@ -15,7 +15,7 @@ public sealed class SmokeTests(AppHost host)
             .WithWebHostBuilder(builder => builder.UseSetting("DataRoot", host.Root));
         using HttpClient client = app.CreateClient();
 
-        foreach (string page in new[] { "/", "/Default.aspx" })
+        foreach (string page in new[] { "/", "/Default.aspx", "/Orders.aspx", "/OrderDetail.aspx?id=1", "/OrderEntry.aspx" })
         {
             using HttpResponseMessage response = await client.GetAsync(page, Xunit.TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

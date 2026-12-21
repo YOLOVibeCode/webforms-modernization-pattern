@@ -19,6 +19,19 @@ public sealed class GoldenJourneys(AppHost host)
         }
     }
 
+    /// <summary>Phase 4 is done when every page has a counterpart: no golden case may be skipped for want of one.</summary>
+    [Fact]
+    public void Every_page_the_golden_cases_go_to_is_here()
+    {
+        string[] missing = Golden.CaseFiles
+            .SelectMany(file => Golden.Load(file)["cases"]!.AsArray())
+            .SelectMany(golden => AppCaseRunner.PagesMissing(golden!["steps"]!.AsArray()))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.Empty(missing);
+    }
+
     [Theory]
     [MemberData(nameof(All))]
     public void Case(string file, int index)
