@@ -3985,7 +3985,7 @@
               "to": "orders@bakerandsons.example",
               "subject": "Order {order 1} received",
               "contentType": "text/html; charset=us-ascii",
-              "body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>1</td><td>$129..00</td></tr></table><p>Merchandise $129.00<br />Discount $12.90<br />Shipping $14.95<br />Tax $10.81<br /><b>Total $141.86</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+              "body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>1</td><td>$129.00</td></tr></table><p>Merchandise $129.00<br />Discount $12.90<br />Shipping $14.95<br />Tax $10.81<br /><b>Total $141.86</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
             }
           ],
           "log": ["{stamp} [INFO] Clerk: Order {order 1} saved for customer 1: $141.86, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 1} received' to orders@bakerandsons.example"],
@@ -4480,7 +4480,7 @@
               "to": "ap@oak-ridge-tools.example",
               "subject": "Order {order 1} received",
               "contentType": "text/html; charset=us-ascii",
-              "body": "<p>Hello Oak-Ridge Tools,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1002 Deck Screw #8 (5 lb pail)</td><td>1</td><td>$24..99</td></tr></table><p>Merchandise $24.99<br />Discount $0.00<br />Shipping FREE<br />Tax $2.22<br /><b>Total $27.21</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+              "body": "<p>Hello Oak-Ridge Tools,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1002 Deck Screw #8 (5 lb pail)</td><td>1</td><td>$24.99</td></tr></table><p>Merchandise $24.99<br />Discount $0.00<br />Shipping FREE<br />Tax $2.22<br /><b>Total $27.21</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
             }
           ],
           "log": ["{stamp} [INFO] Clerk: Order {order 1} saved for customer 3: $27.21, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 1} received' to ap@oak-ridge-tools.example"],
@@ -5963,7 +5963,7 @@
               "to": "orders@bakerandsons.example",
               "subject": "Order {order 1} received",
               "contentType": "text/html; charset=us-ascii",
-              "body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>2</td><td>$258..00</td></tr></table><p>Merchandise $258.00<br />Discount $18.06<br />Shipping $14.95<br />Tax $21.03<br /><b>Total $275.92</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+              "body": "<p>Hello Baker & Sons Hardware,</p><p>Thank you for order <b>{order 1}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>TL-2001 Cordless Drill 18V</td><td>2</td><td>$258.00</td></tr></table><p>Merchandise $258.00<br />Discount $18.06<br />Shipping $14.95<br />Tax $21.03<br /><b>Total $275.92</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
             }
           ],
           "log": ["{stamp} [INFO] Clerk: Order {order 1} saved for customer 1: $275.92, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 1} received' to orders@bakerandsons.example"],
@@ -14462,7 +14462,7 @@
               "to": "ap@oak-ridge-tools.example",
               "subject": "Order {order 2} received",
               "contentType": "text/html; charset=us-ascii",
-              "body": "<p>Hello Oak-Ridge Tools,</p><p>Thank you for order <b>{order 2}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1002 Deck Screw #8 (5 lb pail)</td><td>1</td><td>$24..99</td></tr></table><p>Merchandise $24.99<br />Discount $0.00<br />Shipping $7.95<br />Tax $2.92<br /><b>Total $35.86</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
+              "body": "<p>Hello Oak-Ridge Tools,</p><p>Thank you for order <b>{order 2}</b>, placed {stamp}.</p><table border=\"1\" cellpadding=\"4\"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr><tr><td>HW-1002 Deck Screw #8 (5 lb pail)</td><td>1</td><td>$24.99</td></tr></table><p>Merchandise $24.99<br />Discount $0.00<br />Shipping $7.95<br />Tax $2.92<br /><b>Total $35.86</b></p><p>It ships {date}.</p><p>Acme Supply Co.</p>\r\n"
             }
           ],
           "log": ["{stamp} [INFO] Clerk: Order {order 2} saved for customer 3: $35.86, NEW", "{stamp} [INFO] Clerk: Mailed 'Order {order 2} received' to ap@oak-ridge-tools.example"],
