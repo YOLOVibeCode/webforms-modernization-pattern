@@ -60,7 +60,7 @@ clone. CI also packs each library as a NuGet package, because in a real company 
 internal feed.
 
 The database is a SQLite file created under `App_Data` on first run, with demo data dated relative
-to that day.
+to that day. The scripts it is made from are in `database/`.
 
 ## The pages
 
