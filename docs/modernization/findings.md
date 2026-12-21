@@ -395,7 +395,8 @@ Windows' sort version on that machine was 394498 (00000001-57ee-1e5c-00b4-d0000b
 The prompt's first step adds `net10.0` to the test project alone and expects the build to fail.
 It built, with warning NU1702: NuGet took the .NET Framework build of the business library for the
 .NET 10 tests, and they ran against it. Red came from running the tests, not from building them.
-The business library then built for .NET 10 with no change to its source and no warning.
+The business library then built for .NET 10 with no change to its source and no warning. The
+prompt now makes NU1702 an error in that step, and the build fails as it says.
 
 ### 2. Where the runtimes differ and the .NET 10 build gives the .NET Framework answer
 
