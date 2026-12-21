@@ -98,8 +98,8 @@ Framework gave (`findings.md`, Phase 3, 2). The .NET Framework build runs as bef
 ## Phase 4
 
 The Web Forms site is unchanged. These entries are where the new front end answers differently
-from it on purpose. Both came with the first page (commit 6540d53): the new front end never had
-the old answer.
+from it on purpose. The first two came with the first page (commit 6540d53): the new front end
+never had the old answer. The third was approved by the repository owner after the last page.
 
 ### 1. An error shows a short message, not the exception
 
@@ -119,3 +119,13 @@ promo message, the action and error texts. Blazor encodes every text it shows. A
 and one no page shows: request validation, which the new front end keeps (`findings.md`, Phase 4,
 2), refuses text with markup before it is saved, so no stored text reads differently. The golden
 journeys compare the decoded texts of both front ends and match.
+
+### 3. The role belongs to the connection, not the session
+
+The Web Forms site kept the acting role in the session, so every tab of a browser shared it and a
+reload kept it, for 30 minutes after the last request. The new front end keeps it for the
+connection: each tab has its own, and a reload or a new tab starts as Clerk. Approved by the
+repository owner on 2026-12-20, for the same reason the site never checked it: the drop-down only
+stands in for signing in, and no page loses anything by it.
+
+Tests: `PageTests.Switching_role_starts_the_order_again`, `ShellViewModelTests.Everyone_starts_as_clerk`.

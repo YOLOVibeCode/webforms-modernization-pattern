@@ -37,7 +37,11 @@ namespace Acme.Common
                     {
                         client.Host = AppConfig.Get("Mail.Host", "localhost");
                     }
+#if NETFRAMEWORK
                     client.Send(message);
+#else
+                    PickupFile.Send(client, message);
+#endif
                 }
             }
 

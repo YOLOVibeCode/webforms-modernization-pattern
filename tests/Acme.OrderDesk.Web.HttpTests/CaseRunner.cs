@@ -170,7 +170,7 @@ internal sealed class CaseRunner : IDisposable
             .Where(f => !before.Contains(f))
             .OrderBy(f => new FileInfo(f).LastWriteTimeUtc)
             .ThenBy(f => f, StringComparer.Ordinal)
-            .Select(f => (JsonNode)Mail.Read(f, dotsDoubled: true))
+            .Select(f => (JsonNode)Mail.Read(f))
             .ToArray());
 
     private Dictionary<string, long> LogLengths() =>

@@ -57,6 +57,7 @@ starting point, before any phase.
 | `tests/Acme.OrderDesk.ViewModels.Tests` | The view models with fakes, the expected text taken from the golden cases. |
 | `tests/Acme.OrderDesk.App.Tests` | The new front end: every golden case played against its pages, the pages over fakes, and a smoke test. |
 | `tests/Shared/Golden` | Reading a page, normalizing it and comparing it with a golden case: shared by the HTTP suite and the new front end's tests. |
+| `tools/nls` | The recorder and the programs that made `LegacyTextOrder.txt` (Phase 3), for making it again. Not built or run by CI. |
 | `tests/Recorded` | Answers written by .NET Framework 4.8 that the tests compare with: number text, a whole code page, the en-US culture, the order of text, upper case. |
 | `docs/modernization` | What each phase found (`findings.md`), what was changed on purpose (`behavior-changes.md`), and what each page shows and does in both front ends (`pages.md`). |
 | `prompts/` | The rules and the prompt for each phase of the pattern. |

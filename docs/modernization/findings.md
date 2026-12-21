@@ -235,7 +235,8 @@ before these reach a feed. That is a release decision; nothing in this repositor
 - **White space.** `TextUtil.FirstLine` trims the same 24 code units (`ComparisonTests`).
 - **Mail.** The whole `.eml` file is the same apart from the `Date` line: headers, encoding of
   text that is not ASCII, line wrapping. `MailerTests` (first three). Not when a line of the body
-  starts with a dot, which none of these bodies did: Phase 2, 5.
+  starts with a dot, which none of these bodies did: Phase 2, 5. The .NET 10 build writes that dot
+  as .NET Framework does now.
 - **Decimal arithmetic.** Every `MoneyTests` case: rounding of halves, the scale a result keeps,
   overflow.
 - **The database.** `DatabaseTests` and `DbInstallerTests` against System.Data.SQLite 1.0.119, on
@@ -363,12 +364,16 @@ suite decoded the body but left the doubled dot in. It now takes the dot off, as
 does, and CI recorded the bodies again: four of them changed, each by one dot.
 `Mail.Read` in the HTTP suite.
 
-**A dot that starts a line of a mail file: .NET Framework writes it twice, .NET 10 once.** The
-file .NET Framework writes holds the message as SMTP sends it; the one .NET 10 writes holds the
+**A dot that starts a line of a mail file: .NET Framework writes it twice, .NET 10 wrote it once.**
+The file .NET Framework writes holds the message as SMTP sends it; the one .NET 10 wrote held the
 message as a mail server delivers it. Which one reaches a customer depends on the service that
-reads the pickup folder, which this repository does not have. A person decides whether the
-.NET 10 build of `Mailer` should double the dot as before. Until then it does not.
-`MailerTests.A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10`.
+reads the pickup folder, which this repository does not have. The repository owner decided that the
+.NET 10 build writes the file as .NET Framework does, and it does: `Mailer` writes the message in a
+folder of its own inside the pickup folder, doubles the dot, and moves the file in, so a mail server
+never sees it half-done (`PickupFile`, in the .NET 10 build only). The .NET Framework build is
+unchanged. `MailerTests.A_dot_that_starts_a_line_is_doubled` (both targets) and
+`MailerTests.Nothing_but_the_message_is_left_in_the_pickup_folder`. The mail readers of both
+front ends' tests now take the first dot off every file, as a mail server does.
 
 ## Phase 3: the business library on .NET Framework 4.8 and .NET 10
 
@@ -571,16 +576,16 @@ inventory listed it. The new front end does each one in a view model, with a tes
   model hands the file to `IFileDownload`, which the app sends to the browser with a few lines of
   JavaScript (`wwwroot/download.js`). The journeys compare the file: type, name, size and lines.
 
-### 3. Differences that stay, for the repository owner to decide
+### 3. Differences that stay
 
 - **The role belongs to the connection, not the session.** The Web Forms site kept the role and
   the order being entered in the session: every tab of a browser shared them, a reload kept them,
   and they lasted 30 minutes after the last request. The new front end keeps them for the
   connection (`IActingRole`, `IOrderEntryCart`, scoped services): each tab has its own, and a
   reload or a new tab starts as Clerk. The order entry page made its order new on every visit
-  anyway, so only the role shows the difference. Keeping it across reloads would need it stored in
-  the browser; as the role is the site's stand-in for signing in, real sign-in may be the better
-  answer.
+  anyway, so only the role shows the difference. The repository owner decided to keep it so: the
+  drop-down is only the site's stand-in for signing in, and no page loses anything
+  (`behavior-changes.md`, Phase 4, 3).
 - **The error page.** The site sent every user the exception and its stack trace
   (`customErrors mode="Off"`). The new front end shows "Something went wrong. It has been written
   to the log." and logs the error as `Global.asax` did: `behavior-changes.md`, Phase 4.
