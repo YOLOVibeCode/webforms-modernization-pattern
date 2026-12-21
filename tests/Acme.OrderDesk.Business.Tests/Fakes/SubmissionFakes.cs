@@ -101,19 +101,35 @@ namespace Acme.OrderDesk.Business.Tests.Fakes
         }
     }
 
-    /// <summary>Money and times as the site writes them under en-US.</summary>
+    /// <summary>
+    /// Money and times as the site writes them under en-US: <c>Money.Format</c> and
+    /// <c>TextUtil.Stamp</c> in Acme.Common, which use the current culture. The patterns are written
+    /// out as .NET Framework 4.8 has them, because the platform's own en-US is not the same on
+    /// .NET 10 (findings.md, Phase 1, 1.2): on Linux it puts a narrow no-break space before AM and
+    /// PM. A .NET 10 host installs Acme.Common's LegacyCulture, which this project does not reference.
+    /// </summary>
     internal sealed class SiteTextEnUs : IMoneyText, IStampText
     {
-        private static readonly CultureInfo EnUs = CultureInfo.GetCultureInfo("en-US");
+        private static readonly NumberFormatInfo Dollars = new NumberFormatInfo
+        {
+            CurrencySymbol = "$",
+            CurrencyDecimalDigits = 2,
+            CurrencyDecimalSeparator = ".",
+            CurrencyGroupSeparator = ",",
+            CurrencyGroupSizes = new[] { 3 },
+            CurrencyPositivePattern = 0,    // $n
+            CurrencyNegativePattern = 0,    // ($n)
+        };
 
         public string Format(decimal amount)
         {
-            return amount.ToString("C", EnUs);
+            return amount.ToString("C", Dollars);
         }
 
         public string Stamp(DateTime value)
         {
-            return value.ToString("g", EnUs);
+            // en-US "g": the short date, a space, the short time, a space, AM or PM.
+            return value.ToString("M/d/yyyy h:mm tt", CultureInfo.InvariantCulture);
         }
     }
 }

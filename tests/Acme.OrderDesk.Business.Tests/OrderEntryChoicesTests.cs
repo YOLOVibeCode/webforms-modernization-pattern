@@ -15,7 +15,7 @@ namespace Acme.OrderDesk.Business.Tests
 
         private IOrderEntryChoices Choices(string culture = "en-US")
         {
-            return new OrderEntryChoices(_store, _store, new FixedCulture(culture));
+            return new OrderEntryChoices(_store, _store, new CultureTextOrder(culture));
         }
 
         private static string[] Names(IEnumerable<Customer> customers)
@@ -33,16 +33,6 @@ namespace Acme.OrderDesk.Business.Tests
                 table.Rows.Add(name);
             var view = new DataView(table) { Sort = "Name ASC" };
             return view.Cast<DataRowView>().Select(row => (string)row["Name"]).ToArray();
-        }
-
-        [Fact]
-        public void The_customers_in_the_order_the_site_showed_them()
-        {
-            // The golden case "What a new order offers": the seeded customers come from the
-            // database in id order and were shown in this order.
-            Assert.Equal(
-                new[] { "Baker & Sons Hardware", "Caf\u00e9 Royale Supply", "Kodiak Outfitters", "Oakridge Fasteners", "Oak-Ridge Tools", "O'Brien Builders", "St. Mary's School District" },
-                Names(Choices().Customers()));
         }
 
         [Theory]

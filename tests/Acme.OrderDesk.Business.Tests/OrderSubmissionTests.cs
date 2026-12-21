@@ -42,7 +42,7 @@ namespace Acme.OrderDesk.Business.Tests
             var submission = new OrderSubmission(
                 new CustomersInMemory(),
                 _stock,
-                new SavedOrderPricing(new TierDiscounts(percentages), percentages, new HistoryInMemory(), new ShippingRates(), new TaxRates(), culture),
+                new SavedOrderPricing(new TierDiscounts(percentages), percentages, new HistoryInMemory(), new ShippingRates(), new TaxRates(), new CultureUpperCase()),
                 new CreditCheck(new BalancesInMemory()),
                 new OrderNumbers(_sequences, culture),
                 _orders,

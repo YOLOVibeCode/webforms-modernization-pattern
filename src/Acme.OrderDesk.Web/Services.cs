@@ -12,6 +12,8 @@ namespace Acme.OrderDesk.Web
         // the adapters
         private static readonly MoneyArithmetic Money = new MoneyArithmetic();
         private static readonly SiteCulture Culture = new SiteCulture();
+        private static readonly SiteTextOrder TextOrder = new SiteTextOrder();
+        private static readonly SiteUpperCase UpperCase = new SiteUpperCase();
         private static readonly OpenBalances Balances = new OpenBalances();
         private static readonly SystemClock Clock = new SystemClock();
         private static readonly SiteLog SiteLog = new SiteLog();
@@ -37,14 +39,14 @@ namespace Acme.OrderDesk.Web
         public static readonly IOrderNumbers OrderNumbers = new OrderNumbers(new OrderNumberSource(), Culture);
 
         public static readonly ISavedOrderPricing SavedOrderPricing =
-            new SavedOrderPricing(TierDiscounts, Money, History, ShippingRates, TaxRates, Culture);
+            new SavedOrderPricing(TierDiscounts, Money, History, ShippingRates, TaxRates, UpperCase);
 
         // what the pages call
         public static readonly ICartEditor CartEditor = new CartEditor(new ProductLookup(), QuantityBreaks, Culture);
 
         public static readonly ICustomerSummary CustomerSummary = new CustomerSummaries(Customers, Balances);
 
-        public static readonly IOrderEntryChoices OrderEntryChoices = new OrderEntryChoices(new ActiveCustomers(), new ProductsForSale(), Culture);
+        public static readonly IOrderEntryChoices OrderEntryChoices = new OrderEntryChoices(new ActiveCustomers(), new ProductsForSale(), TextOrder);
 
         public static readonly IOrderList OrderList =
             new OrderList(new OrderSearch(), new OrderCsv(), new ListSettings(), Clock, Culture, SiteLog);
@@ -58,7 +60,7 @@ namespace Acme.OrderDesk.Web
         public static readonly IOrderDetails OrderDetails = new OrderDetailsReader(new OrderRecords(), ShipDates, Clock);
 
         public static readonly IOrderQuotes OrderQuotes = new OrderQuotes(
-            Customers, TierDiscounts, Money, History, ShippingRates, TaxRates, Money, ShipDates, CreditCheck, Clock, Culture);
+            Customers, TierDiscounts, Money, History, ShippingRates, TaxRates, Money, ShipDates, CreditCheck, Clock, UpperCase);
 
         public static readonly IOrderSubmission OrderSubmission = new OrderSubmission(
             Customers, new StockCheck(), SavedOrderPricing, CreditCheck, OrderNumbers, new NewOrders(),

@@ -88,3 +88,9 @@ search now hands the text, and the status, to the database as parameters.
   `OrderSearchTests.Search_text_cannot_change_the_statement`,
   `OrderSearchTests.Percent_and_underscore_still_match_any_characters` and
   `OrderCsvTests.The_same_search_as_the_list`.
+
+## Phase 3
+
+None. The business library and its adapters build for .NET 10 as well, and where .NET 10 would
+answer differently, the order of text and upper case, the .NET 10 build gives the answers .NET
+Framework gave (`findings.md`, Phase 3, 2). The .NET Framework build runs as before.

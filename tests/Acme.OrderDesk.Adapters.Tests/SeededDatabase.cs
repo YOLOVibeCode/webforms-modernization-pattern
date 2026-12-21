@@ -17,6 +17,16 @@ namespace Acme.OrderDesk.Adapters.Tests
         internal readonly AppSettingScope Settings = new AppSettingScope();
         internal readonly CultureScope Culture = new CultureScope("en-US");
 
+#if !NETFRAMEWORK
+        // .NET Framework finds the provider through the <system.data> section of the config file
+        // (App.config here, Web.config in the site). .NET 10 has no such list: the host registers
+        // each provider in code, once, before the first connection is opened.
+        static SeededDatabase()
+        {
+            System.Data.Common.DbProviderFactories.RegisterFactory("System.Data.SQLite", System.Data.SQLite.SQLiteFactory.Instance);
+        }
+#endif
+
         protected SeededDatabase()
         {
             AppDomain.CurrentDomain.SetData("DataDirectory", Folder.Path);

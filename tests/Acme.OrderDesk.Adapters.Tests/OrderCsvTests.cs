@@ -9,11 +9,19 @@ namespace Acme.OrderDesk.Adapters.Tests
 {
     public class OrderCsvTests : SeededDatabase
     {
+        // Windows-1252: the ANSI code page of the servers the site runs on (findings.md, Phase 1),
+        // which Encoding.Default is on .NET Framework there. On .NET 10 Encoding.Default is UTF-8.
+#if NETFRAMEWORK
+        private static readonly Encoding Ansi = Encoding.GetEncoding(1252);
+#else
+        private static readonly Encoding Ansi = CodePagesEncodingProvider.Instance.GetEncoding(1252);
+#endif
+
         private readonly IOrderCsv _csv = new OrderCsv();
 
         private string[] Lines(string status, string nameContains)
         {
-            return Encoding.Default.GetString(_csv.Export(status, nameContains)).Split(new[] { "\r\n" }, StringSplitOptions.None);
+            return Ansi.GetString(_csv.Export(status, nameContains)).Split(new[] { "\r\n" }, StringSplitOptions.None);
         }
 
         /// <summary>The ids of the orders in the file: the lines that start a row.</summary>
@@ -41,7 +49,7 @@ namespace Acme.OrderDesk.Adapters.Tests
         public void In_the_server_s_ANSI_code_page()
         {
             byte[] bytes = _csv.Export("APPROVED", "Royale");
-            string text = Encoding.Default.GetString(bytes);
+            string text = Ansi.GetString(bytes);
 
             Assert.Contains("Caf\u00e9 Royale Supply", text);
             Assert.Equal(text.Length, bytes.Length);   // one byte for each character, the \u00e9 too: not UTF-8

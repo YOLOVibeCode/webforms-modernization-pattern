@@ -6,7 +6,8 @@
     configuration, mail, the log, money and text.
   -->
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- One language version for both targets, so the same source means the same thing on each. -->
     <LangVersion>7.3</LangVersion>
     <RootNamespace>Acme.OrderDesk.Adapters</RootNamespace>
     <IsPackable>false</IsPackable>
@@ -16,6 +17,19 @@
     <ProjectReference Include="..\Acme.OrderDesk.Business\Acme.OrderDesk.Business.csproj" />
     <ProjectReference Include="..\Acme.Common\Acme.Common.csproj" />
     <ProjectReference Include="..\Acme.Data\Acme.Data.csproj" />
+  </ItemGroup>
+
+  <!--
+    Two adapters have one implementation for each target. On .NET Framework (Net48) they ask the
+    platform, as the site always has. On .NET 10 (Net10) they give the answers .NET Framework gave,
+    from what was recorded there, because .NET 10 compares and upper-cases text by other rules.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Compile Remove="Net10\**" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
+    <Compile Remove="Net48\**" />
+    <EmbeddedResource Include="Net10\LegacyTextOrder.txt" LogicalName="Acme.OrderDesk.Adapters.LegacyTextOrder.txt" />
   </ItemGroup>
 
 </Project>

@@ -27,11 +27,14 @@ application still working, and leaves tests behind that prove it.
 Two disciplines run through every phase: tests are written first, and interfaces stay small.
 The prompt for each phase is in [`prompts/`](prompts/README.md).
 
-Phase 1 has been run here: `Acme.Common` and `Acme.Data` build for .NET Framework 4.8 and for
-.NET 10 from one source tree, and one test suite runs on both. What it found, including what the
-two runtimes answer differently, is in
-[`docs/modernization/findings.md`](docs/modernization/findings.md). Phases 2 to 4 have not been
-run. The tag `baseline` is the starting point, before any phase.
+Phases 1 to 3 have been run here. `Acme.Common` and `Acme.Data` build for .NET Framework 4.8 and
+for .NET 10 from one source tree (Phase 1). The business rules have left the pages for
+`Acme.OrderDesk.Business`, which reaches the database, the configuration and the rest only
+through small interfaces, implemented in `Acme.OrderDesk.Adapters` (Phase 2). Both of those build
+for .NET Framework 4.8 and .NET 10, and the same tests pass on both (Phase 3). What each phase
+found, including what the two runtimes answer differently, is in
+[`docs/modernization/findings.md`](docs/modernization/findings.md). Phase 4 has not been run. The
+tag `baseline` is the starting point, before any phase.
 
 ## What is in the repository
 
@@ -40,13 +43,17 @@ run. The tag `baseline` is the starting point, before any phase.
 | `src/Acme.OrderDesk.Web` | The Web Forms application: four pages and a master page. Classic project format, .NET Framework 4.8. |
 | `src/Acme.Common` | Shared company library, shipped as the NuGet package `Acme.Common`: configuration, logging, mail, money and text helpers. Builds for .NET Framework 4.8 and .NET 10. |
 | `src/Acme.Data` | Shared company library, shipped as the NuGet package `Acme.Data`: one-line ADO.NET access, CSV export, first-run database setup. Builds for .NET Framework 4.8 and .NET 10. |
+| `src/Acme.OrderDesk.Business` | The business rules, moved out of the pages, behind small interfaces. Only the base class library. Builds for .NET Framework 4.8 and .NET 10. |
+| `src/Acme.OrderDesk.Adapters` | The business library's interfaces to the outside (database, configuration, mail, log, culture), implemented with the two shared libraries. Builds for .NET Framework 4.8 and .NET 10. |
 | `tests/Acme.Common.Tests`, `tests/Acme.Data.Tests` | What the two libraries do today, written down as tests. The same tests run on both targets. |
-| `tests/Recorded` | Answers written by .NET Framework 4.8 that the tests compare with: number text, a whole code page, the en-US culture. |
+| `tests/Acme.OrderDesk.Business.Tests`, `tests/Acme.OrderDesk.Adapters.Tests` | The business rules with fakes, and each adapter against what it wraps, in a database made from the site's scripts. The same tests run on both targets. |
+| `tests/Acme.OrderDesk.Web.HttpTests`, `tests/golden` | The pages pinned over HTTP: cases sent to the running site, and its answers as recorded. |
+| `tests/Recorded` | Answers written by .NET Framework 4.8 that the tests compare with: number text, a whole code page, the en-US culture, the order of text, upper case. |
 | `docs/modernization` | What each phase found (`findings.md`) and what was changed on purpose (`behavior-changes.md`). |
 | `prompts/` | The rules and the prompt for each phase of the pattern. |
 | `scripts/smoke.ps1` | Starts the site under IIS Express and walks the main flows. |
 | `scripts/check-packages.ps1` | Checks what is inside the two library packages. |
-| `.github/workflows/ci.yml` | On Windows: builds, tests the libraries on .NET Framework 4.8, compiles every page, packs the two libraries and runs the smoke test. On Windows and Linux: tests the libraries on .NET 10. |
+| `.github/workflows/ci.yml` | On Windows: builds, tests the libraries on .NET Framework 4.8, compiles every page, packs the two shared libraries, runs the smoke test and pins the site over HTTP. On Windows and Linux: tests the libraries on .NET 10. |
 
 The web application references the two libraries as projects so that the repository runs after a
 clone. CI also packs each library as a NuGet package, because in a real company they arrive from an
@@ -93,6 +100,8 @@ On .NET 10, on any operating system the .NET 10 SDK runs on:
 ```bash
 dotnet test tests/Acme.Common.Tests -f net10.0
 dotnet test tests/Acme.Data.Tests -f net10.0
+dotnet test tests/Acme.OrderDesk.Business.Tests -f net10.0
+dotnet test tests/Acme.OrderDesk.Adapters.Tests -f net10.0
 ```
 
 On .NET Framework 4.8, on Windows:
@@ -100,6 +109,8 @@ On .NET Framework 4.8, on Windows:
 ```powershell
 dotnet test tests\Acme.Common.Tests -f net48
 dotnet test tests\Acme.Data.Tests -f net48
+dotnet test tests\Acme.OrderDesk.Business.Tests -f net48
+dotnet test tests\Acme.OrderDesk.Adapters.Tests -f net48
 ```
 
 System.Data.SQLite 1.0.119 carries its native library for x64 only (Windows, Linux, macOS), so on
