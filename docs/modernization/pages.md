@@ -104,3 +104,21 @@ customer clears the error even when the customer is the same one, as its postbac
 page held no rule: every check, price, discount, tax and shipping charge is the business
 library's. One thing the browser did is now the view model's: a form post sent a line break
 in the notes as CR LF, so the notes are stored that way still (`AsPosted`).
+
+## On every page: what ASP.NET refused before the page ran
+
+ASP.NET checked each posted value before any page's code ran, and answered with its error page:
+a value a list did not offer (event validation), and text with a "<" before a letter, "!", "/"
+or "?", or a "&#" (request validation), in a field or in the address. No page asked for either,
+and the business library relies on both (`findings.md`, Phase 4, 2). The view models make the same
+checks, with `Posted`, before they ask anything of the business library:
+
+| Refuses | Web Forms | New front end |
+| --- | --- | --- |
+| A role, status, customer, product or state the list did not offer | event validation | the property's setter: `Roles`, `Statuses`, `Customers`, `Products`, `ShipStates` |
+| Markup in the search, the quantity, the promo code or the notes | request validation, on every postback | each command, before it runs |
+| Markup in the order id of the address | request validation | `OrderDetailViewModel.Load` |
+
+A refusal is an exception, as it was. The page shows "Something went wrong. It has been written to
+the log." and the error is logged; a refused role takes the whole window. `WhatTheSiteRefuses`, in
+the HTTP suite, shows the Web Forms side.
