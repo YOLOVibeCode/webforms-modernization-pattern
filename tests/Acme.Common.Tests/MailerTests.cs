@@ -76,22 +76,30 @@ namespace Acme.Common.Tests
             Recorded.Equal(expected, ReadTheOnlyMessage("mail-plain.eml"), "mail-plain.masked.eml");
         }
 
-        // The file holds the message the way SMTP sends it. .NET Framework doubles a dot that starts a
-        // line, as SMTP does (RFC 5321, 4.5.2), and a mail server takes the first dot off again. .NET 10
-        // writes the dot once. A long line is wrapped after 65 characters, so whether a dot starts a
-        // line depends on everything before it in the body, such as how long a time is.
+        // The file holds the message the way SMTP sends it: a dot that starts a line is doubled
+        // (RFC 5321, 4.5.2), and a mail server takes the first dot off again. .NET Framework does it as
+        // it writes the file. .NET 10 does not, so Mailer does it there, and both write the same file.
+        // A long line is wrapped after 65 characters, so whether a dot starts a line depends on
+        // everything before it in the body, such as how long a time is.
         [Fact]
-        public void A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10()
+        public void A_dot_that_starts_a_line_is_doubled()
         {
             Mailer.Send("pat@customer.example", "A wrapped line", new string('x', 65) + ".99</td>");
 
             string message = ReadTheOnlyMessage("mail-dot.eml");
             string body = message.Substring(message.IndexOf("\r\n\r\n", StringComparison.Ordinal) + 4);
-#if NETFRAMEWORK
             Assert.Equal(new string('x', 65) + "=\r\n..99</td>\r\n", body);
-#else
-            Assert.Equal(new string('x', 65) + "=\r\n.99</td>\r\n", body);
-#endif
+        }
+
+        // On .NET 10 the message is written in a folder of its own first, so that no mail server sees
+        // the file before its dots are doubled. Nothing of that is left behind.
+        [Fact]
+        public void Nothing_but_the_message_is_left_in_the_pickup_folder()
+        {
+            Mailer.Send("pat@customer.example", "Hello", "<p>Hello.</p>");
+
+            Assert.Single(Directory.GetFiles(_pickup.Path, "*.eml"));
+            Assert.Empty(Directory.GetDirectories(_pickup.Path));
         }
 
         [Fact]

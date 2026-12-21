@@ -235,7 +235,8 @@ before these reach a feed. That is a release decision; nothing in this repositor
 - **White space.** `TextUtil.FirstLine` trims the same 24 code units (`ComparisonTests`).
 - **Mail.** The whole `.eml` file is the same apart from the `Date` line: headers, encoding of
   text that is not ASCII, line wrapping. `MailerTests` (first three). Not when a line of the body
-  starts with a dot, which none of these bodies did: Phase 2, 5.
+  starts with a dot, which none of these bodies did: Phase 2, 5. The .NET 10 build writes that dot
+  as .NET Framework does now.
 - **Decimal arithmetic.** Every `MoneyTests` case: rounding of halves, the scale a result keeps,
   overflow.
 - **The database.** `DatabaseTests` and `DbInstallerTests` against System.Data.SQLite 1.0.119, on
@@ -363,12 +364,16 @@ suite decoded the body but left the doubled dot in. It now takes the dot off, as
 does, and CI recorded the bodies again: four of them changed, each by one dot.
 `Mail.Read` in the HTTP suite.
 
-**A dot that starts a line of a mail file: .NET Framework writes it twice, .NET 10 once.** The
-file .NET Framework writes holds the message as SMTP sends it; the one .NET 10 writes holds the
+**A dot that starts a line of a mail file: .NET Framework writes it twice, .NET 10 wrote it once.**
+The file .NET Framework writes holds the message as SMTP sends it; the one .NET 10 wrote held the
 message as a mail server delivers it. Which one reaches a customer depends on the service that
-reads the pickup folder, which this repository does not have. A person decides whether the
-.NET 10 build of `Mailer` should double the dot as before. Until then it does not.
-`MailerTests.A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10`.
+reads the pickup folder, which this repository does not have. The repository owner decided that the
+.NET 10 build writes the file as .NET Framework does, and it does: `Mailer` writes the message in a
+folder of its own inside the pickup folder, doubles the dot, and moves the file in, so a mail server
+never sees it half-done (`PickupFile`, in the .NET 10 build only). The .NET Framework build is
+unchanged. `MailerTests.A_dot_that_starts_a_line_is_doubled` (both targets) and
+`MailerTests.Nothing_but_the_message_is_left_in_the_pickup_folder`. The mail readers of both
+front ends' tests now take the first dot off every file, as a mail server does.
 
 ## Phase 3: the business library on .NET Framework 4.8 and .NET 10
 

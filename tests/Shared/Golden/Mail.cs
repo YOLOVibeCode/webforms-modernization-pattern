@@ -14,20 +14,19 @@ internal static class Mail
     private static readonly Regex LeadingDot = new(@"^\.", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
     /// <param name="path">The .eml file.</param>
-    /// <param name="dotsDoubled">True for a file .NET Framework wrote, which doubles a dot that starts a line.</param>
-    public static JsonObject Read(string path, bool dotsDoubled)
+    public static JsonObject Read(string path)
     {
         string text = File.ReadAllText(path, Encoding.Latin1);
         int split = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
         string head = split < 0 ? text : text[..split];
         string body = split < 0 ? "" : text[(split + 4)..];
 
-        // The site writes the file as SMTP sends a message: .NET Framework doubles a dot that starts
-        // a line (RFC 5321, 4.5.2), and a mail server takes the first dot off again. So does this
-        // reader. Where a line starts depends on where a long line of the body was wrapped, and that
-        // moves with the length of the time written in the body, so a dot left doubled moved with
-        // the time of day. .NET 10 does not double the dot, so a file it wrote is read as it is.
-        if (dotsDoubled) body = LeadingDot.Replace(body, "");
+        // The site writes the file as SMTP sends a message, on .NET Framework and on .NET 10 alike:
+        // a dot that starts a line is doubled (RFC 5321, 4.5.2), and a mail server takes the first
+        // dot off again. So does this reader. Where a line starts depends on where a long line of the
+        // body was wrapped, and that moves with the length of the time written in the body, so a dot
+        // left doubled moved with the time of day.
+        body = LeadingDot.Replace(body, "");
 
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? last = null;
