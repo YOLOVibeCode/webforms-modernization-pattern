@@ -1,0 +1,101 @@
+@page "/OrderEntry.aspx"
+@inherits ViewModelPage<OrderEntryViewModel>
+
+<PageTitle>New order</PageTitle>
+
+<h1>New order</h1>
+<span id="lblError" class="error">@Vm.Error</span>
+@if (!Vm.Submitted)
+{
+    <div id="pnlEntry">
+        <fieldset>
+            <legend>Customer</legend>
+            <select id="ddlCustomer" name="ddlCustomer" @bind="Vm.CustomerId">
+                @foreach (Choice choice in Vm.Customers)
+                {
+                    <option value="@choice.Value">@choice.Text</option>
+                }
+            </select>
+            <span id="lblCustomerInfo" class="hint">@Vm.CustomerInfo</span>
+        </fieldset>
+        <fieldset>
+            <legend>Lines</legend>
+            <select id="ddlProduct" name="ddlProduct" @bind="Vm.ProductId">
+                @foreach (Choice choice in Vm.Products)
+                {
+                    <option value="@choice.Value">@choice.Text</option>
+                }
+            </select>
+            Qty
+            <input type="text" id="txtQuantity" name="txtQuantity" style="width:50px;" @bind="Vm.Quantity" />
+            <input type="button" id="btnAdd" value="Add line" @onclick="() => Vm.AddLineCommand.Execute(null)" />
+            <table id="gvCart" class="grid">
+                @if (Vm.CartLines.Count == 0)
+                {
+                    <tr><td colspan="7">No lines yet.</td></tr>
+                }
+                else
+                {
+                    <tr><th>SKU</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Qty break %</th><th>Line total</th><th></th></tr>
+                    @for (int i = 0; i < Vm.CartLines.Count; i++)
+                    {
+                        int line = i;
+                        CartLineText row = Vm.CartLines[i];
+                        <tr><td>@row.Sku</td><td>@row.Name</td><td>@row.Quantity</td><td>@row.UnitPrice</td><td>@row.DiscountPct</td><td>@row.LineTotal</td><td><button type="button" @onclick="() => Vm.RemoveLineCommand.Execute(line)">Remove</button></td></tr>
+                    }
+                }
+            </table>
+            <span id="lblWeight" class="hint">@Vm.Weight</span>
+        </fieldset>
+        <fieldset>
+            <legend>Shipping and promo</legend>
+            Ship to
+            <select id="ddlShipState" name="ddlShipState" @bind="Vm.ShipState">
+                @foreach (string state in Vm.ShipStates)
+                {
+                    <option value="@state">@state</option>
+                }
+            </select>
+            <input type="checkbox" id="chkRush" name="chkRush" @bind="Vm.Rush" /><label for="chkRush">Rush (+$15.00)</label>
+            Promo code
+            <input type="text" id="txtPromo" name="txtPromo" style="width:100px;" @bind="Vm.Promo" />
+            <br />
+            Notes<br />
+            <textarea id="txtNotes" name="txtNotes" rows="3" cols="60" @bind="Vm.Notes"></textarea>
+        </fieldset>
+        <input type="button" id="btnCalculate" value="Calculate" @onclick="() => Vm.CalculateCommand.Execute(null)" />
+        <input type="button" id="btnSubmit" value="Submit order" @onclick="() => Vm.SubmitCommand.Execute(null)" />
+    </div>
+}
+@if (Vm.TotalsVisible)
+{
+    <div id="pnlTotals" class="totals">
+        <h2>Totals</h2>
+        <table>
+            <tr><td>Merchandise</td><td><span id="lblMerchandise">@Vm.Merchandise</span></td></tr>
+            <tr><td>Discount</td><td><span id="lblDiscount">@Vm.Discount</span></td></tr>
+            <tr><td>Shipping</td><td><span id="lblShipping">@Vm.Shipping</span></td></tr>
+            <tr><td>Tax</td><td><span id="lblTax">@Vm.Tax</span></td></tr>
+            <tr class="grand"><td>Total</td><td><span id="lblTotal">@Vm.Total</span></td></tr>
+        </table>
+        <span id="lblPromoMessage" class="hint">@Vm.PromoMessage</span><br />
+        <span id="lblShipDate" class="hint">@Vm.ShipDate</span><br />
+        <span id="lblCredit" class="warning">@Vm.Credit</span>
+    </div>
+}
+@if (Vm.Submitted)
+{
+    <div id="pnlConfirmation" class="confirmation">
+        <span id="lblConfirmation">@Vm.Confirmation</span>
+        <a id="lnkOrder" href="@Vm.OrderLink">View the order</a>
+        | <a href="OrderEntry.aspx">Enter another order</a>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Vm.Load();
+    }
+}

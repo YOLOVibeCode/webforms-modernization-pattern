@@ -41,7 +41,7 @@
     <Compile Include="..\Shared\Golden\*.cs" LinkBase="Golden" />
     <None Include="..\golden\**\*" LinkBase="golden" />
     <!-- What the business library answers in the golden cases, as the view model tests fake it. -->
-    <Compile Include="..\Acme.OrderDesk.ViewModels.Tests\Fakes\DashboardFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderListFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderDetailFakes.cs" LinkBase="Fakes" />
+    <Compile Include="..\Acme.OrderDesk.ViewModels.Tests\Fakes\DashboardFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderListFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderDetailFakes.cs;..\Acme.OrderDesk.ViewModels.Tests\Fakes\OrderEntryFakes.cs" LinkBase="Fakes" />
   </ItemGroup>
 
 </Project>

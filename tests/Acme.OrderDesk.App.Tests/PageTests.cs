@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Acme.OrderDesk.ViewModels;
 using Acme.OrderDesk.ViewModels.Tests.Fakes;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -102,6 +103,83 @@ public class PageTests
         Assert.Equal([(7, "Manager")], business.Approvals);
         Assert.Equal([7, 7, 7], business.Finds);
         Assert.Equal("Order approved.", (string?)browser.Describe(withOptions: false)["labels"]!["lblAction"]);
+    }
+
+    [Fact]
+    public void A_new_order_from_the_form_to_the_confirmation()
+    {
+        var business = new OrderEntryFakes();
+        business.Summary.ShipState = "CA";
+        using var browser = new AppBrowser(services => AddOrderEntry(services, business));
+
+        browser.Open("OrderEntry.aspx");
+        JsonObject opened = browser.Describe(withOptions: true);
+        Assert.Equal("""{"ddlCustomer":"","ddlProduct":"","ddlRole":"Clerk","ddlShipState":"AK"}""", opened["selects"]!.ToJsonString());
+        Assert.Equal("""{"chkRush":"","txtNotes":"","txtPromo":"","txtQuantity":"1"}""", opened["fields"]!.ToJsonString());
+        Assert.Equal("""[["","-- select a product --"],["10","CL-9001 - Paint Tray Set (clearance) ($3.33)"],["1","HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)"]]""", opened["options"]!["ddlProduct"]!.ToJsonString());
+        Assert.Equal("""[["No lines yet."]]""", opened["grids"]!["gvCart"]!["rows"]!.ToJsonString());
+
+        browser.Change("ddlCustomer", "2");
+        browser.Change("ddlProduct", "1");
+        browser.Change("txtQuantity", "2");
+        browser.Click("btnAdd");
+        browser.Check("chkRush", true);
+        browser.Change("txtPromo", "SAVE10");
+        browser.Change("txtNotes", "Ring twice.");
+        browser.Click("btnCalculate");
+        JsonObject calculated = browser.Describe(withOptions: false);
+        Assert.Equal("SILVER tier | credit limit $20,000.00 | open balance $0.00 | TAX EXEMPT", (string?)calculated["labels"]!["lblCustomerInfo"]);
+        Assert.Equal("""{"ddlCustomer":"2","ddlProduct":"1","ddlRole":"Clerk","ddlShipState":"CA"}""", calculated["selects"]!.ToJsonString());
+        Assert.Equal("""{"chkRush":"checked","txtNotes":"Ring twice.","txtPromo":"SAVE10","txtQuantity":"1"}""", calculated["fields"]!.ToJsonString());
+        Assert.Equal("""[["SKU","Item","Qty","Unit price","Qty break %","Line total",""],["TL-2001","Cordless Drill 18V","2","$129.00","0","$258.00","Remove"]]""", calculated["grids"]!["gvCart"]!["rows"]!.ToJsonString());
+        Assert.Equal("$26.28 (6%)", (string?)calculated["labels"]!["lblTax"]);
+        OrderRequest request = Assert.Single(business.Quotes);
+        Assert.Equal((2, "CA", true, "SAVE10"), (request.CustomerId, request.ShipState, request.Rush, request.PromoCode));
+
+        browser.Click("btnSubmit");
+        JsonObject submitted = browser.Describe(withOptions: false);
+        Assert.Equal("Order SO-202612-0008 saved. Total $141.86. Status: NEW.", (string?)submitted["labels"]!["lblConfirmation"]);
+        Assert.Equal(["lblConfirmation", "lblError", "lblFooter"], submitted["labels"]!.AsObject().Select(label => label.Key));
+        Assert.Equal("""{"lnkOrder":"OrderDetail.aspx?id=8"}""", submitted["links"]!.ToJsonString());
+        Assert.Equal("Ring twice.", Assert.Single(business.Drafts).Notes);
+    }
+
+    [Fact]
+    public void Remove_takes_out_the_line_of_its_row()
+    {
+        var business = new OrderEntryFakes();
+        using var browser = new AppBrowser(services => AddOrderEntry(services, business));
+        browser.Open("OrderEntry.aspx");
+        browser.Click("btnAdd");
+        browser.Click("btnAdd");
+
+        browser.ClickInRow("gvCart", 1);
+
+        Assert.Equal(1, Assert.Single(business.Removes).Line);
+        Assert.Equal(2, browser.Describe(withOptions: false)["grids"]!["gvCart"]!["rows"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public void Switching_role_starts_the_order_again()
+    {
+        var business = new OrderEntryFakes();
+        using var browser = new AppBrowser(services => AddOrderEntry(services, business));
+        browser.Open("OrderEntry.aspx");
+        browser.Click("btnAdd");
+
+        browser.Change("ddlRole", "Manager");
+
+        Assert.Equal("""[["No lines yet."]]""", browser.Describe(withOptions: false)["grids"]!["gvCart"]!["rows"]!.ToJsonString());
+        Assert.Equal(0, browser.Services.GetRequiredService<IOrderEntryCart>().Cart.Count);
+    }
+
+    private static void AddOrderEntry(IServiceCollection services, OrderEntryFakes business)
+    {
+        services.AddSingleton<IOrderEntryChoices>(business);
+        services.AddSingleton<ICustomerSummary>(business);
+        services.AddSingleton<ICartEditor>(business);
+        services.AddSingleton<IOrderQuotes>(business);
+        services.AddSingleton<IOrderSubmission>(business);
     }
 
     private static void AddOrderDetail(IServiceCollection services, OrderDetailFakes business)

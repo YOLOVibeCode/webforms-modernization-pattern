@@ -77,3 +77,30 @@ The page held no rule: the flags, the notes and the totals already came from `IO
 
 The page held no rule: who may approve, what may be shipped or cancelled and the fee are the
 business library's, and the dates come with the order from `IOrderDetails`.
+
+## OrderEntry.aspx: a new order
+
+| Shows | Id | From |
+| --- | --- | --- |
+| Why the last action was refused | `lblError` | `OrderEntryViewModel.Error` |
+| The customers, and the chosen one's tier, credit limit, open balance, TAX EXEMPT (ENTRY-1) | `ddlCustomer`, `lblCustomerInfo` | `Customers`, `CustomerId`, `CustomerInfo` |
+| The products as "SKU - name (price)", the quantity | `ddlProduct`, `txtQuantity` | `Products`, `ProductId`, `Quantity` |
+| The lines, each with Remove; how many and their weight (CART-1 to CART-6) | `gvCart`, `lblWeight` | `CartLines`, `Weight` |
+| Ship to, rush, promo code, notes | `ddlShipState`, `chkRush`, `txtPromo`, `txtNotes` | `ShipState`, `Rush`, `Promo`, `Notes` |
+| The totals, the promo's message, the ship date, the credit hold warning (QUOTE-1 to QUOTE-9) | `pnlTotals`: `lblMerchandise` to `lblCredit` | `TotalsVisible`, `Merchandise` to `Credit` |
+| "Order SO-... saved." and a link to it (SUBMIT-1 to SUBMIT-6) | `pnlConfirmation`: `lblConfirmation`, `lnkOrder` | `Submitted`, `Confirmation`, `OrderLink` |
+
+| Does | Web Forms | New front end |
+| --- | --- | --- |
+| Offers the choices and starts a new order when it opens | `Page_Load`, not a postback: `Session["Cart"] = NewCart()` | `Load`: `IOrderEntryCart.Cart = new Cart()` |
+| Shows the customer's terms and selects their home state | `ddlCustomer_SelectedIndexChanged`, an automatic postback | the `CustomerId` setter |
+| Adds a line; the quantity goes back to 1 | `btnAdd_Click` | `AddLineCommand` |
+| Removes a line | `gvCart_RowCommand` | `RemoveLineCommand` |
+| Quotes the order | `btnCalculate_Click` | `CalculateCommand` |
+| Saves the order and shows the confirmation instead of the form | `btnSubmit_Click` | `SubmitCommand` |
+
+Each action clears the error first and hides the totals, as each postback did; choosing a
+customer clears the error even when the customer is the same one, as its postback did. The
+page held no rule: every check, price, discount, tax and shipping charge is the business
+library's. One thing the browser did is now the view model's: a form post sent a line break
+in the notes as CR LF, so the notes are stored that way still (`AsPosted`).
