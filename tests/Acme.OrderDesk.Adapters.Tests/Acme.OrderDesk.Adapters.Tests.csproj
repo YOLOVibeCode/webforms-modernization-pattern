@@ -32,6 +32,8 @@
     <Compile Include="..\Shared\AssemblySetup.cs;..\Shared\AppSettingScope.cs;..\Shared\CultureScope.cs;..\Shared\TempFolder.cs" LinkBase="Shared" />
     <!-- Each test's database is made from the site's own scripts. -->
     <None Include="..\..\src\Acme.OrderDesk.Web\App_Data\schema.sql;..\..\src\Acme.OrderDesk.Web\App_Data\seed.sql" LinkBase="App_Data" CopyToOutputDirectory="PreserveNewest" />
+    <!-- What .NET Framework answered, which the adapters give on both targets. -->
+    <None Include="..\Recorded\text-order.en-US.net48.txt;..\Recorded\upper-case.en-US.net48.txt" LinkBase="Recorded" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
 using Acme.OrderDesk.Business;
 using Acme.Testing;
 using Xunit;
@@ -44,6 +49,46 @@ namespace Acme.OrderDesk.Adapters.Tests
         public void Characters_the_comparison_looks_past_do_not_count()
         {
             Assert.Equal(0, Sign("Oak\u00adridge", "Oakridge"));
+        }
+
+        [Fact]
+        public void Compares_each_recorded_pair_the_way_dotNET_Framework_did()
+        {
+            // On .NET Framework this asks the platform, and so checks the recording; on .NET 10 it
+            // checks the weights the adapter carries (LegacyTextOrder) against the same recording.
+            var wrong = new List<string>();
+            int pairs = 0;
+            foreach (string line in File.ReadAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Recorded", "text-order.en-US.net48.txt")))
+            {
+                if (line.Length == 0 || line[0] == '#') continue;
+                string[] fields = line.Split('\t');
+                string first = Unescape(fields[0]), second = Unescape(fields[2]);
+                int recorded = fields[1] == "<" ? -1 : fields[1] == ">" ? 1 : 0;
+                pairs++;
+                if (Sign(first, second) != recorded || Sign(second, first) != -recorded)
+                    wrong.Add(line);
+            }
+
+            Assert.Equal(638, pairs);
+            Assert.True(wrong.Count == 0, wrong.Count + " pairs compared otherwise, the first: " + string.Join(" | ", wrong.GetRange(0, Math.Min(3, wrong.Count))));
+        }
+
+        private static string Unescape(string text)
+        {
+            var unescaped = new StringBuilder(text.Length);
+            for (int at = 0; at < text.Length; at++)
+            {
+                if (text[at] == '\\' && at + 5 < text.Length && text[at + 1] == 'u')
+                {
+                    unescaped.Append((char)int.Parse(text.Substring(at + 2, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture));
+                    at += 5;
+                }
+                else
+                {
+                    unescaped.Append(text[at]);
+                }
+            }
+            return unescaped.ToString();
         }
     }
 }
