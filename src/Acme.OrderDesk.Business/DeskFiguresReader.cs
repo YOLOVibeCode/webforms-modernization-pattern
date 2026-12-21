@@ -2,7 +2,10 @@ using System;
 
 namespace Acme.OrderDesk.Business
 {
-    /// <summary>Moved from <c>Default.Page_Load</c>. The words of the trend stay in the page.</summary>
+    /// <summary>
+    /// Moved from <c>Default.Page_Load</c>. The words of the trend stay with the page; the rounding of
+    /// the change moved here in Phase 4.
+    /// </summary>
     public sealed class DeskFiguresReader : IDeskFigures
     {
         private readonly IOrderFigures _orders;
@@ -37,13 +40,15 @@ namespace Acme.OrderDesk.Business
                 else if (placed >= lastMonthStart) lastMonth += order.Total;
             }
 
+            double change = lastMonth == 0 ? 0 : (double)((monthToDate - lastMonth) / lastMonth) * 100;
             return new DeskFigures
             {
                 OpenOrders = open,
                 OnHold = onHold,
                 MonthToDate = monthToDate,
                 LastMonth = lastMonth,
-                Change = lastMonth == 0 ? 0 : (double)((monthToDate - lastMonth) / lastMonth) * 100,
+                Change = change,
+                ChangeInWholePercent = Math.Round(change),
             };
         }
     }

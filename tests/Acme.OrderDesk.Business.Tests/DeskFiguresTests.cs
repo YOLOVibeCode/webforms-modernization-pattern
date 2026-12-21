@@ -96,6 +96,35 @@ namespace Acme.OrderDesk.Business.Tests
             Assert.Equal(0d, figures.Change);
         }
 
+        // DASH-3 in whole percent, as Default.Page_Load rounded it until Phase 4: Math.Round, which
+        // takes a half to the even neighbour.
+        [Theory]
+        [InlineData(200, 225, 12)]    // 12.5% comes down
+        [InlineData(200, 227, 14)]    // 13.5% goes up
+        [InlineData(200, 175, -12)]   // -12.5%
+        [InlineData(1000, 1003, 0)]   // 0.3%
+        [InlineData(1000, 997, 0)]    // -0.3%, which rounds to minus zero
+        public void The_change_in_whole_percent_takes_a_half_to_the_even_neighbour(int lastMonth, int thisMonth, double expected)
+        {
+            _store.Orders.Clear();
+            _store.Orders.Add(DashboardInMemory.Figure("NEW", lastMonth, "2026-11-10 10:00:00"));
+            _store.Orders.Add(DashboardInMemory.Figure("NEW", thisMonth, "2026-12-10 10:00:00"));
+
+            Assert.Equal(expected, Read().ChangeInWholePercent);
+        }
+
+        [Fact]
+        public void The_change_in_whole_percent_of_the_golden_cases()
+        {
+            Assert.Equal(189d, Read().ChangeInWholePercent);   // "+189% vs last month"
+
+            _clock.Now = new DateTime(2027, 1, 5, 9, 0, 0);
+            Assert.Equal(-100d, Read().ChangeInWholePercent);
+
+            _clock.Now = new DateTime(2027, 3, 5, 9, 0, 0);
+            Assert.Equal(0d, Read().ChangeInWholePercent);       // no sales last month
+        }
+
         [Fact]
         public void Orders_in_the_future_count_in_this_month()
         {
