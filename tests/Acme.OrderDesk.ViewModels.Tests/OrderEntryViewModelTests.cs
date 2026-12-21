@@ -26,11 +26,30 @@ public class OrderEntryViewModelTests
     {
         OrderEntryViewModel entry = Loaded();
 
-        Assert.Equal([new Choice("", "-- select a customer --"), new Choice("1", "Baker & Sons Hardware"), new Choice("2", "Caf\u00e9 Royale Supply")], entry.Customers);
         Assert.Equal(
-            [new Choice("", "-- select a product --"), new Choice("10", "CL-9001 - Paint Tray Set (clearance) ($3.33)"), new Choice("1", "HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)")],
+            [
+                new Choice("", "-- select a customer --"), new Choice("1", "Baker & Sons Hardware"), new Choice("2", "Caf\u00e9 Royale Supply"),
+                new Choice("6", "Kodiak Outfitters"), new Choice("4", "Oakridge Fasteners"), new Choice("3", "Oak-Ridge Tools"),
+                new Choice("7", "O'Brien Builders"), new Choice("5", "St. Mary's School District"),
+            ],
+            entry.Customers);
+        Assert.Equal(
+            [
+                new Choice("", "-- select a product --"),
+                new Choice("10", "CL-9001 - Paint Tray Set (clearance) ($3.33)"),
+                new Choice("11", "CL-9002 - Work Gloves, last season (clearance) ($5.00)"),
+                new Choice("1", "HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)"),
+                new Choice("2", "HW-1002 - Deck Screw #8 (5 lb pail) ($24.99)"),
+                new Choice("7", "HW-1003 - Washer Assortment ($4.25)"),
+                new Choice("8", "HW-1004 - Concrete Mix 80 lb ($6.75)"),
+                new Choice("5", "SF-3001 - Safety Glasses (12 pack) ($18.00)"),
+                new Choice("6", "SF-3002 - Hard Hat Type II ($27.50)"),
+                new Choice("3", "TL-2001 - Cordless Drill 18V ($129.00)"),
+                new Choice("4", "TL-2002 - Framing Hammer 22 oz ($34.95)"),
+                new Choice("9", "TL-2003 - Laser Level ($249.99)"),
+            ],
             entry.Products);
-        Assert.Equal(["AK", "AZ", "CA"], entry.ShipStates);
+        Assert.Equal(["AK", "AZ", "CA", "CO", "FL", "HI", "NY", "OR", "TX", "WA"], entry.ShipStates);
         Assert.Equal(("", "", "1", "AK", false, "", ""), (entry.CustomerId, entry.ProductId, entry.Quantity, entry.ShipState, entry.Rush, entry.Promo, entry.Notes));
         Assert.Empty(entry.CartLines);
         Assert.Equal(("", "", ""), (entry.Error, entry.CustomerInfo, entry.Weight));
@@ -313,5 +332,60 @@ public class OrderEntryViewModelTests
         entry.SubmitCommand.Execute(null);
 
         Assert.Equal("one\r\ntwo\r\nthree\r\nfour", Assert.Single(_business.Drafts).Notes);
+    }
+
+    [Fact]
+    public void A_customer_the_list_did_not_offer_is_refused()
+    {
+        OrderEntryViewModel entry = Loaded();
+
+        Assert.Throws<RefusedValueException>(() => entry.CustomerId = "8");
+
+        Assert.Equal("", entry.CustomerId);
+        Assert.Empty(_business.SummariesAsked);
+    }
+
+    [Fact]
+    public void A_product_or_a_state_the_list_did_not_offer_is_refused()
+    {
+        OrderEntryViewModel entry = Loaded();
+
+        Assert.Throws<RefusedValueException>(() => entry.ProductId = "12");
+        Assert.Throws<RefusedValueException>(() => entry.ShipState = "ZZ");
+
+        Assert.Equal(("", "AK"), (entry.ProductId, entry.ShipState));
+    }
+
+    [Fact]
+    public void Text_that_looks_like_markup_is_refused_before_anything_is_done()
+    {
+        OrderEntryViewModel entry = Loaded();
+        entry.Promo = "<b>SAVE10</b>";
+
+        Assert.Throws<RefusedValueException>(() => entry.CalculateCommand.Execute(null));
+        Assert.Throws<RefusedValueException>(() => entry.SubmitCommand.Execute(null));
+        Assert.Throws<RefusedValueException>(() => entry.AddLineCommand.Execute(null));
+        Assert.Throws<RefusedValueException>(() => entry.CustomerId = "1");
+
+        Assert.Equal("", entry.CustomerId);
+        Assert.Empty(_business.Quotes);
+        Assert.Empty(_business.Drafts);
+        Assert.Empty(_business.Adds);
+        Assert.Empty(_business.SummariesAsked);
+    }
+
+    [Theory]
+    [InlineData("quantity", "&#49;")]
+    [InlineData("notes", "Call <Dana> first.")]
+    public void Every_text_field_is_checked(string field, string text)
+    {
+        OrderEntryViewModel entry = Loaded();
+        entry.AddLineCommand.Execute(null);
+        if (field == "quantity") entry.Quantity = text;
+        else entry.Notes = text;
+
+        Assert.Throws<RefusedValueException>(() => entry.RemoveLineCommand.Execute(0));
+
+        Assert.Empty(_business.Removes);
     }
 }

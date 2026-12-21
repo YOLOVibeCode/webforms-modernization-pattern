@@ -52,4 +52,20 @@ public class ShellViewModelTests
 
         Assert.Equal(0, restarts);
     }
+
+    [Fact]
+    public void The_roles_offered() => Assert.Equal(["Clerk", "Manager"], Shell().Roles);
+
+    [Fact]
+    public void A_role_the_list_did_not_offer_is_refused()
+    {
+        ShellViewModel shell = Shell();
+        int switched = 0;
+        shell.RoleSwitched += (_, _) => switched++;
+
+        Assert.Throws<RefusedValueException>(() => shell.Role = "Admin");
+
+        Assert.Equal("Clerk", shell.Role);
+        Assert.Equal(0, switched);
+    }
 }

@@ -57,6 +57,9 @@ internal sealed class AppBrowser : IDisposable
     /// <summary>Clicks the button in a row of a grid, counting the rows of data from 0.</summary>
     public void ClickInRow(string gridId, int row) => Act(() => Page.FindAll("#" + gridId + " button")[row].Click());
 
+    /// <summary>The page as the browser has it.</summary>
+    public string Markup => Page.Markup;
+
     /// <summary>What the page shows, keyed by control id, as the HTTP suite reads a Web Forms page.</summary>
     public JsonObject Describe(bool withOptions) => new HtmlPage(Url, Page.Markup).Describe(withOptions);
 

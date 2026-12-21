@@ -12,7 +12,13 @@ public sealed partial class OrderListViewModel(
     INoteText notes,
     IFileDownload download) : ObservableObject
 {
-    /// <summary>The status to find, or "" for any.</summary>
+    /// <summary>The statuses to choose from.</summary>
+    public IReadOnlyList<Choice> Statuses { get; } =
+    [
+        new("", "(any)"), new("NEW", "NEW"), new("HOLD", "HOLD"), new("APPROVED", "APPROVED"), new("SHIPPED", "SHIPPED"), new("CANCELLED", "CANCELLED"),
+    ];
+
+    /// <summary>The status to find, or "" for any. A status the list did not offer is refused.</summary>
     [ObservableProperty]
     public partial string Status { get; set; } = "";
 
@@ -37,6 +43,7 @@ public sealed partial class OrderListViewModel(
     [RelayCommand]
     private void Find()
     {
+        Posted.Text(Search, "search text");
         Error = "";
         Bind();
     }
@@ -45,6 +52,7 @@ public sealed partial class OrderListViewModel(
     [RelayCommand]
     private async Task Export()
     {
+        Posted.Text(Search, "search text");
         Error = "";
         CsvResult csv = orders.Export(Status, Search);
         if (csv.Error != null)
@@ -54,6 +62,8 @@ public sealed partial class OrderListViewModel(
         }
         await download.Send("orders.csv", "text/csv", csv.Bytes);
     }
+
+    partial void OnStatusChanging(string value) => Posted.Offered(value, Statuses.Select(status => status.Value), "status");
 
     private void Bind()
     {

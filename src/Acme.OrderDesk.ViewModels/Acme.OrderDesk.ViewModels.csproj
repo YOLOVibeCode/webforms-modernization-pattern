@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Acme.OrderDesk.ViewModels.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Acme.OrderDesk.Business\Acme.OrderDesk.Business.csproj" />
   </ItemGroup>
 

@@ -68,9 +68,10 @@ public sealed partial class OrderDetailViewModel(
     [ObservableProperty]
     public partial IReadOnlyList<OrderDetailLine> Lines { get; private set; } = [];
 
-    /// <summary>Shows the order the address names. Anything but a number names no order.</summary>
+    /// <summary>Shows the order the address names. Anything but a number names no order; markup is refused.</summary>
     public void Load(string? id)
     {
+        Posted.Text(id, "order id");
         orderId = int.TryParse(id, out int number) ? number : 0;
         Show();
     }

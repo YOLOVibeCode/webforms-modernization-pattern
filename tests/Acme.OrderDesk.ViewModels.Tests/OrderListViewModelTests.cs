@@ -117,4 +117,35 @@ public class OrderListViewModelTests
         Assert.Equal(7, list.Rows.Count);
         Assert.Equal("7 order(s), $2,402.75 not yet shipped", list.Count);
     }
+
+    [Fact]
+    public void The_statuses_offered()
+    {
+        Assert.Equal(
+            [new Choice("", "(any)"), new Choice("NEW", "NEW"), new Choice("HOLD", "HOLD"), new Choice("APPROVED", "APPROVED"), new Choice("SHIPPED", "SHIPPED"), new Choice("CANCELLED", "CANCELLED")],
+            List().Statuses);
+    }
+
+    [Fact]
+    public void A_status_the_list_did_not_offer_is_refused()
+    {
+        OrderListViewModel list = Loaded();
+
+        Assert.Throws<RefusedValueException>(() => list.Status = "LOST");
+
+        Assert.Equal("", list.Status);
+    }
+
+    [Fact]
+    public async Task Search_text_that_looks_like_markup_is_refused_before_anything_is_searched()
+    {
+        OrderListViewModel list = Loaded();
+        list.Search = "<b>Oak</b>";
+
+        Assert.Throws<RefusedValueException>(() => list.FindCommand.Execute(null));
+        await Assert.ThrowsAsync<RefusedValueException>(() => list.ExportCommand.ExecuteAsync(null));
+
+        Assert.Single(_business.Searches);
+        Assert.Empty(_business.Sent);
+    }
 }

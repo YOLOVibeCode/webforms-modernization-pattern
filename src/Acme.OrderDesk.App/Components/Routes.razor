@@ -1,5 +1,12 @@
-<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.SiteLayout)" />
-    </Found>
-</Router>
+@* An error the page's own boundary in the layout does not catch, such as one in the layout,
+   takes the whole page, as the Web Forms error page did; either way it is logged. *@
+<LoggedErrorBoundary>
+    <ChildContent>
+        <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.SiteLayout)" />
+            </Found>
+        </Router>
+    </ChildContent>
+    <ErrorContent><p class="error">Something went wrong. It has been written to the log.</p></ErrorContent>
+</LoggedErrorBoundary>

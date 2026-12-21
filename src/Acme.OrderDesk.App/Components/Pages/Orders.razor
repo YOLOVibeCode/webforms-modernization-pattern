@@ -9,12 +9,10 @@
     <legend>Find</legend>
     Status
     <select id="ddlStatus" name="ddlStatus" @bind="Vm.Status">
-        <option value="">(any)</option>
-        <option value="NEW">NEW</option>
-        <option value="HOLD">HOLD</option>
-        <option value="APPROVED">APPROVED</option>
-        <option value="SHIPPED">SHIPPED</option>
-        <option value="CANCELLED">CANCELLED</option>
+        @foreach (Choice status in Vm.Statuses)
+        {
+            <option value="@status.Value">@status.Text</option>
+        }
     </select>
     Customer name contains
     <input type="text" id="txtSearch" name="txtSearch" style="width:160px;" @bind="Vm.Search" />

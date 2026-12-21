@@ -9,8 +9,10 @@
     <a href="OrderEntry.aspx">New order</a>
     <span class="role">Acting as
         <select id="ddlRole" name="ddlRole" @bind="Shell.Role">
-            <option value="Clerk">Clerk</option>
-            <option value="Manager">Manager</option>
+            @foreach (string role in Shell.Roles)
+            {
+                <option value="@role">@role</option>
+            }
         </select>
     </span>
 </div>

@@ -185,4 +185,14 @@ public class OrderDetailViewModelTests
         Assert.Equal(expected, detail.Action);
         Assert.Equal([4, 4], _business.Finds);
     }
+
+    [Fact]
+    public void An_address_with_markup_is_refused()
+    {
+        OrderDetailViewModel detail = Detail();
+
+        Assert.Throws<RefusedValueException>(() => detail.Load("<script>"));
+
+        Assert.Empty(_business.Finds);
+    }
 }

@@ -40,13 +40,16 @@ public sealed partial class OrderEntryViewModel(
 
     /// <summary>
     /// The customer chosen, or "" for none. Choosing posted the page back, which cleared the error
-    /// whether or not the customer changed; a change shows the customer's terms.
+    /// whether or not the customer changed; a change shows the customer's terms. A customer the
+    /// list did not offer is refused, and so is the choice while a field holds markup.
     /// </summary>
     public string CustomerId
     {
         get => customerId;
         set
         {
+            Posted.Offered(value, Customers.Select(customer => customer.Value), "customer");
+            RefuseMarkup();
             Error = "";
             if (SetProperty(ref customerId, value)) ShowCustomer(value);
         }
@@ -141,6 +144,7 @@ public sealed partial class OrderEntryViewModel(
     [RelayCommand]
     private void AddLine()
     {
+        RefuseMarkup();
         Error = "";
         TotalsVisible = false;
 
@@ -160,6 +164,7 @@ public sealed partial class OrderEntryViewModel(
     [RelayCommand]
     private void RemoveLine(int line)
     {
+        RefuseMarkup();
         Error = "";
         cart.Cart = editor.Remove(cart.Cart, line);
         TotalsVisible = false;
@@ -169,6 +174,7 @@ public sealed partial class OrderEntryViewModel(
     [RelayCommand]
     private void Calculate()
     {
+        RefuseMarkup();
         Error = "";
         TotalsVisible = false;
         PromoMessage = "";
@@ -200,6 +206,7 @@ public sealed partial class OrderEntryViewModel(
     [RelayCommand]
     private void Submit()
     {
+        RefuseMarkup();
         Error = "";
         TotalsVisible = false;
 
@@ -214,6 +221,18 @@ public sealed partial class OrderEntryViewModel(
         Submitted = true;
         Confirmation = "Order " + result.OrderNumber + " saved. Total " + money.Format(result.Total) + ". Status: " + result.Status + ".";
         OrderLink = "OrderDetail.aspx?id=" + result.OrderId;
+    }
+
+    partial void OnProductIdChanging(string value) => Posted.Offered(value, Products.Select(product => product.Value), "product");
+
+    partial void OnShipStateChanging(string value) => Posted.Offered(value, ShipStates, "ship-to state");
+
+    // Every postback carried every field of the form, and ASP.NET checked each of them.
+    private void RefuseMarkup()
+    {
+        Posted.Text(Quantity, "quantity");
+        Posted.Text(Promo, "promo code");
+        Posted.Text(Notes, "notes");
     }
 
     private void ShowCustomer(string id)

@@ -10,7 +10,7 @@ namespace Acme.OrderDesk.App.Tests;
 /// and bindings, its view model and the app's words together must show what the Web Forms page
 /// showed in a golden case. The golden journeys check the same against the real database, in CI.
 /// </summary>
-public class PageTests
+public class PageTests(AppHost host)
 {
     private readonly Normalizer normalizer = new();
 
@@ -113,11 +113,7 @@ public class PageTests
         using var browser = new AppBrowser(services => AddOrderEntry(services, business));
 
         browser.Open("OrderEntry.aspx");
-        JsonObject opened = browser.Describe(withOptions: true);
-        Assert.Equal("""{"ddlCustomer":"","ddlProduct":"","ddlRole":"Clerk","ddlShipState":"AK"}""", opened["selects"]!.ToJsonString());
-        Assert.Equal("""{"chkRush":"","txtNotes":"","txtPromo":"","txtQuantity":"1"}""", opened["fields"]!.ToJsonString());
-        Assert.Equal("""[["","-- select a product --"],["10","CL-9001 - Paint Tray Set (clearance) ($3.33)"],["1","HW-1001 - Hex Bolt 1/2 in (box of 100) ($12.50)"]]""", opened["options"]!["ddlProduct"]!.ToJsonString());
-        Assert.Equal("""[["No lines yet."]]""", opened["grids"]!["gvCart"]!["rows"]!.ToJsonString());
+        AssertShows("order-entry", "What a new order offers", step: 0, Record(browser, withOptions: true));
 
         browser.Change("ddlCustomer", "2");
         browser.Change("ddlProduct", "1");
@@ -171,6 +167,60 @@ public class PageTests
 
         Assert.Equal("""[["No lines yet."]]""", browser.Describe(withOptions: false)["grids"]!["gvCart"]!["rows"]!.ToJsonString());
         Assert.Equal(0, browser.Services.GetRequiredService<IOrderEntryCart>().Cart.Count);
+    }
+
+    [Fact]
+    public void A_value_the_site_would_have_refused_shows_the_error_and_is_logged()
+    {
+        var business = new OrderListFakes();
+        using var browser = new AppBrowser(services => services.AddSingleton<IOrderList>(business));
+        browser.Open("Orders.aspx");
+        Dictionary<string, long> before = LogLengths();
+
+        browser.Change("txtSearch", "<b>Oak</b>");
+        browser.Click("btnFilter");
+
+        Assert.Contains("Something went wrong. It has been written to the log.", browser.Markup);
+        Assert.Single(business.Searches);
+        string logged = NewLog(before);
+        Assert.Contains("[ERROR] Clerk: Unhandled error on /Orders.aspx", logged);
+        Assert.Contains(nameof(RefusedValueException), logged);
+    }
+
+    [Fact]
+    public void A_role_the_list_did_not_offer_takes_the_whole_page()
+    {
+        var business = new DashboardFakes();
+        using var browser = new AppBrowser(services =>
+        {
+            services.AddSingleton<IDeskFigures>(business);
+            services.AddSingleton<ICreditWatch>(business);
+            services.AddSingleton<IReorderList>(business);
+        });
+        browser.Open("Default.aspx");
+
+        browser.Change("ddlRole", "Admin");
+
+        Assert.Contains("Something went wrong. It has been written to the log.", browser.Markup);
+        Assert.DoesNotContain("lblFooter", browser.Markup);
+        Assert.Equal("Clerk", browser.Services.GetRequiredService<IActingRole>().Role);
+    }
+
+    private Dictionary<string, long> LogLengths() =>
+        Directory.Exists(host.LogFolder)
+            ? Directory.GetFiles(host.LogFolder).ToDictionary(file => file, file => new FileInfo(file).Length)
+            : [];
+
+    private string NewLog(Dictionary<string, long> before)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (string file in Directory.GetFiles(host.LogFolder))
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            stream.Position = before.GetValueOrDefault(file);
+            text.Append(new StreamReader(stream).ReadToEnd());
+        }
+        return text.ToString();
     }
 
     private static void AddOrderEntry(IServiceCollection services, OrderEntryFakes business)

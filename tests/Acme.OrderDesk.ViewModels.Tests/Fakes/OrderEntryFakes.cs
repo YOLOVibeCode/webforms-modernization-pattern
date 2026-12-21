@@ -6,19 +6,35 @@ namespace Acme.OrderDesk.ViewModels.Tests.Fakes;
 /// </summary>
 internal sealed class OrderEntryFakes : IOrderEntryChoices, ICustomerSummary, ICartEditor, IOrderQuotes, IOrderSubmission
 {
+    /// <summary>The customers the site offered, in its order: not the closed account, 8.</summary>
     public List<Customer> CustomerList { get; } =
     [
         new Customer { Id = 1, Name = "Baker & Sons Hardware" },
         new Customer { Id = 2, Name = "Caf\u00e9 Royale Supply" },
+        new Customer { Id = 6, Name = "Kodiak Outfitters" },
+        new Customer { Id = 4, Name = "Oakridge Fasteners" },
+        new Customer { Id = 3, Name = "Oak-Ridge Tools" },
+        new Customer { Id = 7, Name = "O'Brien Builders" },
+        new Customer { Id = 5, Name = "St. Mary's School District" },
     ];
 
+    /// <summary>The products the site offered, in its order.</summary>
     public List<Product> ProductList { get; } =
     [
         new Product { Id = 10, Sku = "CL-9001", Name = "Paint Tray Set (clearance)", UnitPrice = 3.33m },
+        new Product { Id = 11, Sku = "CL-9002", Name = "Work Gloves, last season (clearance)", UnitPrice = 5.00m },
         new Product { Id = 1, Sku = "HW-1001", Name = "Hex Bolt 1/2 in (box of 100)", UnitPrice = 12.50m },
+        new Product { Id = 2, Sku = "HW-1002", Name = "Deck Screw #8 (5 lb pail)", UnitPrice = 24.99m },
+        new Product { Id = 7, Sku = "HW-1003", Name = "Washer Assortment", UnitPrice = 4.25m },
+        new Product { Id = 8, Sku = "HW-1004", Name = "Concrete Mix 80 lb", UnitPrice = 6.75m },
+        new Product { Id = 5, Sku = "SF-3001", Name = "Safety Glasses (12 pack)", UnitPrice = 18.00m },
+        new Product { Id = 6, Sku = "SF-3002", Name = "Hard Hat Type II", UnitPrice = 27.50m },
+        new Product { Id = 3, Sku = "TL-2001", Name = "Cordless Drill 18V", UnitPrice = 129.00m },
+        new Product { Id = 4, Sku = "TL-2002", Name = "Framing Hammer 22 oz", UnitPrice = 34.95m },
+        new Product { Id = 9, Sku = "TL-2003", Name = "Laser Level", UnitPrice = 249.99m },
     ];
 
-    public List<string> States { get; } = ["AK", "AZ", "CA"];
+    public List<string> States { get; } = ["AK", "AZ", "CA", "CO", "FL", "HI", "NY", "OR", "TX", "WA"];
 
     /// <summary>Customer 5 in the golden case "Choosing each customer shows their terms and selects their home state".</summary>
     public CustomerSummary Summary { get; set; } = new() { Tier = "SILVER", CreditLimit = 20000m, OpenBalance = 0m, TaxExempt = true, ShipState = "TX" };
