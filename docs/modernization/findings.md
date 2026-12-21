@@ -281,3 +281,71 @@ before these reach a feed. That is a release decision; nothing in this repositor
 | `AppConfig` | An empty value counts as missing, `1` is not a boolean, and `1,000` is not an integer: each falls back to the default without a word. | `AppConfigTests` |
 | `ObjectCopier.DeepClone` | The check for "serializable" looks at the declared type, not at the object: a `List<int>` held as `IList<int>` is refused, and a wrapper with something unserializable inside gets past it. | `ObjectCopierTests.The_check_looks_at_the_declared_type_not_at_the_object` |
 | `Log` | Any failure to write is swallowed. | `LogTests.A_log_that_cannot_be_written_does_not_fail_the_caller` |
+
+## Phase 2: the business rules out of the pages
+
+Where it was measured: the HTTP suite (`tests/Acme.OrderDesk.Web.HttpTests`) drove the site under
+IIS Express on GitHub Actions, Windows Server 2025, and recorded the cases in `tests/golden`. The
+unit tests (`tests/Acme.OrderDesk.Business.Tests`) and the adapter tests
+(`tests/Acme.OrderDesk.Adapters.Tests`) run on .NET Framework 4.8 on the same machine, every
+commit. A golden case is named in quotes; a test by its class and method.
+
+### 1. Looks wrong today, not fixed
+
+The inventory listed these while reading the pages. Each is now shown by a test. None was fixed
+except the order search, a security hole: `behavior-changes.md`, Phase 2.
+
+| Where | What it does | Shown by |
+| --- | --- | --- |
+| Calculate and Submit | The quote and the saved order can differ by a cent: Calculate rounds half a cent of tax up, Submit to the even cent. $21.47 is quoted and $21.46 saved. | "The quote and the saved order can differ by a cent"; `TaxRatesTests.The_tax_the_two_copies_of_the_pricing_round_differently` |
+| Calculate and Submit | SPRING5 took 5% off a quote until the end of May 31, 2026. Submit's copy has no clock and gives it nothing at any date, and the order keeps the code. | `OrderQuotesTests.SPRING5_takes_another_5_percent_until_the_end_of_May_31_2026` (from the code); "SPRING5 after May 2026" |
+| Submit | An unknown promo code is saved on the order without a word. Calculate says "Promo code not recognized." | "A promo code nobody knows" |
+| Dashboard | "Open orders" leaves held orders out. Everywhere else they count as open. | `DeskFiguresTests.After_an_order_goes_on_credit_hold` |
+| Dashboard | The trend compares this month so far with the whole of last month. | `DeskFiguresTests.This_month_starts_at_midnight_on_the_first_and_last_month_is_the_calendar_month_before` |
+| Dashboard | A credit limit of 0 shows 0.0% used and no flag, whatever the balance. | `CreditWatchTests.A_limit_of_zero_shows_no_share_and_no_flag` |
+| Tax | In TX and FL the safety lines are subtracted at their full price from a net that is already discounted. | `TaxRatesTests.Texas_leaves_out_safety_gear_at_its_full_price_even_after_a_discount`; "Safety gear on a discounted order in Texas"; "A taxable amount below zero counts as zero" |
+| Weight | Weights are added as binary floating-point numbers, so a weight a hair over a whole pound pays for the next one. | `CartTests.Weights_add_up_in_binary_floating_point`; `ShippingRatesTests.A_weight_a_hair_over_a_whole_pound_pays_for_the_next_pound`; "Weights are added as binary floating-point numbers" |
+| Order entry | The price is taken when a line is added. Submit checks the stock again but not the price: `OrderSubmission` has nothing to read a price with, and saves the cart's own lines. | `CartEditorTests.A_new_line_takes_the_product_as_it_is_now`; `OrderSubmissionTests.What_Submit_saved_logged_and_mailed` |
+| Order numbers | Two orders numbered at the same moment get the same number, and the database takes both. | `OrderNumbersTests.Two_orders_numbered_before_either_is_saved_get_the_same_number`; `SubmissionAdaptersTests.Nothing_in_the_database_keeps_order_numbers_unique` |
+| Submit, cancel | The writes go one after the other with no transaction. The tests show their order; a failure halfway was not tried. | `OrderSubmissionTests.The_stock_is_checked_then_the_order_saved_then_logged_then_mailed`; `OrderCancellationTests.Cancelled` |
+| Submit | The 500-character limit counts the spaces that are trimmed off before the notes are saved. | "Notes that fit only once their spaces are trimmed"; `OrderSubmissionTests.Notes_are_measured_before_their_spaces_are_trimmed` |
+| E-mails | Customer and product names go into the HTML without encoding: "Hello Baker & Sons Hardware,". | "The restocking fee is at least $5.00" (`order-detail.json`) |
+| Header | Anyone can act as a manager: the role is a drop-down. | "Releasing a credit hold takes a manager" |
+| Order search | A failed search shows the database's own message. Since the search takes parameters, nothing typed on the page makes it fail. | `OrderListTests.A_search_that_fails_gives_the_database_s_message_and_is_logged` |
+| Order list, order detail | "Late" means two things: LATE TO SHIP is an approved order older than twice the stale limit, LATE an open order past its promised date. | `OrderListTests.A_new_order_is_stale_after_the_limit_and_an_approved_one_late_after_twice_the_limit`; `OrderDetailsTests.An_order_is_late_from_the_day_after_its_promised_date` |
+| Order list | The order date is read with the site's culture here and with the invariant culture everywhere else. Under th-TH an order from 2026 is read as one from 1483. | `OrderListTests.The_order_date_is_read_in_the_site_s_culture` (from the code) |
+
+### 2. Found while moving
+
+- **The discount cap cannot be reached.** Both copies of the pricing cut a discount down to the
+  merchandise. With today's codes the most an order gets is the better of its tier and 10%, plus
+  $25.00 on $200.00 or more, or its tier plus 5% before June 2026: never the whole merchandise.
+  The cap moved as it was; no test reaches it.
+- **The credit share rounds a half to the even digit.** `Math.Round` on a decimal does, so a
+  customer at 100.05% of the limit shows 100.0% and NEAR LIMIT, not OVER LIMIT.
+  `CreditWatchTests.The_share_is_rounded_to_a_tenth_before_it_is_flagged`.
+
+### 3. For Phase 3: where .NET 10 will answer differently
+
+Both show in the business tests, which pass on .NET Framework 4.8 and were also run on .NET 10 on
+macOS (ICU) while the rules moved. They are not fixed here: Phase 2 changes where code lives, not
+what it runs on.
+
+- **The order of customer names.** ICU sorts O'Brien Builders and Oak-Ridge Tools before
+  Oakridge Fasteners. .NET Framework sorts them after it, and the site showed that order.
+  `OrderEntryChoicesTests.The_customers_in_the_order_the_site_showed_them` fails on .NET 10.
+- **The space before AM and PM.** On Linux and macOS, .NET 10 writes a narrow no-break space
+  (U+202F) where .NET Framework writes a space (Phase 1, 1). Every time the site writes with
+  `TextUtil.Stamp` changes with it: the footer, the log, the e-mails, the order page.
+  `OrderSubmissionTests.The_mail_for_an_order_that_will_ship`, `..._on_credit_hold` and
+  `OrderShipmentTests.Shipping_an_approved_order` fail on .NET 10 on those systems.
+
+### 4. Not checked
+
+- A failure halfway through the writes of Submit or of a cancellation.
+- A mail server that fails: no golden case makes it fail. The unit tests that do are written from
+  the code (`OrderSubmissionTests.A_mail_that_fails_is_logged_and_the_order_stands`,
+  `OrderShipmentTests.A_mail_that_fails_is_logged_and_the_order_stays_shipped`).
+- A price that changes between adding a line and submitting the order.
+- Clock boundaries that no CI run reaches (2 PM sharp, weekends, May 31 2026, the first of a
+  month): those tests are written from the code, and say so.

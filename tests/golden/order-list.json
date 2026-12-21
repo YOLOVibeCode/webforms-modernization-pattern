@@ -1,0 +1,1340 @@
+{
+  "about": "The order list: finding orders and exporting them. Each case lists the inventory rules it covers, the steps a person takes, and under expected what the site showed and stored after each step. The expected values were recorded from the untouched site, never written by hand; see README.md.",
+  "cases": [
+    {
+      "name": "Every order",
+      "rules": ["LIST-1", "LIST-2", "LIST-3"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "By status",
+      "rules": ["LIST-1", "LIST-2"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "find orders",
+          "status": "NEW",
+          "search": ""
+        },
+        {
+          "do": "find orders",
+          "status": "HOLD",
+          "search": ""
+        },
+        {
+          "do": "find orders",
+          "status": "APPROVED",
+          "search": ""
+        },
+        {
+          "do": "find orders",
+          "status": "SHIPPED",
+          "search": ""
+        },
+        {
+          "do": "find orders",
+          "status": "CANCELLED",
+          "search": ""
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $280.83 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "NEW"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."]
+              ],
+              "rowClasses": ["", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[1][1]": "12/14/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $1,281.65 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "HOLD"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."]
+              ],
+              "rowClasses": ["", "row-hold"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "2 order(s), $840.27 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "APPROVED"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""]
+              ],
+              "rowClasses": ["", "", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[1][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[2][1]": "12/11/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "2 order(s), $0.00 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "SHIPPED"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[1][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[2][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $0.00 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "CANCELLED"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."]
+              ],
+              "rowClasses": ["", "row-cancelled"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[1][1]": "11/20/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "By part of a customer's name",
+      "rules": ["LIST-1", "LIST-2"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "Oak"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "oak"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "Royale"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "caf\u00e9"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "CAF\u00c9"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "zzz"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "%"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "_"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $280.83 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "Oak"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."]
+              ],
+              "rowClasses": ["", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[1][1]": "12/14/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $280.83 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "oak"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."]
+              ],
+              "rowClasses": ["", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[1][1]": "12/14/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $511.82 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "Royale"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[1][1]": "12/18/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $511.82 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "caf\u00e9"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[1][1]": "12/18/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "0 order(s), $0.00 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "CAF\u00c9"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["No orders match."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "0 order(s), $0.00 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "zzz"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["No orders match."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "%"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "_"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "By status and part of a name together",
+      "rules": ["LIST-1"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "find orders",
+          "status": "APPROVED",
+          "search": "Brien"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "1 order(s), $328.45 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "Brien"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": "APPROVED"
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""]
+              ],
+              "rowClasses": ["", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[1][1]": "12/11/2026 11:02 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A name with an apostrophe",
+      "rules": ["LIST-1"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "O'Brien"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "2 order(s), $1,610.10 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "O'Brien"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""]
+              ],
+              "rowClasses": ["", "row-hold", "row-stale"]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[2][1]": "12/11/2026 11:42 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search text that changes the query",
+      "rules": ["LIST-1"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "find orders",
+          "status": "",
+          "search": "zz' OR 'a' LIKE 'a"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "0 order(s), $0.00 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": "zz' OR 'a' LIKE 'a"
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["No orders match."]
+              ]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exporting every order",
+      "rules": ["LIST-4"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "export orders",
+          "status": "",
+          "search": ""
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "file": {
+            "contentType": "text/csv",
+            "disposition": "attachment; filename=orders.csv",
+            "bytes": 708,
+            "lines": ["Id,OrderNumber,OrderDate,Customer,Status,Total,Notes", "7,SO-{yyyyMM}-0007,{datetime},O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.", "6,SO-{yyyyMM}-0006,{datetime},Caf\u00e9 Royale Supply,APPROVED,511.82,", "5,SO-{yyyyMM}-0005,{datetime},Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B.", "Call Dana before delivery.\"", "4,SO-{yyyyMM}-0004,{datetime},O'Brien Builders,APPROVED,328.45,", "3,SO-{yyyyMM}-0003,{datetime},Baker & Sons Hardware,SHIPPED,278.33,", "2,SO-{yyyyMM}-0002,{datetime},St. Mary's School District,CANCELLED,1484.1,Cancelled by the district: budget freeze.", "1,SO-{yyyyMM}-0001,{datetime},Baker & Sons Hardware,SHIPPED,551.89,", ""]
+          },
+          "clock": {
+            "file.lines[1]": "7,SO-202612-0007,2026-12-19 23:02:34,O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.",
+            "file.lines[2]": "6,SO-202612-0006,2026-12-18 23:02:34,Caf\u00e9 Royale Supply,APPROVED,511.82,",
+            "file.lines[3]": "5,SO-202612-0005,2026-12-14 23:02:34,Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B.",
+            "file.lines[5]": "4,SO-202612-0004,2026-12-11 23:02:34,O'Brien Builders,APPROVED,328.45,",
+            "file.lines[6]": "3,SO-202611-0003,2026-11-29 23:02:34,Baker & Sons Hardware,SHIPPED,278.33,",
+            "file.lines[7]": "2,SO-202611-0002,2026-11-20 23:02:34,St. Mary's School District,CANCELLED,1484.1,Cancelled by the district: budget freeze.",
+            "file.lines[8]": "1,SO-202611-0001,2026-11-10 23:02:34,Baker & Sons Hardware,SHIPPED,551.89,"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exporting a search",
+      "rules": ["LIST-4"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "export orders",
+          "status": "NEW",
+          "search": ""
+        },
+        {
+          "do": "export orders",
+          "status": "",
+          "search": "Oak"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:02 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:02 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:02 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:02 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:02 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:02 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:02 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:02 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "file": {
+            "contentType": "text/csv",
+            "disposition": "attachment; filename=orders.csv",
+            "bytes": 174,
+            "lines": ["Id,OrderNumber,OrderDate,Customer,Status,Total,Notes", "5,SO-{yyyyMM}-0005,{datetime},Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B.", "Call Dana before delivery.\"", ""]
+          },
+          "clock": {
+            "file.lines[1]": "5,SO-202612-0005,2026-12-14 23:02:34,Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B."
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "file": {
+            "contentType": "text/csv",
+            "disposition": "attachment; filename=orders.csv",
+            "bytes": 174,
+            "lines": ["Id,OrderNumber,OrderDate,Customer,Status,Total,Notes", "5,SO-{yyyyMM}-0005,{datetime},Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B.", "Call Dana before delivery.\"", ""]
+          },
+          "clock": {
+            "file.lines[1]": "5,SO-202612-0005,2026-12-14 23:02:34,Oak-Ridge Tools,NEW,280.83,\"Leave at loading dock B."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exporting a search that fails",
+      "rules": ["LIST-1", "LIST-4"],
+      "steps": [
+        {
+          "do": "open",
+          "path": "Orders.aspx"
+        },
+        {
+          "do": "export orders",
+          "status": "",
+          "search": "O'Brien"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "labels": {
+            "lblCount": "7 order(s), $2,402.75 not yet shipped",
+            "lblError": "",
+            "lblFooter": "Acme OrderDesk 3.2 | {stamp}"
+          },
+          "fields": {
+            "txtSearch": ""
+          },
+          "selects": {
+            "ddlRole": "Clerk",
+            "ddlStatus": ""
+          },
+          "options": {
+            "ddlRole": [
+              ["Clerk", "Clerk"],
+              ["Manager", "Manager"]
+            ],
+            "ddlStatus": [
+              ["", "(any)"],
+              ["NEW", "NEW"],
+              ["HOLD", "HOLD"],
+              ["APPROVED", "APPROVED"],
+              ["SHIPPED", "SHIPPED"],
+              ["CANCELLED", "CANCELLED"]
+            ]
+          },
+          "grids": {
+            "gvOrders": {
+              "rows": [
+                ["Order", "Placed", "Customer", "Status", "Total", "Flag", "Notes"],
+                ["SO-{yyyyMM}-0007", "{stamp}", "O'Brien Builders", "HOLD", "$1,281.65", "CREDIT HOLD", "Second order this month. Check with c..."],
+                ["SO-{yyyyMM}-0006", "{stamp}", "Caf\u00e9 Royale Supply", "APPROVED", "$511.82", "", ""],
+                ["SO-{yyyyMM}-0005", "{stamp}", "Oak-Ridge Tools", "NEW", "$280.83", "STALE 6 days", "Leave at loading dock B."],
+                ["SO-{yyyyMM}-0004", "{stamp}", "O'Brien Builders", "APPROVED", "$328.45", "LATE TO SHIP", ""],
+                ["SO-{yyyyMM}-0003", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$278.33", "", ""],
+                ["SO-{yyyyMM}-0002", "{stamp}", "St. Mary's School District", "CANCELLED", "$1,484.10", "", "Cancelled by the district: budget fre..."],
+                ["SO-{yyyyMM}-0001", "{stamp}", "Baker & Sons Hardware", "SHIPPED", "$551.89", "", ""]
+              ],
+              "rowClasses": ["", "row-hold", "", "row-stale", "row-stale", "", "row-cancelled", ""]
+            }
+          },
+          "clock": {
+            "labels.lblFooter": "Acme OrderDesk 3.2 | 12/20/2026 11:42 PM",
+            "grids.gvOrders.rows[1][0]": "SO-202612-0007",
+            "grids.gvOrders.rows[1][1]": "12/19/2026 11:42 PM",
+            "grids.gvOrders.rows[2][0]": "SO-202612-0006",
+            "grids.gvOrders.rows[2][1]": "12/18/2026 11:42 PM",
+            "grids.gvOrders.rows[3][0]": "SO-202612-0005",
+            "grids.gvOrders.rows[3][1]": "12/14/2026 11:42 PM",
+            "grids.gvOrders.rows[4][0]": "SO-202612-0004",
+            "grids.gvOrders.rows[4][1]": "12/11/2026 11:42 PM",
+            "grids.gvOrders.rows[5][0]": "SO-202611-0003",
+            "grids.gvOrders.rows[5][1]": "11/29/2026 11:42 PM",
+            "grids.gvOrders.rows[6][0]": "SO-202611-0002",
+            "grids.gvOrders.rows[6][1]": "11/20/2026 11:42 PM",
+            "grids.gvOrders.rows[7][0]": "SO-202611-0001",
+            "grids.gvOrders.rows[7][1]": "11/10/2026 11:42 PM"
+          }
+        },
+        {
+          "status": 200,
+          "path": "/Orders.aspx",
+          "file": {
+            "contentType": "text/csv",
+            "disposition": "attachment; filename=orders.csv",
+            "bytes": 238,
+            "lines": ["Id,OrderNumber,OrderDate,Customer,Status,Total,Notes", "7,SO-{yyyyMM}-0007,{datetime},O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.", "4,SO-{yyyyMM}-0004,{datetime},O'Brien Builders,APPROVED,328.45,", ""]
+          },
+          "clock": {
+            "file.lines[1]": "7,SO-202612-0007,2026-12-19 23:42:48,O'Brien Builders,HOLD,1281.65,Second order this month. Check with credit.",
+            "file.lines[2]": "4,SO-202612-0004,2026-12-11 23:42:48,O'Brien Builders,APPROVED,328.45,"
+          }
+        }
+      ]
+    }
+  ]
+}

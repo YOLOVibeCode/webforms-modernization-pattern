@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of Acme.OrderDesk.Adapters: each adapter against what it wraps. The ones that read or
+    write the database do it in a real database file, made from the site's own schema and seed.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Acme.OrderDesk.Adapters.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <!-- The same database provider, at the same version, as the site. -->
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Acme.OrderDesk.Adapters\Acme.OrderDesk.Adapters.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\AssemblySetup.cs;..\Shared\AppSettingScope.cs;..\Shared\CultureScope.cs;..\Shared\TempFolder.cs" LinkBase="Shared" />
+    <!-- Each test's database is made from the site's own scripts. -->
+    <None Include="..\..\src\Acme.OrderDesk.Web\App_Data\schema.sql;..\..\src\Acme.OrderDesk.Web\App_Data\seed.sql" LinkBase="App_Data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
