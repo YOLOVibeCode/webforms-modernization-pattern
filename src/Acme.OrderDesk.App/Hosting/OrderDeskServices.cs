@@ -74,6 +74,7 @@ public static class OrderDeskServices
         services.AddTransient<ShellViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<OrderListViewModel>();
+        services.AddTransient<OrderDetailViewModel>();
         return services;
     }
 }

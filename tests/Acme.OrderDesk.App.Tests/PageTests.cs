@@ -69,6 +69,49 @@ public class PageTests
         Assert.Equal(("NEW", ""), business.Searches[^1]);
     }
 
+    [Fact]
+    public void An_order()
+    {
+        using var browser = new AppBrowser(services => AddOrderDetail(services, new OrderDetailFakes()));
+
+        browser.Open("OrderDetail.aspx?id=5");
+
+        AssertShows("order-detail", "Each seeded order", step: 4, Record(browser, withOptions: true));
+    }
+
+    [Fact]
+    public void An_order_that_is_not_there()
+    {
+        using var browser = new AppBrowser(services => AddOrderDetail(services, new OrderDetailFakes { Details = null }));
+
+        browser.Open("OrderDetail.aspx?id=999");
+
+        AssertShows("order-detail", "An order that is not there", step: 0, Record(browser, withOptions: true));
+    }
+
+    [Fact]
+    public void After_switching_role_an_approval_asks_as_the_new_role()
+    {
+        var business = new OrderDetailFakes();
+        using var browser = new AppBrowser(services => AddOrderDetail(services, business));
+        browser.Open("OrderDetail.aspx?id=7");
+
+        browser.Change("ddlRole", "Manager");
+        browser.Click("btnApprove");
+
+        Assert.Equal([(7, "Manager")], business.Approvals);
+        Assert.Equal([7, 7, 7], business.Finds);
+        Assert.Equal("Order approved.", (string?)browser.Describe(withOptions: false)["labels"]!["lblAction"]);
+    }
+
+    private static void AddOrderDetail(IServiceCollection services, OrderDetailFakes business)
+    {
+        services.AddSingleton<IOrderDetails>(business);
+        services.AddSingleton<IOrderApproval>(business);
+        services.AddSingleton<IOrderShipment>(business);
+        services.AddSingleton<IOrderCancellation>(business);
+    }
+
     private JsonObject Record(AppBrowser browser, bool withOptions)
     {
         var record = new JsonObject { ["status"] = 200, ["path"] = browser.Url.PathAndQuery };

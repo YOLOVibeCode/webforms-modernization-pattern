@@ -54,3 +54,26 @@ written.
 | Leaves the list as it was when an export fails | the grid's view state | `Rows` and `Count` are not touched |
 
 The page held no rule: the flags, the notes and the totals already came from `IOrderList`.
+
+## OrderDetail.aspx: one order
+
+| Shows | Id | From |
+| --- | --- | --- |
+| The order number | `lblOrderNumber` | `OrderDetailViewModel.OrderNumber` |
+| What the last action did or why it was refused; "Order not found." | `lblAction` | `Action` |
+| Customer and tier, when placed, status and who approved it | `lblCustomer`, `lblPlaced`, `lblStatus` | `Customer`, `Placed`, `Status` |
+| Where it ships, RUSH, the promised or shipped date, LATE (SHIP-1, SHIP-2) | `lblShipTo`, `lblShipDate` | `ShipTo`, `ShipDate` |
+| The promo code or "none"; the notes, a line each | `lblPromo`, `lblNotes` | `Promo`, `NoteLines` |
+| The lines | `gvLines` | `Lines` |
+| Merchandise, discount, shipping ("FREE" when nothing), tax, total | `lblMerchandise` to `lblTotal` | `Merchandise` to `Total` |
+
+| Does | Web Forms | New front end |
+| --- | --- | --- |
+| Shows the order the address names, or only "Order not found." | `Page_Load`, not a postback: `pnlOrder` hidden | `Load(id)`: `Found` is false |
+| Approves it, as the role chosen (APPR-1 to APPR-4) | `btnApprove_Click`, with `Session["Role"]` | `ApproveCommand`, with `IActingRole` |
+| Marks it shipped (SHIP-3) | `btnShip_Click` | `ShipCommand` |
+| Cancels it, with the restocking fee (CANC-1 to CANC-3) | `btnCancel_Click` | `CancelCommand` |
+| Leaves the order as shown when an action is refused; shows it again when one is done | the labels' view state; `LoadOrder()` | `Act`: `Show()` only when done |
+
+The page held no rule: who may approve, what may be shipped or cancelled and the fee are the
+business library's, and the dates come with the order from `IOrderDetails`.

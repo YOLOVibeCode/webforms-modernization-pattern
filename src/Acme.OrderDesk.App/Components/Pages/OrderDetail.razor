@@ -1,0 +1,65 @@
+@page "/OrderDetail.aspx"
+@inherits ViewModelPage<OrderDetailViewModel>
+
+<PageTitle>Order</PageTitle>
+
+<h1>Order <span id="lblOrderNumber">@Vm.OrderNumber</span></h1>
+<span id="lblAction" class="error">@Vm.Action</span>
+@if (Vm.Found)
+{
+    <div id="pnlOrder">
+        <table class="grid">
+            <tr><th>Customer</th><td><span id="lblCustomer">@Vm.Customer</span></td></tr>
+            <tr><th>Placed</th><td><span id="lblPlaced">@Vm.Placed</span></td></tr>
+            <tr><th>Status</th><td><span id="lblStatus">@Vm.Status</span></td></tr>
+            <tr><th>Ship to</th><td><span id="lblShipTo">@Vm.ShipTo</span></td></tr>
+            <tr><th>Shipping</th><td><span id="lblShipDate">@Vm.ShipDate</span></td></tr>
+            <tr><th>Promo code</th><td><span id="lblPromo">@Vm.Promo</span></td></tr>
+            <tr><th>Notes</th><td><span id="lblNotes">@for (int i = 0; i < Vm.NoteLines.Count; i++)
+            {
+                if (i > 0)
+                {
+                    <br />
+                }
+                @Vm.NoteLines[i]
+            }</span></td></tr>
+        </table>
+        @if (Vm.Lines.Count > 0)
+        {
+            <table id="gvLines" class="grid">
+                <tr><th>SKU</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Qty break %</th><th>Line total</th></tr>
+                @foreach (OrderDetailLine line in Vm.Lines)
+                {
+                    <tr><td>@line.Sku</td><td>@line.Name</td><td>@line.Quantity</td><td>@line.UnitPrice</td><td>@line.DiscountPct</td><td>@line.LineTotal</td></tr>
+                }
+            </table>
+        }
+        <div class="totals">
+            <table>
+                <tr><td>Merchandise</td><td><span id="lblMerchandise">@Vm.Merchandise</span></td></tr>
+                <tr><td>Discount</td><td><span id="lblDiscount">@Vm.Discount</span></td></tr>
+                <tr><td>Shipping</td><td><span id="lblShipping">@Vm.Shipping</span></td></tr>
+                <tr><td>Tax</td><td><span id="lblTax">@Vm.Tax</span></td></tr>
+                <tr class="grand"><td>Total</td><td><span id="lblTotal">@Vm.Total</span></td></tr>
+            </table>
+        </div>
+        <p>
+            <input type="button" id="btnApprove" value="Approve" @onclick="() => Vm.ApproveCommand.Execute(null)" />
+            <input type="button" id="btnShip" value="Mark shipped" @onclick="() => Vm.ShipCommand.Execute(null)" />
+            <input type="button" id="btnCancel" value="Cancel order" @onclick="() => Vm.CancelCommand.Execute(null)" />
+        </p>
+    </div>
+}
+<p><a href="Orders.aspx">Back to orders</a></p>
+
+@code {
+    /// <summary>The order the address names, as typed: OrderDetail.aspx?id=7.</summary>
+    [SupplyParameterFromQuery(Name = "id")]
+    public string? Id { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Vm.Load(Id);
+    }
+}
