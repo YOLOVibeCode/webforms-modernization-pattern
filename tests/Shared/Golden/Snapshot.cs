@@ -2,7 +2,7 @@ using System.Data.SQLite;
 using System.Globalization;
 using System.Text.Json.Nodes;
 
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 /// <summary>
 /// The rows of the tables a step can change, read straight from the site's database file, so a

@@ -1,4 +1,4 @@
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 internal static class Paths
 {

@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 /// <summary>
 /// Some of what the site shows depends on when the case runs: today's date, the time, the month

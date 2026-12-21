@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Acme.OrderDesk.Web.HttpTests;
+namespace Acme.OrderDesk.Testing;
 
 /// <summary>
 /// Reads the .eml files the site drops in its mail pickup folder: who it went to, the subject and
@@ -13,7 +13,9 @@ internal static class Mail
     private static readonly Regex EncodedWord = new(@"=\?([^?]+)\?([BbQq])\?([^?]*)\?=", RegexOptions.CultureInvariant);
     private static readonly Regex LeadingDot = new(@"^\.", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
-    public static JsonObject Read(string path)
+    /// <param name="path">The .eml file.</param>
+    /// <param name="dotsDoubled">True for a file .NET Framework wrote, which doubles a dot that starts a line.</param>
+    public static JsonObject Read(string path, bool dotsDoubled)
     {
         string text = File.ReadAllText(path, Encoding.Latin1);
         int split = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
@@ -24,8 +26,8 @@ internal static class Mail
         // a line (RFC 5321, 4.5.2), and a mail server takes the first dot off again. So does this
         // reader. Where a line starts depends on where a long line of the body was wrapped, and that
         // moves with the length of the time written in the body, so a dot left doubled moved with
-        // the time of day. (.NET 10 does not double the dot: a .NET 10 site needs this taken out.)
-        body = LeadingDot.Replace(body, "");
+        // the time of day. .NET 10 does not double the dot, so a file it wrote is read as it is.
+        if (dotsDoubled) body = LeadingDot.Replace(body, "");
 
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? last = null;
