@@ -11,6 +11,7 @@ namespace Acme.OrderDesk.Web.HttpTests;
 internal static class Mail
 {
     private static readonly Regex EncodedWord = new(@"=\?([^?]+)\?([BbQq])\?([^?]*)\?=", RegexOptions.CultureInvariant);
+    private static readonly Regex LeadingDot = new(@"^\.", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
     public static JsonObject Read(string path)
     {
@@ -18,6 +19,13 @@ internal static class Mail
         int split = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
         string head = split < 0 ? text : text[..split];
         string body = split < 0 ? "" : text[(split + 4)..];
+
+        // The site writes the file as SMTP sends a message: .NET Framework doubles a dot that starts
+        // a line (RFC 5321, 4.5.2), and a mail server takes the first dot off again. So does this
+        // reader. Where a line starts depends on where a long line of the body was wrapped, and that
+        // moves with the length of the time written in the body, so a dot left doubled moved with
+        // the time of day. (.NET 10 does not double the dot: a .NET 10 site needs this taken out.)
+        body = LeadingDot.Replace(body, "");
 
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? last = null;

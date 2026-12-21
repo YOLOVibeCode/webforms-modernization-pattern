@@ -76,6 +76,24 @@ namespace Acme.Common.Tests
             Recorded.Equal(expected, ReadTheOnlyMessage("mail-plain.eml"), "mail-plain.masked.eml");
         }
 
+        // The file holds the message the way SMTP sends it. .NET Framework doubles a dot that starts a
+        // line, as SMTP does (RFC 5321, 4.5.2), and a mail server takes the first dot off again. .NET 10
+        // writes the dot once. A long line is wrapped after 65 characters, so whether a dot starts a
+        // line depends on everything before it in the body, such as how long a time is.
+        [Fact]
+        public void A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10()
+        {
+            Mailer.Send("pat@customer.example", "A wrapped line", new string('x', 65) + ".99</td>");
+
+            string message = ReadTheOnlyMessage("mail-dot.eml");
+            string body = message.Substring(message.IndexOf("\r\n\r\n", StringComparison.Ordinal) + 4);
+#if NETFRAMEWORK
+            Assert.Equal(new string('x', 65) + "=\r\n..99</td>\r\n", body);
+#else
+            Assert.Equal(new string('x', 65) + "=\r\n.99</td>\r\n", body);
+#endif
+        }
+
         [Fact]
         public void Send_encodes_text_that_is_not_ASCII()
         {

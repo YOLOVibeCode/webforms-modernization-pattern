@@ -234,7 +234,8 @@ before these reach a feed. That is a release decision; nothing in this repositor
   `Dec_converts_every_double_in_the_recording_the_way_it_was_recorded` (and `..._float_...`).
 - **White space.** `TextUtil.FirstLine` trims the same 24 code units (`ComparisonTests`).
 - **Mail.** The whole `.eml` file is the same apart from the `Date` line: headers, encoding of
-  text that is not ASCII, line wrapping. `MailerTests` (first three).
+  text that is not ASCII, line wrapping. `MailerTests` (first three). Not when a line of the body
+  starts with a dot, which none of these bodies did: Phase 2, 5.
 - **Decimal arithmetic.** Every `MoneyTests` case: rounding of halves, the scale a result keeps,
   overflow.
 - **The database.** `DatabaseTests` and `DbInstallerTests` against System.Data.SQLite 1.0.119, on
@@ -349,3 +350,22 @@ what it runs on.
 - A price that changes between adding a line and submitting the order.
 - Clock boundaries that no CI run reaches (2 PM sharp, weekends, May 31 2026, the first of a
   month): those tests are written from the code, and say so.
+
+### 5. Found after the merge
+
+**The HTTP suite failed at some times of day.** CI on `main` failed the night PR #3 was merged:
+five order-entry cases, each in the body of a confirmation e-mail, where the recording had
+`$24..99` and the site gave `$24.99`. The site writes each message to its pickup folder the way
+SMTP sends it, and .NET Framework doubles a dot that starts a line (RFC 5321, 4.5.2). Whether a
+dot starts a line depends on where the encoder wrapped the body, and that moves with the length
+of the time written in it: "11:02 PM" breaks the line one character later than "1:19 AM". The
+suite decoded the body but left the doubled dot in. It now takes the dot off, as a mail server
+does, and CI recorded the bodies again: four of them changed, each by one dot.
+`Mail.Read` in the HTTP suite.
+
+**A dot that starts a line of a mail file: .NET Framework writes it twice, .NET 10 once.** The
+file .NET Framework writes holds the message as SMTP sends it; the one .NET 10 writes holds the
+message as a mail server delivers it. Which one reaches a customer depends on the service that
+reads the pickup folder, which this repository does not have. A person decides whether the
+.NET 10 build of `Mailer` should double the dot as before. Until then it does not.
+`MailerTests.A_dot_that_starts_a_line_is_doubled_on_NET_Framework_and_not_on_NET_10`.
