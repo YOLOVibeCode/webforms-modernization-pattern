@@ -87,6 +87,21 @@ namespace Acme.OrderDesk.Adapters.Tests
         }
 
         [Fact]
+        public void Nothing_in_the_database_keeps_order_numbers_unique()
+        {
+            var order = new NewOrder
+            {
+                OrderNumber = "SO-202612-0008", CustomerId = 3, Placed = new DateTime(2026, 12, 20, 23, 2, 40), Status = "NEW", ShipState = "NY",
+                Notes = "", Lines = new List<CartLine>(),
+            };
+
+            new NewOrders().Save(order);
+            new NewOrders().Save(order);
+
+            Assert.Equal(2L, Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM Orders WHERE OrderNumber = 'SO-202612-0008'")));
+        }
+
+        [Fact]
         public void Money_and_times_as_the_site_writes_them()
         {
             var text = new SiteText();

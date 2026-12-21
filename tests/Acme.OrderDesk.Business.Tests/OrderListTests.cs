@@ -41,6 +41,19 @@ namespace Acme.OrderDesk.Business.Tests
         }
 
         [Fact]
+        public void The_order_date_is_read_in_the_site_s_culture()
+        {
+            // Written from the code (findings.md): the order details read the same text with the
+            // invariant culture. Under th-TH the year is a Buddhist one, and 2026 is 1483.
+            var list = new OrderList(_orders, _orders, _settings, _clock, new FixedCulture("th-TH"), _log);
+
+            OrderListRow row = list.Find("", "").Rows[2];
+
+            Assert.Equal(new DateTime(2026, 12, 14, 23, 2, 34, new System.Globalization.ThaiBuddhistCalendar()), row.Placed);
+            Assert.Equal(1483, row.Placed.Year);
+        }
+
+        [Fact]
         public void A_row_carries_the_order_as_found()
         {
             OrderListRow row = List().Find("", "").Rows[2];

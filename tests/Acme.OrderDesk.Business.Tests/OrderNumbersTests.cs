@@ -25,6 +25,17 @@ namespace Acme.OrderDesk.Business.Tests
         }
 
         [Fact]
+        public void Two_orders_numbered_before_either_is_saved_get_the_same_number()
+        {
+            // Written from the code: the next number is read, not reserved (findings.md).
+            _source.Highest["SO-202612-"] = 7;
+            var numbers = new OrderNumbers(_source, new FixedCulture());
+            var placed = new DateTime(2026, 12, 20, 23, 2, 38);
+
+            Assert.Equal(numbers.Next(placed), numbers.Next(placed));
+        }
+
+        [Fact]
         public void The_first_order_of_a_month_is_0001()
         {
             // Written from the code: a CI run cannot choose the month it runs in.

@@ -8,6 +8,11 @@ unit test in Part C for what depends on today's date.
 **Reviewed.** On 2026-12-20 the repository owner approved this inventory and the proposed
 interfaces, and Parts B and C go ahead on them.
 
+**Done.** By the end of Part C every rule below lives in `Acme.OrderDesk.Business`, behind the
+interfaces proposed here: 50 of them, 42 with one member. The pages read their controls, make one
+call, and write the result. "Status" at the end says what changed from the proposal and what the
+pages still do.
+
 ## What is there
 
 | File | Lines | Database calls | Clock reads | Session | Configuration | E-mails | Log lines |
@@ -189,7 +194,7 @@ Declared in `Acme.OrderDesk.Business`, implemented in `Acme.OrderDesk.Adapters`.
 | Interface | Members | Used by | The adapter wraps |
 | --- | --- | --- | --- |
 | `IClock` | `DateTime Now { get; }` | quotes (SPRING5, ship date), submission, shipment, order details, order list, desk figures | `DateTime.Now` |
-| `ISiteCulture` | `CultureInfo Culture { get; }` | entry choices (the sort), quotes and saved-order pricing (the code), order numbers, submission (the e-mail) | `CultureInfo.CurrentCulture` |
+| `ISiteCulture` | `CultureInfo Culture { get; }` | entry choices (the sort), quotes and saved-order pricing (the code), order numbers, submission (the e-mail), order list (reading the order date) | `CultureInfo.CurrentCulture` |
 | `IListSettings` | `int StaleAfterDays { get; }` | order list | `AppConfig` |
 | `IStockSettings` | `int LowStockThreshold { get; }` | reorder list | `AppConfig` |
 | `ICurrencyRounding` | `decimal RoundCurrency(decimal amount)` | quantity breaks, quotes (tax) | `Money.RoundCurrency` |
@@ -273,10 +278,52 @@ The pages get their objects from one static class in the web project, `Services`
    find O'Brien Builders instead of showing a database error. It gets its own commit and an entry
    in `behavior-changes.md`.
 
+## Status
+
+Part C moved the rules in the order above, one commit each, and CI ran every commit.
+
+| Rules | Now in | Called by |
+| --- | --- | --- |
+| ENTRY-1 to ENTRY-3 | `OrderEntryChoices` | OrderEntry `Page_Load` |
+| ENTRY-3, ENTRY-4 | `CustomerSummaries` | OrderEntry `ddlCustomer_SelectedIndexChanged` |
+| ENTRY-5 to ENTRY-8 | `CartEditor`, `QuantityBreaks`, `Cart` | OrderEntry `btnAdd_Click`, `gvCart_RowCommand`, `BindCart` |
+| ENTRY-9 to ENTRY-13, ENTRY-17 | `OrderQuotes` (Calculate's copy), `TierDiscounts`, `ShippingRates`, `TaxRates`, `ShipDates`, `CreditCheck` | OrderEntry `btnCalculate_Click` |
+| ENTRY-14 to ENTRY-16 | `OrderSubmission`, `SavedOrderPricing` (Submit's copy), `OrderNumbers` | OrderEntry `btnSubmit_Click` |
+| DETAIL-1, DETAIL-2 | `OrderDetailsReader` | OrderDetail `LoadOrder` |
+| DETAIL-3 to DETAIL-5 | `OrderApproval`, `OrderShipment`, `OrderCancellation` | OrderDetail `btnApprove_Click`, `btnShip_Click`, `btnCancel_Click` |
+| LIST-1 to LIST-4 | `OrderList` | Orders `BindOrders`, `btnExport_Click` |
+| DASH-1 to DASH-3 | `DeskFiguresReader` | Default `Page_Load` |
+| DASH-4 | `CreditWatch` | Default `Page_Load` |
+| DASH-5 | `ReorderList` | Default `Page_Load` |
+| SITE-1 | stays in `Site.Master.cs`, as planned | |
+
+What changed from the proposal:
+
+- The result of approving, shipping and cancelling is `OrderActionResult`, not `ActionResult`, a
+  name ASP.NET MVC already uses.
+- The check that an order has a customer and a line, the same in Calculate and Submit, is in one
+  place, `OrderChecks`, which both call. It is internal, so it adds no interface.
+- `OrderRequest.CustomerId` is empty when no customer is chosen, instead of an id.
+- LIST-1 takes its search text and status as parameters, in a commit of its own, as planned.
+
+What the pages still do: read their controls, the order id from the query string, the role and
+the cart from the session; turn a result into words and styles (a flag, a note under shipping, a
+message); write values with `Money.Format`, `TextUtil.Stamp` and `Units.FormatWeight`; bind the
+grids; send the CSV file; and choose which panel shows. `Global.asax.cs` still creates the database
+and logs unhandled errors. The code-behind of the four pages went from 914 lines to 414, and
+`Site.Master.cs` did not change:
+
+| Page | Before | After |
+| --- | --- | --- |
+| `OrderEntry.aspx.cs` | 531 | 165 |
+| `OrderDetail.aspx.cs` | 185 | 115 |
+| `Orders.aspx.cs` | 117 | 88 |
+| `Default.aspx.cs` | 81 | 46 |
+
 ## Seen while reading
 
 Each of these moves to `findings.md` once a test shows it. None will be fixed except the search,
-which is a security hole.
+which is a security hole. All of them are now in `findings.md`, Phase 2, with their tests.
 
 | Where | What the code does | Rules |
 | --- | --- | --- |
